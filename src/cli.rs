@@ -589,7 +589,7 @@ fn filter_base(
     snapshot: &git::BaseSnapshot,
     tracked: &BTreeSet<String>,
 ) -> (Vec<discover::SourceFile>, BTreeSet<String>, Coverage) {
-    let mut builder = ignore::gitignore::GitignoreBuilder::new(worktree_root);
+    let mut builder = ignore::gitignore::GitignoreBuilder::new(".");
     for path in ignored_files_under(worktree_root, root, scan_rel) {
         builder.add(path);
     }
@@ -598,9 +598,12 @@ fn filter_base(
         .unwrap_or_else(|_| ignore::gitignore::Gitignore::empty());
     let mut files = Vec::new();
     let mut skipped = BTreeSet::new();
+    // Match Git paths relative to the worktree. Windows canonical paths can
+    // carry a verbatim prefix that differs from the worktree prefix.
+    let relative_root = Path::new(scan_rel);
     for f in &snapshot.files {
         let ignored = ignores
-            .matched_path_or_any_parents(root.join(&f.path), false)
+            .matched_path_or_any_parents(relative_root.join(&f.path), false)
             .is_ignore();
         if (ignored && !tracked.contains(&f.path))
             || settings.is_excluded(&f.path)
