@@ -1,0 +1,44 @@
+name: Attach verified binaries to a draft
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful main CI run ID
+        required: true
+        type: string
+      tag:
+        description: Existing draft tag
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  attach:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Verify source, checksums and draft before upload
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sha=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq 'select(.path == ".github/workflows/ci.yml" and .head_branch == "main" and .event == "push" and .conclusion == "success") | .head_sha')
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          test "$(gh release view "$TAG" --json isDraft,targetCommitish --jq 'select(.isDraft) | .targetCommitish')" = "$sha"
+          mkdir assets
+          for os in ubuntu windows macos; do
+            gh run download "$RUN_ID" -n "vibelint-$os-latest" -D "$os"
+            (cd "$os/dist" && sha256sum -c checksums-*.txt)
+            cp "$os"/dist/vibelint-* assets/
+          done
+          cd assets
+          sha256sum vibelint-* > SHA256SUMS
+          gh release upload "$TAG" vibelint-* SHA256SUMS
