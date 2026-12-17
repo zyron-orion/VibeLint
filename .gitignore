@@ -1,0 +1,9 @@
+/target/
+/dist/
+*.zip
+scan-self.json
+scan-report.json
+bench.json
+bench-diff.json
+.DS_Store
+Thumbs.db

@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.1.0",
+  "mode": "scan",
+  "base_revision": null,
+  "coverage": {
+    "analyzed": 2,
+    "excluded": 0,
+    "failed": 0,
+    "languages": {
+      "rust": 2
+    },
+    "unsupported": []
+  },
+  "summary": {
+    "total": 1,
+    "visible": 1,
+    "introduced": 0,
+    "existing": 0,
+    "resolved": 0,
+    "unknown": 0,
+    "by_rule": {
+      "DEAD002": 1
+    },
+    "by_severity": {
+      "low": 1
+    }
+  },
+  "findings": [
+    {
+      "id": "VL-63ab26317dbb",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private function `spare` in module `<crate root>` has no references in its crate",
+      "location": {
+        "path": "src/main.rs",
+        "side": "current",
+        "line": 2,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "private free function (no `pub`, not in an impl or trait)"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in the crate scope (2 file(s))"
+        },
+        {
+          "kind": "scope",
+          "detail": "crate roots: src/main.rs"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "references inside macros, attributes and include!d files and pub re-exports were checked lexically; self-calls are not counted"
+        },
+        {
+          "kind": "symbol",
+          "detail": "spare@"
+        }
+      ],
+      "suggestion": "search for `spare` across the workspace (including generated code and macros); if nothing calls it, delete the function"
+    }
+  ],
+  "diagnostics": []
+}

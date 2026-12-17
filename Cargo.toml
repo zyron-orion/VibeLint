@@ -1,0 +1,43 @@
+[package]
+exclude = ["tests/fixtures/rust-acceptance", "tests/fixtures/demo"]
+name = "vibelint"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.97"
+description = "Local, offline reviewer for codebases after a coding session: dead code, structural duplicates, complexity, dependency cycles and unused packages."
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "vibelint"
+path = "src/main.rs"
+
+[lib]
+name = "vibelint"
+path = "src/lib.rs"
+
+[dependencies]
+blake3 = "1.8"
+proc-macro2 = { version = "1", features = ["span-locations"] }
+syn = { version = "2", features = ["full", "visit", "extra-traits", "printing"] }
+clap = { version = "4.6", features = ["derive"] }
+globset = "0.4"
+gix = { version = "0.91", default-features = false, features = ["revision", "blob-diff", "sha1"] }
+ignore = "0.4"
+oxc_allocator = "=0.158.0"
+oxc_ast = "=0.158.0"
+oxc_parser = "=0.158.0"
+oxc_span = "=0.158.0"
+oxc_syntax = "=0.158.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1.2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

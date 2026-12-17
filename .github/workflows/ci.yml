@@ -1,0 +1,87 @@
+name: ci
+
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust with rustfmt and clippy
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Lint with clippy (warnings denied)
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Run the test suite
+        run: cargo test --workspace --locked
+
+      - name: Build native release binary
+        run: cargo build --release --locked
+
+      - name: Check CLI entry point
+        run: cargo run --locked -- --help
+
+      - name: Self-scan with the release binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = "Windows" ]; then bin="target/release/vibelint.exe"; else bin="target/release/vibelint"; fi
+          "$bin" scan . --format json --fail-on off -o scan-report.json
+          "$bin" scan . --format compact
+          "$bin" scan tests/fixtures/rust-acceptance --format text --no-color
+
+      - name: Package native binary and SHA-256 checksum (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          name="vibelint-${RUNNER_OS}-${RUNNER_ARCH}"
+          cp target/release/vibelint "dist/${name}"
+          cd dist
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            shasum -a 256 "$name" > "checksums-${RUNNER_OS}.txt"
+          else
+            sha256sum "$name" > "checksums-${RUNNER_OS}.txt"
+          fi
+
+      - name: Package native binary and SHA-256 checksum (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $name = "vibelint-${{ runner.os }}-${{ runner.arch }}.exe"
+          Copy-Item target/release/vibelint.exe "dist/$name"
+          $hash = (Get-FileHash "dist/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content -Path "dist/checksums-Windows.txt" -Encoding ascii
+
+      - name: Upload native release binary, checksum and self-scan report
+        uses: actions/upload-artifact@v4
+        with:
+          name: vibelint-${{ matrix.os }}
+          path: |
+            dist/*
+            scan-report.json
+          if-no-files-found: error

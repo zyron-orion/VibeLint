@@ -1,0 +1,8 @@
+# Project configuration for scanning the VibeLint repository itself.
+# Committed fixtures keep their own vibelint.toml and use their own entries;
+# they are excluded here so the self-scan reports only the crate's own source.
+exclude = ["tests/fixtures/**"]
+entries = ["src/main.rs", "src/lib.rs"]
+min_clone_tokens = 20
+max_complexity = 10
+max_file_bytes = 2097152

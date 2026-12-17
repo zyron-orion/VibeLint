@@ -1,0 +1,780 @@
+//! Analysis pipeline: discover, parse in parallel with a bounded pool, resolve
+//! edges, apply rules and build one report. The same pipeline runs for the
+//! current working tree (`scan`) and for both sides of a comparison (`diff`).
+
+use crate::config::Settings;
+use crate::discover::{self, SourceFile};
+use crate::js::adapter::{parse_js, JsExtras, ParsedJs};
+use crate::js::package::{glob_like_match, not_provable_unused, EntrySpec, JsPackage};
+use crate::js::resolve::{
+    apply_resolution, build_paths_config, compute_entries, resolve_file, FileIndex, JsResolver,
+    PathsConfig,
+};
+use crate::model::*;
+use crate::rules;
+use crate::rust::adapter::{parse_rust, ParsedRust};
+use crate::rust::cargo::{discover_manifests, CargoWorkspace};
+use crate::rust::resolve::{build_rust_graph, RustGraph};
+use crate::rust::visitor::{collect as collect_lex, plain_uses, LexRef};
+use std::collections::{BTreeMap, BTreeSet};
+
+pub const TOOL_VERSION: &str = env!("CARGO_PKG_VERSION");
+pub const SCHEMA_VERSION: &str = "1.0";
+
+/// Facts kept for one analyzed file.
+pub enum FileFacts {
+    Rust(Box<ParsedRust>),
+    Js(Box<ParsedJs>),
+}
+
+impl FileFacts {
+    pub fn language(&self) -> Option<Language> {
+        match self {
+            FileFacts::Rust(_) => Some(Language::Rust),
+            FileFacts::Js(p) => p.facts.language,
+        }
+    }
+    pub fn functions(&self) -> &[FunctionFact] {
+        match self {
+            FileFacts::Rust(p) => &p.facts.functions,
+            FileFacts::Js(p) => &p.facts.functions,
+        }
+    }
+}
+
+/// All resolved state for one side of an analysis.
+pub struct SideAnalysis {
+    pub coverage: Coverage,
+    pub diagnostics: Vec<Diagnostic>,
+    /// Paths (relative) that were excluded by policy or ignore rules.
+    pub excluded_paths: BTreeSet<String>,
+    pub files: BTreeMap<String, FileFacts>,
+    /// Effective source-text hashes are not needed; text kept for Rust lexical scans.
+    pub rust_src: BTreeMap<String, String>,
+    pub cargo: CargoWorkspace,
+    pub rust_graph: RustGraph,
+    pub js_resolver_index: FileIndex,
+    pub js_packages: Vec<JsPackage>,
+    pub js_paths: PathsConfig,
+    pub js_entries: BTreeSet<String>,
+    /// Config entries that resolved to analyzed files.
+    pub config_entries: BTreeSet<String>,
+    /// Paths of files that failed to parse, with reason.
+    pub failed: BTreeMap<String, String>,
+    pub settings: Settings,
+    /// Directories that contain a manifest (package.json or Cargo.toml),
+    /// including manifests that failed to parse. Used to group files for
+    /// partial-analysis comparisons.
+    pub hint_dirs: BTreeSet<String>,
+    /// Content hashes for every file of this side (rename detection).
+    pub content_ids: BTreeMap<String, [u8; 20]>,
+    /// Manifest / framework-config files that are read for evidence but do
+    /// not receive source rules; they count as analyzed coverage but are
+    /// listed in `coverage.unsupported`.
+    pub unsupported_analyzed: Vec<String>,
+}
+
+impl SideAnalysis {
+    /// Index of the package (nearest directory prefix) that owns `path`.
+    pub fn js_package_for(&self, path: &str) -> Option<usize> {
+        let mut best: Option<(usize, usize)> = None;
+        for (i, pkg) in self.js_packages.iter().enumerate() {
+            let inside = pkg.dir.is_empty() || path.starts_with(&format!("{}/", pkg.dir));
+            if inside && best.map(|(_, d)| pkg.dir.len() > d).unwrap_or(true) {
+                best = Some((i, pkg.dir.len()));
+            }
+        }
+        best.map(|(i, _)| i)
+    }
+
+    pub fn empty(settings: Settings) -> Self {
+        SideAnalysis {
+            coverage: Coverage::default(),
+            diagnostics: Vec::new(),
+            excluded_paths: BTreeSet::new(),
+            files: BTreeMap::new(),
+            rust_src: BTreeMap::new(),
+            cargo: CargoWorkspace::default(),
+            rust_graph: RustGraph::default(),
+            js_resolver_index: FileIndex::default(),
+            js_packages: Vec::new(),
+            js_paths: PathsConfig::default(),
+            js_entries: BTreeSet::new(),
+            config_entries: BTreeSet::new(),
+            failed: BTreeMap::new(),
+            settings,
+            hint_dirs: BTreeSet::new(),
+            content_ids: BTreeMap::new(),
+            unsupported_analyzed: Vec::new(),
+        }
+    }
+
+    /// Nearest manifest directory for a path (for grouping files).
+    pub fn file_group(&self, path: &str) -> (bool, String) {
+        let lower = path.to_ascii_lowercase();
+        let rust = lower.ends_with(".rs") || path.ends_with("Cargo.toml");
+        let mut best: Option<&String> = None;
+        for d in &self.hint_dirs {
+            let inside = d.is_empty() || path == d.as_str() || path.starts_with(&format!("{d}/"));
+            if inside && best.map(|b| d.len() > b.len()).unwrap_or(true) {
+                best = Some(d);
+            }
+        }
+        (rust, best.cloned().unwrap_or_default())
+    }
+
+    /// Group key for partial-analysis comparisons: language family + manifest dir.
+    pub fn group_key(&self, path: &str) -> String {
+        let (rust, dir) = self.file_group(path);
+        format!("{}:{}", if rust { "rust" } else { "js" }, dir)
+    }
+
+    /// Group keys that contain at least one failed file.
+    pub fn failed_group_keys(&self) -> BTreeSet<String> {
+        self.failed.keys().map(|p| self.group_key(p)).collect()
+    }
+
+    pub fn has_failed_in_group(&self, path: &str) -> bool {
+        let key = self.group_key(path);
+        self.failed.keys().any(|p| self.group_key(p) == key)
+    }
+}
+
+struct Inputs {
+    rust_files: Vec<(String, String)>,
+    js_files: Vec<(String, String)>,
+    manifest_texts: BTreeMap<String, String>,
+    tsconfig_texts: BTreeMap<String, String>,
+    package_texts: BTreeMap<String, String>,
+    next_configs: Vec<String>,
+}
+fn decode(
+    bytes: Vec<u8>,
+    path: &str,
+    coverage: &mut Coverage,
+    out: &mut SideAnalysis,
+) -> Option<String> {
+    let text = match String::from_utf8(bytes) {
+        Ok(mut t) => {
+            if t.starts_with('\u{feff}') {
+                t.drain(..3);
+            }
+            t
+        }
+        Err(_) => {
+            coverage.failed += 1;
+            coverage.unsupported.push(CoverageReason {
+                path: path.to_string(),
+                reason: "file is not valid UTF-8".to_string(),
+            });
+            out.failed
+                .insert(path.to_string(), "not valid UTF-8".to_string());
+            out.diagnostics.push(
+                Diagnostic::error(
+                    "invalid-encoding",
+                    "file is not valid UTF-8 and was not analyzed",
+                )
+                .with_path(path.to_string()),
+            );
+            return None;
+        }
+    };
+    Some(text)
+}
+type ManifestMap = BTreeMap<String, String>;
+fn manifest_bucket<'a>(
+    name: &str,
+    cargo: &'a mut ManifestMap,
+    js: &'a mut ManifestMap,
+    ts: &'a mut ManifestMap,
+) -> Option<&'a mut ManifestMap> {
+    match name {
+        "cargo.toml" => Some(cargo),
+        "package.json" => Some(js),
+        file if file.starts_with("tsconfig") && file.ends_with(".json") => Some(ts),
+        _ => None,
+    }
+}
+fn classify(files: Vec<SourceFile>, out: &mut SideAnalysis, coverage: &mut Coverage) -> Inputs {
+    // Classify files.
+    let mut rust_files: Vec<(String, String)> = Vec::new();
+    let mut js_files: Vec<(String, String)> = Vec::new();
+    let mut manifest_texts: BTreeMap<String, String> = BTreeMap::new();
+    let mut tsconfig_texts: BTreeMap<String, String> = BTreeMap::new();
+    let mut package_texts: BTreeMap<String, String> = BTreeMap::new();
+    let mut next_configs: Vec<String> = Vec::new();
+    for f in files {
+        out.content_ids
+            .insert(f.path.clone(), crate::report::content_id(&f.bytes));
+        let name = f
+            .path
+            .rsplit('/')
+            .next()
+            .unwrap_or(&f.path)
+            .to_ascii_lowercase();
+        if matches!(name.as_str(), "package.json" | "cargo.toml") {
+            out.hint_dirs
+                .insert(crate::js::resolve::parent_dir(&f.path));
+        }
+        let Some(text) = decode(f.bytes, &f.path, coverage, out) else {
+            continue;
+        };
+        if let Some(map) = manifest_bucket(
+            &name,
+            &mut manifest_texts,
+            &mut package_texts,
+            &mut tsconfig_texts,
+        ) {
+            map.insert(f.path, text);
+            continue;
+        }
+        if name.starts_with("next.config.") {
+            next_configs.push(f.path.clone());
+        }
+        if f.path.to_ascii_lowercase().ends_with(".rs") {
+            rust_files.push((f.path, text));
+        } else if crate::js::language_for_path(&f.path).is_some() {
+            js_files.push((f.path, text));
+        } else {
+            // Relevant non-source file (framework config); only used as
+            // evidence for dependency classification.
+            out.unsupported_analyzed.push(f.path.clone());
+        }
+    }
+    rust_files.sort_by(|a, b| a.0.cmp(&b.0));
+    js_files.sort_by(|a, b| a.0.cmp(&b.0));
+
+    Inputs {
+        rust_files,
+        js_files,
+        manifest_texts,
+        tsconfig_texts,
+        package_texts,
+        next_configs,
+    }
+}
+fn parse_rust_files(
+    rust_files: Vec<(String, String)>,
+    out: &mut SideAnalysis,
+    coverage: &mut Coverage,
+    pool_threads: usize,
+) -> BTreeMap<String, ParsedRust> {
+    // Parse Rust files with a bounded scope pool (syn parse + visitor).
+    let rust_parsed: Vec<Result<ParsedRust, (String, String)>> = run_pool(
+        &rust_files,
+        pool_threads,
+        |(path, text)| match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            parse_rust(path, text)
+        })) {
+            Ok(r) => r.map_err(|e| (path.clone(), e)),
+            Err(_) => Err((path.clone(), "parser panicked on this input".to_string())),
+        },
+    );
+    let mut rust_map: BTreeMap<String, ParsedRust> = BTreeMap::new();
+    // Keep the source text of every Rust file that parsed: DEAD002 needs a
+    // lexical scan for macro and attribute references, including files that
+    // failed to parse (a reference inside broken code still counts).
+    for (path, text) in rust_files {
+        out.rust_src.insert(path, text);
+    }
+    for item in rust_parsed {
+        match item {
+            Ok(p) => {
+                let path = p.facts.path.clone();
+                rust_map.insert(path, p);
+            }
+            Err((path, msg)) => {
+                coverage.failed += 1;
+                coverage.unsupported.push(CoverageReason {
+                    path: path.clone(),
+                    reason: msg.clone(),
+                });
+                out.failed.insert(path.clone(), msg.clone());
+                out.diagnostics.push(
+                    Diagnostic::error("parse-error", format!("file could not be parsed: {msg}"))
+                        .with_path(path),
+                );
+            }
+        }
+    }
+
+    rust_map
+}
+fn parse_js_files(
+    js_files: Vec<(String, String)>,
+    out: &mut SideAnalysis,
+    coverage: &mut Coverage,
+    pool_threads: usize,
+) -> BTreeMap<String, ParsedJs> {
+    // Parse JS/TS files with a bounded scope pool (each Oxc arena is local to one task).
+    let parsed_js: Vec<Result<ParsedJs, (String, String)>> = run_pool(
+        &js_files,
+        pool_threads,
+        |(path, text)| match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            parse_js(path, text)
+        })) {
+            Ok(r) => r.map_err(|e| (path.clone(), e)),
+            Err(_) => Err((path.clone(), "parser panicked on this input".to_string())),
+        },
+    );
+    let mut js_map: BTreeMap<String, ParsedJs> = BTreeMap::new();
+    for item in parsed_js {
+        match item {
+            Ok(p) => {
+                let path = p.facts.path.clone();
+                js_map.insert(path, p);
+            }
+            Err((path, msg)) => {
+                coverage.failed += 1;
+                coverage.unsupported.push(CoverageReason {
+                    path: path.clone(),
+                    reason: msg.clone(),
+                });
+                out.failed.insert(path.clone(), msg.clone());
+                out.diagnostics.push(
+                    Diagnostic::error("parse-error", format!("file could not be parsed: {msg}"))
+                        .with_path(path),
+                );
+            }
+        }
+    }
+
+    js_map
+}
+fn record_coverage(
+    out: &mut SideAnalysis,
+    mut coverage: Coverage,
+    rust_map: &BTreeMap<String, ParsedRust>,
+    js_map: &BTreeMap<String, ParsedJs>,
+    manifest_texts: &BTreeMap<String, String>,
+) {
+    // Language counts.
+    let mut lang_counts: BTreeMap<String, u32> = BTreeMap::new();
+    for p in rust_map.values() {
+        *lang_counts
+            .entry(Language::Rust.as_str().to_string())
+            .or_insert(0) += 1;
+        let _ = p;
+    }
+    for p in js_map.values() {
+        if let Some(l) = p.facts.language {
+            *lang_counts.entry(l.as_str().to_string()).or_insert(0) += 1;
+        }
+    }
+    coverage.analyzed =
+        rust_map.len() as u32 + js_map.len() as u32 + out.unsupported_analyzed.len() as u32;
+    for p in &out.unsupported_analyzed {
+        coverage.unsupported.push(CoverageReason {
+            path: p.clone(),
+            reason:
+                "supported-for-evidence file (manifest or framework config); no source rules apply"
+                    .to_string(),
+        });
+    }
+    coverage.languages = lang_counts;
+    coverage
+        .unsupported
+        .sort_by(|a, b| a.path.cmp(&b.path).then(a.reason.cmp(&b.reason)));
+    coverage.unsupported.dedup();
+    out.coverage = coverage;
+
+    // ---- Cargo ----
+    let all_known: Vec<String> = manifest_texts
+        .keys()
+        .chain(rust_map.keys())
+        .chain(js_map.keys())
+        .cloned()
+        .collect();
+    let mut sorted_known = all_known.clone();
+    sorted_known.sort();
+    out.cargo = discover_manifests(&sorted_known, manifest_texts);
+    let cargo_failures: Vec<(String, String)> = out.cargo.diagnostics.clone();
+    for (path, msg) in cargo_failures {
+        out.coverage.failed += 1;
+        out.failed.insert(path.clone(), msg.clone());
+        out.coverage.unsupported.push(CoverageReason {
+            path: path.clone(),
+            reason: format!("Cargo manifest could not be parsed: {msg}"),
+        });
+        out.diagnostics.push(
+            Diagnostic::error(
+                "cargo-manifest",
+                format!(
+                    "Cargo manifest could not be parsed ({msg}); Cargo targets from it are unknown"
+                ),
+            )
+            .with_path(path),
+        );
+    }
+}
+fn packages(
+    out: &mut SideAnalysis,
+    package_texts: BTreeMap<String, String>,
+    next_configs: Vec<String>,
+    js_map: &BTreeMap<String, ParsedJs>,
+) -> Vec<JsPackage> {
+    // ---- JS packages, tsconfig paths, entries ----
+    let mut js_packages: Vec<JsPackage> = Vec::new();
+    for (path, text) in &package_texts {
+        let dir = match path.rsplit_once('/') {
+            Some((d, _)) => d.to_string(),
+            None => String::new(),
+        };
+        match crate::js::package::parse_package_json(&dir, text) {
+            Ok((pkg, _)) => js_packages.push(pkg),
+            Err(e) => {
+                out.diagnostics.push(Diagnostic::error("package-json", format!("package.json could not be parsed ({e}); dependency and entry checks are skipped for this package")).with_path(path.clone()));
+                out.coverage.failed += 1;
+                out.failed.insert(
+                    path.clone(),
+                    format!("package.json could not be parsed: {e}"),
+                );
+                out.coverage.unsupported.push(CoverageReason {
+                    path: path.clone(),
+                    reason: format!("package.json could not be parsed: {e}"),
+                });
+            }
+        }
+    }
+    for nconf in &next_configs {
+        let dir = match nconf.rsplit_once('/') {
+            Some((d, _)) => d.to_string(),
+            None => String::new(),
+        };
+        if !js_packages.iter().any(|p| p.dir == dir) {
+            js_packages.push(JsPackage {
+                dir,
+                name: None,
+                dependencies: BTreeMap::new(),
+                peer_dependencies: BTreeMap::new(),
+                optional_dependencies: BTreeMap::new(),
+                dev_dependencies: BTreeMap::new(),
+                entries: Vec::new(),
+                script_text: String::new(),
+                next: true,
+                files: Vec::new(),
+            });
+        } else if let Some(p) = js_packages.iter_mut().find(|p| p.dir == dir) {
+            p.next = true;
+        }
+    }
+    if js_packages.is_empty() && !js_map.is_empty() {
+        js_packages.push(JsPackage {
+            dir: String::new(),
+            name: None,
+            dependencies: BTreeMap::new(),
+            peer_dependencies: BTreeMap::new(),
+            optional_dependencies: BTreeMap::new(),
+            dev_dependencies: BTreeMap::new(),
+            entries: Vec::new(),
+            script_text: String::new(),
+            next: false,
+            files: Vec::new(),
+        });
+    }
+    // Longest dir first for ownership lookups; compute_entries iterates all.
+    js_packages.sort_by(|a, b| a.dir.cmp(&b.dir));
+    for p in &mut js_packages {
+        p.files = js_map
+            .keys()
+            .filter(|f| p.dir.is_empty() || f.starts_with(&format!("{}/", p.dir)))
+            .cloned()
+            .collect();
+    }
+    js_packages
+}
+
+/// Parse a set of discovered source files in parallel and return the analysis.
+/// `files` are source/manifest files from discovery (owned bytes).
+pub fn analyze_sources(
+    files: Vec<SourceFile>,
+    excluded_paths: BTreeSet<String>,
+    mut coverage: Coverage,
+    diagnostics: Vec<Diagnostic>,
+    settings: Settings,
+    threads: Option<usize>,
+) -> SideAnalysis {
+    let mut out = SideAnalysis::empty(settings.clone());
+    let files: Vec<SourceFile> = files
+        .into_iter()
+        .filter(|f| !excluded_paths.contains(&f.path))
+        .collect();
+    out.excluded_paths = excluded_paths;
+    out.diagnostics = diagnostics;
+
+    let Inputs {
+        rust_files,
+        js_files,
+        manifest_texts,
+        tsconfig_texts,
+        package_texts,
+        next_configs,
+    } = classify(files, &mut out, &mut coverage);
+    let pool_threads = threads
+        .unwrap_or_else(|| {
+            std::thread::available_parallelism()
+                .map(|n| n.get())
+                .unwrap_or(1)
+                .min(8)
+        })
+        .max(1);
+
+    let rust_map = parse_rust_files(rust_files, &mut out, &mut coverage, pool_threads);
+    let mut js_map = parse_js_files(js_files, &mut out, &mut coverage, pool_threads);
+    record_coverage(&mut out, coverage, &rust_map, &js_map, &manifest_texts);
+    let js_packages = packages(&mut out, package_texts, next_configs, &js_map);
+    let index = FileIndex {
+        files: js_map.keys().cloned().collect(),
+    };
+    let (paths_cfg, path_diags) = build_paths_config(&tsconfig_texts);
+    out.diagnostics.extend(path_diags);
+    let mut config_entries: Vec<String> = Vec::new();
+    for e in &settings.entries {
+        let norm = e.trim_start_matches("./").replace('\\', "/");
+        if let Some(res) = resolve_file(&index, &norm, true) {
+            out.config_entries.insert(res.clone());
+            config_entries.push(res);
+        } else if rust_map.contains_key(&norm) || out.failed.contains_key(&norm) {
+            // The file exists and is handled by the Rust adapter (or failed to
+            // analyze, which already produces a coverage diagnostic): a
+            // configured entry is not a JS/TS module, and that is not a
+            // limitation of the JS reachability analysis.
+        } else if !norm.is_empty() {
+            out.diagnostics.push(
+                Diagnostic::warning(
+                    "entry-not-found",
+                    format!("configured entry `{e}` does not resolve to an analyzed JS/TS file"),
+                )
+                .with_path(norm),
+            );
+        }
+    }
+    let (entries_info, entry_diags) =
+        compute_entries(&js_packages, &index, &config_entries, &js_map);
+    out.diagnostics.extend(entry_diags);
+    out.js_entries = entries_info.entries.clone();
+    out.js_resolver_index = index.clone();
+    out.js_paths = paths_cfg.clone();
+    out.js_packages = js_packages.clone();
+
+    // ---- JS resolution ----
+    let resolver = JsResolver {
+        index: index.clone(),
+        packages: js_packages.clone(),
+        paths: paths_cfg.clone(),
+        entries: entries_info,
+        config_entries: config_entries.clone(),
+    };
+    for p in js_map.values_mut() {
+        apply_resolution(p, &resolver, &mut out.diagnostics);
+    }
+
+    // ---- Rust resolution ----
+    let rust_entries: Vec<_> = settings
+        .entries
+        .iter()
+        .map(|e| e.replace('\\', "/"))
+        .collect();
+    out.rust_graph = build_rust_graph(&rust_map, &out.cargo, &rust_entries);
+    out.diagnostics.extend(out.rust_graph.diagnostics.clone());
+
+    // ---- Store facts ----
+    for (path, p) in rust_map {
+        out.files.insert(path, FileFacts::Rust(Box::new(p)));
+    }
+    for (path, p) in js_map {
+        out.files.insert(path, FileFacts::Js(Box::new(p)));
+    }
+    out
+}
+
+/// Run `f` over `items` with at most `threads` workers; results keep input order.
+fn run_pool<T: Sync, R: Send>(items: &[T], threads: usize, f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    if threads <= 1 || items.len() <= 1 {
+        return items.iter().map(&f).collect();
+    }
+    let chunk_size = items.len().div_ceil(threads);
+    // Joining in input order preserves determinism without a lock per file.
+    std::thread::scope(|scope| {
+        let workers: Vec<_> = items
+            .chunks(chunk_size)
+            .map(|chunk| {
+                let f = &f;
+                scope.spawn(move || chunk.iter().map(f).collect::<Vec<_>>())
+            })
+            .collect();
+        workers
+            .into_iter()
+            .flat_map(|thread| thread.join().expect("parser worker failed"))
+            .collect()
+    })
+}
+
+/// Result of running every rule on one side.
+pub struct SideFindings {
+    pub findings: Vec<Finding>,
+    /// Rule-level diagnostics (suppressed-claim explanations).
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+/// Run all six rules on an analyzed side. `only` filters output categories but
+/// every rule runs because rules share evidence (for example the reachability
+/// root set).
+pub fn run_rules(side: &SideAnalysis, _only: Option<&[Category]>) -> SideFindings {
+    let mut findings: Vec<Finding> = Vec::new();
+    let mut dead001_diags = Vec::new();
+    findings.extend(rules::unreachable_modules(side, &mut dead001_diags));
+    findings.extend(rules::rule_dead002(side));
+    findings.extend(rules::rule_dup001(side));
+    findings.extend(rules::rule_cplx001(side));
+    findings.extend(rules::rule_dep001(side));
+    findings.extend(rules::rule_dep002(side));
+    SideFindings {
+        findings: Finding::finalize(findings),
+        diagnostics: dead001_diags,
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Report assembly helpers shared by scan and diff
+// ---------------------------------------------------------------------------
+
+pub fn summarize(report_findings: &[Finding], visible: &[Finding], unknown: u32) -> Summary {
+    let mut s = Summary {
+        total: report_findings.len() as u32,
+        visible: visible.len() as u32,
+        unknown,
+        ..Default::default()
+    };
+    for f in report_findings {
+        match f.status {
+            Status::Introduced => s.introduced += 1,
+            Status::Existing => s.existing += 1,
+            Status::Resolved => s.resolved += 1,
+            Status::Current | Status::Unknown => {}
+        }
+    }
+    for f in report_findings {
+        if f.status != Status::Resolved {
+            *s.by_rule.entry(f.rule_id.clone()).or_insert(0) += 1;
+            *s.by_severity
+                .entry(f.severity.as_str().to_string())
+                .or_insert(0) += 1;
+        }
+    }
+    s
+}
+
+/// Filter findings by category while keeping summary total honest.
+pub fn filter_by_category(findings: Vec<Finding>, only: Option<&[Category]>) -> Vec<Finding> {
+    match only {
+        None => findings,
+        Some(cats) => findings
+            .into_iter()
+            .filter(|f| cats.contains(&f.category))
+            .collect(),
+    }
+}
+
+/// Whether a finding meets the fail-on threshold (severity >= threshold).
+pub fn meets_threshold(severity: Level, threshold: Level) -> bool {
+    severity.rank() >= threshold.rank()
+}
+
+/// Scan a directory (current working tree) end to end.
+pub fn scan_directory(
+    root: &std::path::Path,
+    settings: Settings,
+    threads: Option<usize>,
+) -> SideAnalysis {
+    let disc = discover::discover(root, &settings, None);
+    let DiscoveredParts {
+        files,
+        coverage,
+        diagnostics,
+        excluded,
+    } = DiscoveredParts::from(disc);
+    analyze_sources(files, excluded, coverage, diagnostics, settings, threads)
+}
+
+pub struct DiscoveredParts {
+    pub files: Vec<SourceFile>,
+    pub coverage: Coverage,
+    pub diagnostics: Vec<Diagnostic>,
+    pub excluded: BTreeSet<String>,
+}
+
+impl DiscoveredParts {
+    pub fn from(d: discover::Discovered) -> Self {
+        DiscoveredParts {
+            files: d.files,
+            coverage: d.coverage,
+            diagnostics: d.diagnostics,
+            excluded: d.excluded_paths,
+        }
+    }
+}
+
+/// Build (introduced, existing, resolved, unknown) for scan mode: every
+/// finding is `current`.
+pub fn current_status(findings: Vec<Finding>) -> Vec<Finding> {
+    findings
+        .into_iter()
+        .map(|mut f| {
+            f.status = Status::Current;
+            f
+        })
+        .collect::<Vec<_>>()
+        .pipe(Finding::finalize)
+}
+
+trait Pipe: Sized {
+    fn pipe<R>(self, f: impl FnOnce(Self) -> R) -> R {
+        f(self)
+    }
+}
+impl<T> Pipe for T {}
+
+// ---------------------------------------------------------------------------
+// Unused-function facts for JS/TS (export liveness across modules)
+// ---------------------------------------------------------------------------
+
+/// Verify a private JS function is truly unreferenced across the import graph.
+pub fn js_function_is_exported(facts: &ParsedJs, name: &str) -> bool {
+    facts.extras.exported_locals.iter().any(|n| n == name)
+}
+
+/// Names imported from a JS module by any other analyzed module (for the
+/// "exported but never imported" nuance: exported symbols are still public API
+/// so DEAD002 does not apply; this helper feeds evidence only).
+pub fn js_reexport_sources(facts: &ParsedJs, target: &str) -> bool {
+    facts
+        .extras
+        .specifiers
+        .iter()
+        .any(|s| s.is_reexport && s.specifier == target)
+}
+
+/// Lexical helpers re-exported for DEAD002.
+pub fn lexical_scan(src: &str) -> Vec<LexRef> {
+    collect_lex(src)
+}
+
+pub fn lexical_plain_uses(idents: &[LexRef], name: &str) -> u32 {
+    plain_uses(idents, name)
+}
+
+pub fn js_extras(p: &ParsedJs) -> &JsExtras {
+    &p.extras
+}
+
+pub fn package_status(pkg: &JsPackage, name: &str) -> Option<&'static str> {
+    not_provable_unused(name, pkg)
+}
+
+pub fn js_entry_spec_match(spec: &EntrySpec, rel_to_pkg: &str) -> bool {
+    match spec {
+        EntrySpec::File(f) => f == rel_to_pkg,
+        EntrySpec::Glob(g) => glob_like_match(g, rel_to_pkg),
+    }
+}

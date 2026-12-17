@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.1.0",
+  "mode": "diff",
+  "base_revision": "HEAD",
+  "coverage": {
+    "analyzed": 4,
+    "excluded": 30,
+    "failed": 0,
+    "languages": {
+      "typescript": 4
+    },
+    "unsupported": [
+      {
+        "path": "vibelint.toml",
+        "reason": "not a supported source or manifest file"
+      }
+    ]
+  },
+  "summary": {
+    "total": 2,
+    "visible": 2,
+    "introduced": 2,
+    "existing": 0,
+    "resolved": 0,
+    "unknown": 0,
+    "by_rule": {
+      "DEAD001": 1,
+      "DUP001": 1
+    },
+    "by_severity": {
+      "medium": 2
+    }
+  },
+  "findings": [
+    {
+      "id": "VL-1ecd1ca58c25",
+      "rule_id": "DEAD001",
+      "category": "dead",
+      "severity": "medium",
+      "confidence": "medium",
+      "status": "introduced",
+      "message": "module `src/legacy.ts` is not reachable from any entry point of its package",
+      "location": {
+        "path": "src/legacy.ts",
+        "side": "current",
+        "line": 1,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "entry-roots",
+          "detail": "1 root(s): src/main.ts"
+        },
+        {
+          "kind": "reachable-path",
+          "detail": "no import path from the root set reaches `src/legacy.ts`: src/main.ts, src/money.ts, src/quote.ts"
+        },
+        {
+          "kind": "symbol",
+          "detail": "src/legacy.ts"
+        }
+      ],
+      "suggestion": "verify no external entry loads this module (dynamic imports, framework conventions, config files), then delete it or import it from a reachable module"
+    },
+    {
+      "id": "VL-389659694c84",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "introduced",
+      "message": "2 functions share a structural match: `total` (src/money.ts), `quote` (src/quote.ts)",
+      "location": {
+        "path": "src/money.ts",
+        "side": "current",
+        "line": 1,
+        "column": 8
+      },
+      "related_locations": [
+        {
+          "path": "src/quote.ts",
+          "side": "current",
+          "line": 1,
+          "column": 8
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "2 functions share the same canonical token sequence (hash 598b5ae91d62, 2 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "28 significant body tokens (minimum 12); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "js-ts"
+        },
+        {
+          "kind": "members",
+          "detail": "src/money.ts:1:8, src/quote.ts:1:8"
+        },
+        {
+          "kind": "group-key",
+          "detail": "js-ts:0ac2f1a3516d8c6f17c023df8e7f39e435a708bde8d6a56dab7ea9572241a549"
+        },
+        {
+          "kind": "symbol",
+          "detail": "total"
+        },
+        {
+          "kind": "symbol",
+          "detail": "quote"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    }
+  ],
+  "diagnostics": [
+    {
+      "level": "warning",
+      "code": "default-skip",
+      "message": "directory `.git/` is excluded by default (30 file(s) skipped)",
+      "path": ".git/"
+    }
+  ]
+}
