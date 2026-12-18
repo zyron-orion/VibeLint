@@ -1,3 +1,5 @@
+<p align="center" dir="ltr"><a href="./README.fa.md">Persian</a> &nbsp; | &nbsp; <a href="./README.md"><strong>English</strong></a></p>
+
 # VibeLint 0.2.0
 
 VibeLint is a local, offline reviewer for codebases after a coding session. It reports dead-code
