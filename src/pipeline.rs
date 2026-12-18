@@ -25,6 +25,8 @@ pub const SCHEMA_VERSION: &str = "1.0";
 pub enum FileFacts {
     Rust(Box<ParsedRust>),
     Js(Box<ParsedJs>),
+    /// Python, Go or Java facts from the v0.2 tree-sitter adapters.
+    Lang(Box<crate::langs::ParsedTs>),
 }
 
 impl FileFacts {
@@ -32,12 +34,20 @@ impl FileFacts {
         match self {
             FileFacts::Rust(_) => Some(Language::Rust),
             FileFacts::Js(p) => p.facts.language,
+            FileFacts::Lang(p) => Some(p.language),
         }
     }
     pub fn functions(&self) -> &[FunctionFact] {
         match self {
             FileFacts::Rust(p) => &p.facts.functions,
             FileFacts::Js(p) => &p.facts.functions,
+            FileFacts::Lang(p) => &p.facts.functions,
+        }
+    }
+    pub fn lang(&self) -> Option<&crate::langs::ParsedTs> {
+        match self {
+            FileFacts::Lang(p) => Some(p),
+            _ => None,
         }
     }
 }
@@ -72,6 +82,14 @@ pub struct SideAnalysis {
     /// not receive source rules; they count as analyzed coverage but are
     /// listed in `coverage.unsupported`.
     pub unsupported_analyzed: Vec<String>,
+    /// Cargo.toml / package.json / go.mod etc. text kept for evidence.
+    pub manifest_texts: BTreeMap<String, String>,
+    /// v0.2 language graphs (built once per side from parsed facts).
+    pub py_graph: crate::langs::resolve::PyGraph,
+    pub go_graph: crate::langs::resolve::GoGraph,
+    pub java_graph: crate::langs::resolve::JavaGraph,
+    /// Parse failures of the v0.2 languages (file → reason).
+    pub lang_failed: BTreeMap<String, String>,
 }
 
 impl SideAnalysis {
@@ -106,27 +124,61 @@ impl SideAnalysis {
             hint_dirs: BTreeSet::new(),
             content_ids: BTreeMap::new(),
             unsupported_analyzed: Vec::new(),
+            manifest_texts: BTreeMap::new(),
+            py_graph: crate::langs::resolve::PyGraph::empty(),
+            go_graph: crate::langs::resolve::GoGraph::empty(),
+            java_graph: crate::langs::resolve::JavaGraph::empty(),
+            lang_failed: BTreeMap::new(),
         }
     }
 
     /// Nearest manifest directory for a path (for grouping files).
-    pub fn file_group(&self, path: &str) -> (bool, String) {
+    /// Language family of a path for partial-analysis grouping and taint scopes.
+    pub fn family_of(&self, path: &str) -> &'static str {
         let lower = path.to_ascii_lowercase();
-        let rust = lower.ends_with(".rs") || path.ends_with("Cargo.toml");
-        let mut best: Option<&String> = None;
-        for d in &self.hint_dirs {
+        let families: &[(&str, &[&str])] = &[
+            ("rust", &[".rs", "cargo.toml"]),
+            ("python", &[".py", ".pyi", "pyproject.toml", "setup.cfg"]),
+            ("go", &[".go", "go.mod"]),
+            (
+                "java",
+                &[".java", "pom.xml", "build.gradle", "build.gradle.kts"],
+            ),
+        ];
+        families
+            .iter()
+            .find(|(_, suffixes)| suffixes.iter().any(|suffix| lower.ends_with(suffix)))
+            .map_or("js", |(family, _)| *family)
+    }
+
+    /// Manifest directory prefix that groups `path` for partial-analysis
+    /// comparisons (nearest enclosing manifest/package root of the same family).
+    pub fn manifest_dir_of(&self, path: &str) -> String {
+        let fam = self.family_of(path);
+        let candidates: BTreeSet<String> = match fam {
+            "python" => self.py_graph.source_roots.iter().cloned().collect(),
+            "go" => self
+                .go_graph
+                .modules
+                .iter()
+                .map(|(d, _)| d.clone())
+                .collect(),
+            "java" => self.java_graph.source_roots.iter().cloned().collect(),
+            _ => self.hint_dirs.iter().cloned().collect(),
+        };
+        let mut best: Option<String> = None;
+        for d in candidates {
             let inside = d.is_empty() || path == d.as_str() || path.starts_with(&format!("{d}/"));
-            if inside && best.map(|b| d.len() > b.len()).unwrap_or(true) {
+            if inside && best.as_ref().map(|b| d.len() > b.len()).unwrap_or(true) {
                 best = Some(d);
             }
         }
-        (rust, best.cloned().unwrap_or_default())
+        best.unwrap_or_default()
     }
 
     /// Group key for partial-analysis comparisons: language family + manifest dir.
     pub fn group_key(&self, path: &str) -> String {
-        let (rust, dir) = self.file_group(path);
-        format!("{}:{}", if rust { "rust" } else { "js" }, dir)
+        format!("{}:{}", self.family_of(path), self.manifest_dir_of(path))
     }
 
     /// Group keys that contain at least one failed file.
@@ -147,6 +199,9 @@ struct Inputs {
     tsconfig_texts: BTreeMap<String, String>,
     package_texts: BTreeMap<String, String>,
     next_configs: Vec<String>,
+    lang_files: BTreeMap<Language, Vec<(String, String)>>,
+    go_mods: BTreeMap<String, String>,
+    python_markers: Vec<String>,
 }
 fn decode(
     bytes: Vec<u8>,
@@ -187,13 +242,64 @@ fn manifest_bucket<'a>(
     cargo: &'a mut ManifestMap,
     js: &'a mut ManifestMap,
     ts: &'a mut ManifestMap,
+    other: &'a mut ManifestMap,
 ) -> Option<&'a mut ManifestMap> {
     match name {
         "cargo.toml" => Some(cargo),
         "package.json" => Some(js),
+        "go.mod" => Some(other),
         file if file.starts_with("tsconfig") && file.ends_with(".json") => Some(ts),
         _ => None,
     }
+}
+
+fn parse_lang_files(
+    lang_files: BTreeMap<Language, Vec<(String, String)>>,
+    out: &mut SideAnalysis,
+    coverage: &mut Coverage,
+    pool_threads: usize,
+) -> BTreeMap<String, crate::langs::ParsedTs> {
+    let mut all: Vec<(Language, String, String)> = Vec::new();
+    for (lang, files) in lang_files {
+        for (path, text) in files {
+            all.push((lang, path, text));
+        }
+    }
+    let parsed: Vec<Result<crate::langs::ParsedTs, (String, String)>> = run_pool(
+        &all,
+        pool_threads,
+        |(lang, path, text)| match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            crate::langs::parse_file(path, text, *lang)
+        })) {
+            Ok(r) => r.map_err(|e| (path.clone(), e)),
+            Err(_) => Err((path.clone(), "parser panicked on this input".to_string())),
+        },
+    );
+    let mut map: BTreeMap<String, crate::langs::ParsedTs> = BTreeMap::new();
+    for item in parsed {
+        match item {
+            Ok(p) => {
+                map.insert(p.facts.path.clone(), p);
+            }
+            Err((path, msg)) => {
+                coverage.failed += 1;
+                coverage.unsupported.push(CoverageReason {
+                    path: path.clone(),
+                    reason: msg.clone(),
+                });
+                out.failed.insert(path.clone(), msg.clone());
+                out.lang_failed.insert(path.clone(), msg.clone());
+                out.diagnostics.push(
+                    Diagnostic::error(
+                        "parse-error",
+                        format!("file could not be fully parsed: {msg}"),
+                    )
+                    .with_path(path),
+                );
+            }
+        }
+    }
+    map
 }
 fn classify(files: Vec<SourceFile>, out: &mut SideAnalysis, coverage: &mut Coverage) -> Inputs {
     // Classify files.
@@ -203,6 +309,9 @@ fn classify(files: Vec<SourceFile>, out: &mut SideAnalysis, coverage: &mut Cover
     let mut tsconfig_texts: BTreeMap<String, String> = BTreeMap::new();
     let mut package_texts: BTreeMap<String, String> = BTreeMap::new();
     let mut next_configs: Vec<String> = Vec::new();
+    let mut lang_files: BTreeMap<Language, Vec<(String, String)>> = BTreeMap::new();
+    let mut go_mods: BTreeMap<String, String> = BTreeMap::new();
+    let mut python_markers: Vec<String> = Vec::new();
     for f in files {
         out.content_ids
             .insert(f.path.clone(), crate::report::content_id(&f.bytes));
@@ -212,7 +321,18 @@ fn classify(files: Vec<SourceFile>, out: &mut SideAnalysis, coverage: &mut Cover
             .next()
             .unwrap_or(&f.path)
             .to_ascii_lowercase();
-        if matches!(name.as_str(), "package.json" | "cargo.toml") {
+        if matches!(
+            name.as_str(),
+            "package.json"
+                | "cargo.toml"
+                | "pyproject.toml"
+                | "setup.py"
+                | "setup.cfg"
+                | "pom.xml"
+                | "build.gradle"
+                | "build.gradle.kts"
+                | "go.mod"
+        ) {
             out.hint_dirs
                 .insert(crate::js::resolve::parent_dir(&f.path));
         }
@@ -224,29 +344,47 @@ fn classify(files: Vec<SourceFile>, out: &mut SideAnalysis, coverage: &mut Cover
             &mut manifest_texts,
             &mut package_texts,
             &mut tsconfig_texts,
+            &mut go_mods,
         ) {
+            // go.mod is evidence for Go package edges, not a rule input; it is
+            // reported as analyzed-for-evidence below so it does not count as a
+            // silently ignored file.
+            if name == "go.mod" {
+                out.unsupported_analyzed.push(f.path.clone());
+            }
             map.insert(f.path, text);
             continue;
         }
         if name.starts_with("next.config.") {
             next_configs.push(f.path.clone());
         }
-        if f.path.to_ascii_lowercase().ends_with(".rs") {
-            rust_files.push((f.path, text));
-        } else if crate::js::language_for_path(&f.path).is_some() {
-            js_files.push((f.path, text));
+        if matches!(name.as_str(), "pyproject.toml" | "setup.py" | "setup.cfg") {
+            python_markers.push(f.path.clone());
+        }
+        let item = (f.path, text);
+        if item.0.to_ascii_lowercase().ends_with(".rs") {
+            rust_files.push(item);
+        } else if crate::js::language_for_path(&item.0).is_some() {
+            js_files.push(item);
+        } else if let Some(lang) = crate::langs::language_for_extra_path(&item.0) {
+            lang_files.entry(lang).or_default().push(item);
         } else {
-            // Relevant non-source file (framework config); only used as
-            // evidence for dependency classification.
-            out.unsupported_analyzed.push(f.path.clone());
+            out.unsupported_analyzed.push(item.0);
         }
     }
     rust_files.sort_by(|a, b| a.0.cmp(&b.0));
     js_files.sort_by(|a, b| a.0.cmp(&b.0));
+    for v in lang_files.values_mut() {
+        v.sort_by(|a, b| a.0.cmp(&b.0));
+    }
+    python_markers.sort();
 
     Inputs {
         rust_files,
         js_files,
+        lang_files,
+        go_mods,
+        python_markers,
         manifest_texts,
         tsconfig_texts,
         package_texts,
@@ -346,6 +484,7 @@ fn record_coverage(
     mut coverage: Coverage,
     rust_map: &BTreeMap<String, ParsedRust>,
     js_map: &BTreeMap<String, ParsedJs>,
+    lang_map: &BTreeMap<String, crate::langs::ParsedTs>,
     manifest_texts: &BTreeMap<String, String>,
 ) {
     // Language counts.
@@ -361,8 +500,15 @@ fn record_coverage(
             *lang_counts.entry(l.as_str().to_string()).or_insert(0) += 1;
         }
     }
-    coverage.analyzed =
-        rust_map.len() as u32 + js_map.len() as u32 + out.unsupported_analyzed.len() as u32;
+    for p in lang_map.values() {
+        *lang_counts
+            .entry(p.language.as_str().to_string())
+            .or_insert(0) += 1;
+    }
+    coverage.analyzed = rust_map.len() as u32
+        + js_map.len() as u32
+        + lang_map.len() as u32
+        + out.unsupported_analyzed.len() as u32;
     for p in &out.unsupported_analyzed {
         coverage.unsupported.push(CoverageReason {
             path: p.clone(),
@@ -505,11 +651,15 @@ pub fn analyze_sources(
     let Inputs {
         rust_files,
         js_files,
+        lang_files,
+        go_mods,
+        python_markers,
         manifest_texts,
         tsconfig_texts,
         package_texts,
         next_configs,
     } = classify(files, &mut out, &mut coverage);
+    out.manifest_texts = manifest_texts.clone();
     let pool_threads = threads
         .unwrap_or_else(|| {
             std::thread::available_parallelism()
@@ -521,7 +671,15 @@ pub fn analyze_sources(
 
     let rust_map = parse_rust_files(rust_files, &mut out, &mut coverage, pool_threads);
     let mut js_map = parse_js_files(js_files, &mut out, &mut coverage, pool_threads);
-    record_coverage(&mut out, coverage, &rust_map, &js_map, &manifest_texts);
+    let lang_map = parse_lang_files(lang_files, &mut out, &mut coverage, pool_threads);
+    record_coverage(
+        &mut out,
+        coverage,
+        &rust_map,
+        &js_map,
+        &lang_map,
+        &manifest_texts,
+    );
     let js_packages = packages(&mut out, package_texts, next_configs, &js_map);
     let index = FileIndex {
         files: js_map.keys().cloned().collect(),
@@ -534,7 +692,10 @@ pub fn analyze_sources(
         if let Some(res) = resolve_file(&index, &norm, true) {
             out.config_entries.insert(res.clone());
             config_entries.push(res);
-        } else if rust_map.contains_key(&norm) || out.failed.contains_key(&norm) {
+        } else if rust_map.contains_key(&norm)
+            || lang_map.contains_key(&norm)
+            || out.failed.contains_key(&norm)
+        {
             // The file exists and is handled by the Rust adapter (or failed to
             // analyze, which already produces a coverage diagnostic): a
             // configured entry is not a JS/TS module, and that is not a
@@ -578,6 +739,13 @@ pub fn analyze_sources(
     out.rust_graph = build_rust_graph(&rust_map, &out.cargo, &rust_entries);
     out.diagnostics.extend(out.rust_graph.diagnostics.clone());
 
+    // ---- v0.2 language graphs ----
+    out.py_graph = crate::langs::resolve::build_py_graph(&lang_map, &rust_entries, &python_markers);
+    out.go_graph = crate::langs::resolve::build_go_graph(&lang_map, &go_mods);
+    out.java_graph = crate::langs::resolve::build_java_graph(&lang_map);
+    out.diagnostics.extend(out.go_graph.diagnostics.clone());
+    out.diagnostics.extend(out.java_graph.diagnostics.clone());
+
     // ---- Store facts ----
     for (path, p) in rust_map {
         out.files.insert(path, FileFacts::Rust(Box::new(p)));
@@ -585,13 +753,24 @@ pub fn analyze_sources(
     for (path, p) in js_map {
         out.files.insert(path, FileFacts::Js(Box::new(p)));
     }
+    for (path, p) in lang_map {
+        out.files.insert(path, FileFacts::Lang(Box::new(p)));
+    }
     out
 }
 
 /// Run `f` over `items` with at most `threads` workers; results keep input order.
 fn run_pool<T: Sync, R: Send>(items: &[T], threads: usize, f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let token = crate::cancel::current();
+    let process = |chunk: &[T]| {
+        chunk
+            .iter()
+            .take_while(|_| !token.as_ref().is_some_and(|t| t.is_cancelled()))
+            .map(&f)
+            .collect::<Vec<_>>()
+    };
     if threads <= 1 || items.len() <= 1 {
-        return items.iter().map(&f).collect();
+        return process(items);
     }
     let chunk_size = items.len().div_ceil(threads);
     // Joining in input order preserves determinism without a lock per file.
@@ -599,8 +778,8 @@ fn run_pool<T: Sync, R: Send>(items: &[T], threads: usize, f: impl Fn(&T) -> R +
         let workers: Vec<_> = items
             .chunks(chunk_size)
             .map(|chunk| {
-                let f = &f;
-                scope.spawn(move || chunk.iter().map(f).collect::<Vec<_>>())
+                let process = &process;
+                scope.spawn(move || process(chunk))
             })
             .collect();
         workers

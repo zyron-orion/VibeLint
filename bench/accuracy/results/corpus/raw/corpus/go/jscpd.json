@@ -1,0 +1,288 @@
+{
+  "statistics": {
+    "formats": {
+      "go": {
+        "sources": {
+          "internal/bench/run.go": {
+            "lines": 37,
+            "tokens": 350,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "internal/bench/dead.go": {
+            "lines": 54,
+            "tokens": 318,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "internal/bench/complexity.go": {
+            "lines": 155,
+            "tokens": 1034,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 58,
+            "duplicatedTokens": 414,
+            "percentage": 37.42,
+            "percentageTokens": 40.04,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "internal/bench/clones.go": {
+            "lines": 148,
+            "tokens": 1087,
+            "sources": 1,
+            "clones": 8,
+            "duplicatedLines": 92,
+            "duplicatedTokens": 716,
+            "percentage": 62.16,
+            "percentageTokens": 65.87,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "internal/bench/clone_other.go": {
+            "lines": 19,
+            "tokens": 128,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "main.go": {
+            "lines": 10,
+            "tokens": 39,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          }
+        },
+        "total": {
+          "lines": 423,
+          "tokens": 2956,
+          "sources": 6,
+          "clones": 5,
+          "duplicatedLines": 75,
+          "duplicatedTokens": 565,
+          "percentage": 17.73,
+          "percentageTokens": 19.11,
+          "newDuplicatedLines": 0,
+          "newClones": 0
+        }
+      }
+    },
+    "total": {
+      "lines": 423,
+      "tokens": 2956,
+      "sources": 6,
+      "clones": 5,
+      "duplicatedLines": 75,
+      "duplicatedTokens": 565,
+      "percentage": 17.73,
+      "percentageTokens": 19.11,
+      "newDuplicatedLines": 0,
+      "newClones": 0
+    }
+  },
+  "duplicates": [
+    {
+      "format": "go",
+      "lines": 30,
+      "fragment": "(n int) int {\n\tscore := 0\n\tif n == 0 {\n\t\tscore += 1\n\t}\n\tif n == 1 {\n\t\tscore += 1\n\t}\n\tif n == 2 {\n\t\tscore += 1\n\t}\n\tif n == 3 {\n\t\tscore += 1\n\t}\n\tif n == 4 {\n\t\tscore += 1\n\t}\n\tif n == 5 {\n\t\tscore += 1\n\t}\n\tif n == 6 {\n\t\tscore += 1\n\t}\n\tif n == 7 {\n\t\tscore += 1\n\t}\n\tif n == 8 {\n\t\tscore += 1\n\t}\n\tif",
+      "tokens": 0,
+      "firstFile": {
+        "name": "internal/bench/complexity.go",
+        "start": 123,
+        "end": 152,
+        "startLoc": {
+          "line": 123,
+          "column": 10,
+          "position": 802
+        },
+        "endLoc": {
+          "line": 152,
+          "column": 3,
+          "position": 1009
+        }
+      },
+      "secondFile": {
+        "name": "internal/bench/complexity.go",
+        "start": 91,
+        "end": 120,
+        "startLoc": {
+          "line": 91,
+          "column": 8,
+          "position": 585
+        },
+        "endLoc": {
+          "line": 120,
+          "column": 7,
+          "position": 792
+        }
+      }
+    },
+    {
+      "format": "go",
+      "lines": 5,
+      "fragment": "(records []int, cap int) int {\n\taccum := 0\n\tcount := 0\n\tfor _, record := range records {\n\t\tif record >=",
+      "tokens": 0,
+      "firstFile": {
+        "name": "internal/bench/clones.go",
+        "start": 39,
+        "end": 43,
+        "startLoc": {
+          "line": 39,
+          "column": 11,
+          "position": 257
+        },
+        "endLoc": {
+          "line": 43,
+          "column": 3,
+          "position": 309
+        }
+      },
+      "secondFile": {
+        "name": "internal/bench/clones.go",
+        "start": 22,
+        "end": 26,
+        "startLoc": {
+          "line": 22,
+          "column": 10,
+          "position": 134
+        },
+        "endLoc": {
+          "line": 26,
+          "column": 2,
+          "position": 186
+        }
+      }
+    },
+    {
+      "format": "go",
+      "lines": 14,
+      "fragment": "cap {\n\t\t\taccum += record\n\t\t\tcount++\n\t\t} else {\n\t\t\taccum -= record\n\t\t}\n\t}\n\tif count == 0 {\n\t\treturn 0\n\t}\n\treturn accum + count\n}\n\nfunc CloneDelta",
+      "tokens": 0,
+      "firstFile": {
+        "name": "internal/bench/clones.go",
+        "start": 43,
+        "end": 56,
+        "startLoc": {
+          "line": 43,
+          "column": 2,
+          "position": 311
+        },
+        "endLoc": {
+          "line": 56,
+          "column": 11,
+          "position": 379
+        }
+      },
+      "secondFile": {
+        "name": "internal/bench/clones.go",
+        "start": 26,
+        "end": 39,
+        "startLoc": {
+          "line": 26,
+          "column": 2,
+          "position": 188
+        },
+        "endLoc": {
+          "line": 39,
+          "column": 11,
+          "position": 256
+        }
+      }
+    },
+    {
+      "format": "go",
+      "lines": 12,
+      "fragment": "(numbers []int, baseline int) int {\n\tresult := 0\n\tmatches := 0\n\tfor _, number := range numbers {\n\t\tif number < baseline {\n\t\t\tresult += baseline - number\n\t\t\tmatches++\n\t\t} else {\n\t\t\tresult += number - baseline\n\t\t}\n\t}\n\tif matches > 4",
+      "tokens": 0,
+      "firstFile": {
+        "name": "internal/bench/clones.go",
+        "start": 90,
+        "end": 101,
+        "startLoc": {
+          "line": 90,
+          "column": 21,
+          "position": 642
+        },
+        "endLoc": {
+          "line": 101,
+          "column": 2,
+          "position": 746
+        }
+      },
+      "secondFile": {
+        "name": "internal/bench/clones.go",
+        "start": 73,
+        "end": 84,
+        "startLoc": {
+          "line": 73,
+          "column": 13,
+          "position": 511
+        },
+        "endLoc": {
+          "line": 84,
+          "column": 2,
+          "position": 615
+        }
+      }
+    },
+    {
+      "format": "go",
+      "lines": 19,
+      "fragment": "(rows []int, factor int) int {\n\ttotal := 0\n\tindex := 0\n\tfor index < len(rows) {\n\t\tvalue := rows[index]\n\t\tif value%2 == 0 {\n\t\t\ttotal += value * factor\n\t\t} else {\n\t\t\ttotal -= value\n\t\t}\n\t\tindex++\n\t}\n\tif total < 0 {\n\t\ttotal = 0\n\t}\n\treturn total\n}\n\nfunc TinyPairA",
+      "tokens": 0,
+      "firstFile": {
+        "name": "internal/bench/clones.go",
+        "start": 125,
+        "end": 143,
+        "startLoc": {
+          "line": 125,
+          "column": 14,
+          "position": 908
+        },
+        "endLoc": {
+          "line": 143,
+          "column": 10,
+          "position": 1042
+        }
+      },
+      "secondFile": {
+        "name": "internal/bench/clones.go",
+        "start": 107,
+        "end": 125,
+        "startLoc": {
+          "line": 107,
+          "column": 14,
+          "position": 773
+        },
+        "endLoc": {
+          "line": 125,
+          "column": 14,
+          "position": 907
+        }
+      }
+    }
+  ]
+}

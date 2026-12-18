@@ -1,0 +1,388 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.2.0",
+  "mode": "scan",
+  "base_revision": null,
+  "coverage": {
+    "analyzed": 8,
+    "excluded": 0,
+    "failed": 0,
+    "languages": {
+      "python": 7
+    },
+    "unsupported": [
+      {
+        "path": "pyproject.toml",
+        "reason": "supported-for-evidence file (manifest or framework config); no source rules apply"
+      },
+      {
+        "path": "vibelint.max1.toml",
+        "reason": "not a supported source or manifest file"
+      },
+      {
+        "path": "vibelint.toml",
+        "reason": "not a supported source or manifest file"
+      }
+    ]
+  },
+  "summary": {
+    "total": 7,
+    "visible": 7,
+    "introduced": 0,
+    "existing": 0,
+    "resolved": 0,
+    "unknown": 0,
+    "by_rule": {
+      "CPLX001": 1,
+      "DEAD002": 3,
+      "DUP001": 3
+    },
+    "by_severity": {
+      "low": 4,
+      "medium": 3
+    }
+  },
+  "findings": [
+    {
+      "id": "VL-a38d3792bcc4",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `over_limit` has cyclomatic complexity 11 (limit 10)",
+      "location": {
+        "path": "src/benchpy/complexity.py",
+        "side": "current",
+        "line": 97,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 11 (threshold: strictly above 10 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`over_limit` in scope `benchpy.complexity.over_limit`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "over_limit@benchpy.complexity.over_limit"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-3c66bda3c61a",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private Python function `_unused_private` in `src/benchpy/dead.py` has no references in its package",
+      "location": {
+        "path": "src/benchpy/dead.py",
+        "side": "current",
+        "line": 4,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "module-level function with a leading underscore (internal by convention)"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in module `src/benchpy/dead.py` and package `src/benchpy`"
+        },
+        {
+          "kind": "scope",
+          "detail": "reachable files of package `src/benchpy`; dynamic lookups (getattr/globals/importlib) taint the package and suppress claims"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "direct calls, attribute calls, function values and imports of the name count as uses; decorators that register handlers protect the function; self-recursion does not count"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "symbol",
+          "detail": "benchpy.dead._unused_private"
+        }
+      ],
+      "suggestion": "search for `_unused_private` in strings, decorators and getattr calls across the package; if nothing uses it, delete it"
+    },
+    {
+      "id": "VL-177eaebff4c2",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private Python function `_self_recursive` in `src/benchpy/dead.py` has no references in its package",
+      "location": {
+        "path": "src/benchpy/dead.py",
+        "side": "current",
+        "line": 24,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "module-level function with a leading underscore (internal by convention)"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in module `src/benchpy/dead.py` and package `src/benchpy`"
+        },
+        {
+          "kind": "scope",
+          "detail": "reachable files of package `src/benchpy`; dynamic lookups (getattr/globals/importlib) taint the package and suppress claims"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "direct calls, attribute calls, function values and imports of the name count as uses; decorators that register handlers protect the function; self-recursion does not count"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "symbol",
+          "detail": "benchpy.dead._self_recursive"
+        }
+      ],
+      "suggestion": "search for `_self_recursive` in strings, decorators and getattr calls across the package; if nothing uses it, delete it"
+    },
+    {
+      "id": "VL-c4e89537519e",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private Python method `__hidden` in `src/benchpy/dead.py` has no references in its package",
+      "location": {
+        "path": "src/benchpy/dead.py",
+        "side": "current",
+        "line": 34,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "name-mangled private method (`__name`, not dunder)"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in class `Worker` and its module"
+        },
+        {
+          "kind": "scope",
+          "detail": "reachable files of package `src/benchpy`; dynamic lookups (getattr/globals/importlib) taint the package and suppress claims"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "direct calls, attribute calls, function values and imports of the name count as uses; decorators that register handlers protect the function; self-recursion does not count"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "symbol",
+          "detail": "benchpy.dead.Worker.__hidden"
+        }
+      ],
+      "suggestion": "search for `__hidden` in strings, decorators and getattr calls across the package; if nothing uses it, delete it"
+    },
+    {
+      "id": "VL-146d2da6cdfa",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "3 functions share a structural match: `clone_zeta` (src/benchpy/clone_other.py), `clone_alpha` (src/benchpy/clones.py), `clone_beta` (src/benchpy/clones.py)",
+      "location": {
+        "path": "src/benchpy/clone_other.py",
+        "side": "current",
+        "line": 4,
+        "column": 1
+      },
+      "related_locations": [
+        {
+          "path": "src/benchpy/clones.py",
+          "side": "current",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "path": "src/benchpy/clones.py",
+          "side": "current",
+          "line": 18,
+          "column": 1
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "3 functions share the same canonical token sequence (hash 30e9865c94b4, 3 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "34 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "python"
+        },
+        {
+          "kind": "members",
+          "detail": "src/benchpy/clone_other.py:4:1, src/benchpy/clones.py:4:1, src/benchpy/clones.py:18:1"
+        },
+        {
+          "kind": "group-key",
+          "detail": "python:dbaf5075a294495d95c90d65f8e0ce0179ae91ac743dfea127fdcf163830f51e"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_zeta"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_alpha"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_beta"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    },
+    {
+      "id": "VL-31b24c1b3ae6",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "2 functions share a structural match: `clone_delta` (src/benchpy/clones.py), `clone_epsilon` (src/benchpy/clones.py)",
+      "location": {
+        "path": "src/benchpy/clones.py",
+        "side": "current",
+        "line": 46,
+        "column": 1
+      },
+      "related_locations": [
+        {
+          "path": "src/benchpy/clones.py",
+          "side": "current",
+          "line": 60,
+          "column": 1
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "2 functions share the same canonical token sequence (hash f7434a640c60, 2 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "38 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "python"
+        },
+        {
+          "kind": "members",
+          "detail": "src/benchpy/clones.py:46:1, src/benchpy/clones.py:60:1"
+        },
+        {
+          "kind": "group-key",
+          "detail": "python:b74affc0c35a61d87dd1f27834a6023cca0829b01b6b8cd010e97f9965cead28"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_delta"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_epsilon"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    },
+    {
+      "id": "VL-10764dff9f48",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "2 functions share a structural match: `clone_exact_one` (src/benchpy/clones.py), `clone_exact_two` (src/benchpy/clones.py)",
+      "location": {
+        "path": "src/benchpy/clones.py",
+        "side": "current",
+        "line": 88,
+        "column": 1
+      },
+      "related_locations": [
+        {
+          "path": "src/benchpy/clones.py",
+          "side": "current",
+          "line": 103,
+          "column": 1
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "2 functions share the same canonical token sequence (hash 844a8e51cc93, 2 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "44 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "python"
+        },
+        {
+          "kind": "members",
+          "detail": "src/benchpy/clones.py:88:1, src/benchpy/clones.py:103:1"
+        },
+        {
+          "kind": "group-key",
+          "detail": "python:90b08cc3b657f4a1e9d60ba3942d47e8743c2a33b3bde1fa11f7b28a77998d4b"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_exact_one"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_exact_two"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    }
+  ],
+  "diagnostics": []
+}

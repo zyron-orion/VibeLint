@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "vibelint": {
+      "command": "C:\\Tools\\vibelint.exe",
+      "args": [
+        "mcp",
+        "--stdio",
+        "--root",
+        "C:\\Projects\\example"
+      ]
+    }
+  }
+}

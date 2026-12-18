@@ -1,0 +1,686 @@
+{
+  "dataset": "corpus",
+  "metrics": {
+    "go": {
+      "clones": {
+        "jscpd": {
+          "coverage": {
+            "coverage": 1.0,
+            "files_reported": 6,
+            "files_total": 6,
+            "source": "jscpd statistics.formats.*.sources"
+          },
+          "exit_code": 0,
+          "f1": 0.5,
+          "fn": 0,
+          "fp": 2,
+          "n_labeled": 51,
+          "n_matched_predictions": 3,
+          "n_negatives": 50,
+          "n_positives": 1,
+          "n_predictions": 3,
+          "n_unmatched_predictions": 0,
+          "precision": 0.3333333333333333,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 48,
+          "tp": 1
+        },
+        "vibelint": {
+          "coverage": {
+            "analyzed_total": 7,
+            "coverage": 1.0,
+            "failed": 0,
+            "files_reported": 6,
+            "files_total": 6,
+            "source": "vibelint scan coverage.languages"
+          },
+          "exit_code": 0,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 55,
+          "n_matched_predictions": 5,
+          "n_negatives": 50,
+          "n_positives": 5,
+          "n_predictions": 5,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 50,
+          "tp": 5
+        }
+      },
+      "complexity": {
+        "gocyclo": {
+          "coverage": {
+            "coverage": 1.0,
+            "files_reported": 6,
+            "files_total": 6,
+            "source": "files present in gocyclo -over 0 output"
+          },
+          "exit_code": 0,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 35,
+          "n_matched_predictions": 1,
+          "n_negatives": 34,
+          "n_positives": 1,
+          "n_predictions": 1,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 34,
+          "tp": 1
+        },
+        "vibelint": {
+          "coverage": {
+            "analyzed_total": 7,
+            "coverage": 1.0,
+            "failed": 0,
+            "files_reported": 6,
+            "files_total": 6,
+            "source": "vibelint scan coverage.languages"
+          },
+          "exit_code": 0,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 35,
+          "n_matched_predictions": 1,
+          "n_negatives": 34,
+          "n_positives": 1,
+          "n_predictions": 1,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 34,
+          "tp": 1
+        }
+      },
+      "dead_functions": {
+        "staticcheck": {
+          "coverage": {
+            "coverage": null,
+            "files_reported": null,
+            "files_total": 6,
+            "source": "not reported by staticcheck (findings only)"
+          },
+          "exit_code": 1,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 10,
+          "n_matched_predictions": 3,
+          "n_negatives": 7,
+          "n_positives": 3,
+          "n_predictions": 3,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 7,
+          "tp": 3
+        },
+        "vibelint": {
+          "coverage": {
+            "analyzed_total": 7,
+            "coverage": 1.0,
+            "failed": 0,
+            "files_reported": 6,
+            "files_total": 6,
+            "source": "vibelint scan coverage.languages"
+          },
+          "exit_code": 0,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 10,
+          "n_matched_predictions": 3,
+          "n_negatives": 7,
+          "n_positives": 3,
+          "n_predictions": 3,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 7,
+          "tp": 3
+        }
+      }
+    },
+    "java": {
+      "clones": {
+        "jscpd": {
+          "coverage": {
+            "coverage": 1.0,
+            "files_reported": 5,
+            "files_total": 5,
+            "source": "jscpd statistics.formats.*.sources"
+          },
+          "exit_code": 0,
+          "f1": 0.5,
+          "fn": 0,
+          "fp": 2,
+          "n_labeled": 51,
+          "n_matched_predictions": 3,
+          "n_negatives": 50,
+          "n_positives": 1,
+          "n_predictions": 3,
+          "n_unmatched_predictions": 0,
+          "precision": 0.3333333333333333,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 48,
+          "tp": 1
+        },
+        "vibelint": {
+          "coverage": {
+            "analyzed_total": 6,
+            "coverage": 1.0,
+            "failed": 0,
+            "files_reported": 5,
+            "files_total": 5,
+            "source": "vibelint scan coverage.languages"
+          },
+          "exit_code": 0,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 55,
+          "n_matched_predictions": 5,
+          "n_negatives": 50,
+          "n_positives": 5,
+          "n_predictions": 5,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 50,
+          "tp": 5
+        }
+      },
+      "complexity": {
+        "pmd": {
+          "coverage": {
+            "coverage": 1.0,
+            "files_reported": 5,
+            "files_total": 5,
+            "source": "files with PMD JSON violations (methodReportLevel=1)"
+          },
+          "exit_code": 4,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 33,
+          "n_matched_predictions": 1,
+          "n_negatives": 32,
+          "n_positives": 1,
+          "n_predictions": 1,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 32,
+          "tp": 1
+        },
+        "vibelint": {
+          "coverage": {
+            "analyzed_total": 6,
+            "coverage": 1.0,
+            "failed": 0,
+            "files_reported": 5,
+            "files_total": 5,
+            "source": "vibelint scan coverage.languages"
+          },
+          "exit_code": 0,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 33,
+          "n_matched_predictions": 1,
+          "n_negatives": 32,
+          "n_positives": 1,
+          "n_predictions": 1,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 32,
+          "tp": 1
+        }
+      },
+      "dead_functions": {
+        "pmd": {
+          "coverage": {
+            "coverage": 1.0,
+            "files_reported": 5,
+            "files_total": 5,
+            "source": "files with PMD JSON violations (methodReportLevel=1)"
+          },
+          "exit_code": 4,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 4,
+          "n_matched_predictions": 2,
+          "n_negatives": 2,
+          "n_positives": 2,
+          "n_predictions": 2,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 2,
+          "tp": 2
+        },
+        "vibelint": {
+          "coverage": {
+            "analyzed_total": 6,
+            "coverage": 1.0,
+            "failed": 0,
+            "files_reported": 5,
+            "files_total": 5,
+            "source": "vibelint scan coverage.languages"
+          },
+          "exit_code": 0,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 4,
+          "n_matched_predictions": 2,
+          "n_negatives": 2,
+          "n_positives": 2,
+          "n_predictions": 2,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 2,
+          "tp": 2
+        }
+      }
+    },
+    "javascript": {
+      "clones": {
+        "jscpd": {
+          "coverage": {
+            "coverage": 1.0,
+            "files_reported": 7,
+            "files_total": 7,
+            "source": "jscpd statistics.formats.*.sources"
+          },
+          "exit_code": 0,
+          "f1": 0.5,
+          "fn": 0,
+          "fp": 2,
+          "n_labeled": 51,
+          "n_matched_predictions": 3,
+          "n_negatives": 50,
+          "n_positives": 1,
+          "n_predictions": 3,
+          "n_unmatched_predictions": 0,
+          "precision": 0.3333333333333333,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 48,
+          "tp": 1
+        },
+        "vibelint": {
+          "coverage": {
+            "analyzed_total": 7,
+            "coverage": 1.0,
+            "failed": 0,
+            "files_reported": 7,
+            "files_total": 7,
+            "source": "vibelint scan coverage.languages"
+          },
+          "exit_code": 0,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 55,
+          "n_matched_predictions": 5,
+          "n_negatives": 50,
+          "n_positives": 5,
+          "n_predictions": 5,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 50,
+          "tp": 5
+        }
+      },
+      "complexity": {
+        "eslint": {
+          "coverage": {
+            "coverage": 1.0,
+            "files_reported": 7,
+            "files_total": 7,
+            "source": "files listed in ESLint JSON output"
+          },
+          "exit_code": 1,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 28,
+          "n_matched_predictions": 1,
+          "n_negatives": 27,
+          "n_positives": 1,
+          "n_predictions": 1,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 27,
+          "tp": 1
+        },
+        "vibelint": {
+          "coverage": {
+            "analyzed_total": 7,
+            "coverage": 1.0,
+            "failed": 0,
+            "files_reported": 7,
+            "files_total": 7,
+            "source": "vibelint scan coverage.languages"
+          },
+          "exit_code": 0,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 28,
+          "n_matched_predictions": 1,
+          "n_negatives": 27,
+          "n_positives": 1,
+          "n_predictions": 1,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 27,
+          "tp": 1
+        }
+      },
+      "dead_files": {
+        "knip": {
+          "coverage": {
+            "coverage": null,
+            "files_reported": null,
+            "files_total": 7,
+            "source": "not reported by Knip (project analysis; only findings emitted)"
+          },
+          "exit_code": 1,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 2,
+          "n_matched_predictions": 2,
+          "n_negatives": 0,
+          "n_positives": 2,
+          "n_predictions": 2,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 2
+        },
+        "vibelint": {
+          "coverage": {
+            "analyzed_total": 7,
+            "coverage": 1.0,
+            "failed": 0,
+            "files_reported": 7,
+            "files_total": 7,
+            "source": "vibelint scan coverage.languages"
+          },
+          "exit_code": 0,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 2,
+          "n_matched_predictions": 2,
+          "n_negatives": 0,
+          "n_positives": 2,
+          "n_predictions": 2,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 2
+        }
+      },
+      "dead_functions": {
+        "reference_note": "no aligned reference tool (Knip only reports unused files)",
+        "vibelint": {
+          "coverage": {
+            "analyzed_total": 7,
+            "coverage": 1.0,
+            "failed": 0,
+            "files_reported": 7,
+            "files_total": 7,
+            "source": "vibelint scan coverage.languages"
+          },
+          "exit_code": 0,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 6,
+          "n_matched_predictions": 2,
+          "n_negatives": 4,
+          "n_positives": 2,
+          "n_predictions": 2,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 4,
+          "tp": 2
+        }
+      }
+    },
+    "python": {
+      "clones": {
+        "jscpd": {
+          "coverage": {
+            "coverage": 1.0,
+            "files_reported": 7,
+            "files_total": 7,
+            "source": "jscpd statistics.formats.*.sources"
+          },
+          "exit_code": 0,
+          "f1": 0.5,
+          "fn": 0,
+          "fp": 2,
+          "n_labeled": 51,
+          "n_matched_predictions": 3,
+          "n_negatives": 50,
+          "n_positives": 1,
+          "n_predictions": 3,
+          "n_unmatched_predictions": 0,
+          "precision": 0.3333333333333333,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 48,
+          "tp": 1
+        },
+        "vibelint": {
+          "coverage": {
+            "analyzed_total": 8,
+            "coverage": 1.0,
+            "failed": 0,
+            "files_reported": 7,
+            "files_total": 7,
+            "source": "vibelint scan coverage.languages"
+          },
+          "exit_code": 0,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 55,
+          "n_matched_predictions": 5,
+          "n_negatives": 50,
+          "n_positives": 5,
+          "n_predictions": 5,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 50,
+          "tp": 5
+        }
+      },
+      "complexity": {
+        "radon": {
+          "coverage": {
+            "coverage": 0.7143,
+            "files_reported": 5,
+            "files_total": 7,
+            "source": "radon JSON file keys"
+          },
+          "exit_code": 0,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 37,
+          "n_matched_predictions": 1,
+          "n_negatives": 36,
+          "n_positives": 1,
+          "n_predictions": 1,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 36,
+          "tp": 1
+        },
+        "ruff": {
+          "coverage": {
+            "coverage": null,
+            "files_reported": null,
+            "files_total": 7,
+            "source": "not reported by Ruff JSON (findings only)"
+          },
+          "exit_code": 1,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 37,
+          "n_matched_predictions": 1,
+          "n_negatives": 36,
+          "n_positives": 1,
+          "n_predictions": 1,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 36,
+          "tp": 1
+        },
+        "vibelint": {
+          "coverage": {
+            "analyzed_total": 8,
+            "coverage": 1.0,
+            "failed": 0,
+            "files_reported": 7,
+            "files_total": 7,
+            "source": "vibelint scan coverage.languages"
+          },
+          "exit_code": 0,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 37,
+          "n_matched_predictions": 1,
+          "n_negatives": 36,
+          "n_positives": 1,
+          "n_predictions": 1,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 36,
+          "tp": 1
+        }
+      },
+      "dead_functions": {
+        "vibelint": {
+          "coverage": {
+            "analyzed_total": 8,
+            "coverage": 1.0,
+            "failed": 0,
+            "files_reported": 7,
+            "files_total": 7,
+            "source": "vibelint scan coverage.languages"
+          },
+          "exit_code": 0,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "n_labeled": 8,
+          "n_matched_predictions": 3,
+          "n_negatives": 5,
+          "n_positives": 3,
+          "n_predictions": 3,
+          "n_unmatched_predictions": 0,
+          "precision": 1.0,
+          "ran": true,
+          "recall": 1.0,
+          "tn": 5,
+          "tp": 3
+        },
+        "vulture": {
+          "coverage": {
+            "coverage": null,
+            "files_reported": null,
+            "files_total": 7,
+            "source": "not reported by Vulture (findings only)"
+          },
+          "exit_code": 3,
+          "f1": 0.5714285714285715,
+          "fn": 1,
+          "fp": 2,
+          "n_labeled": 8,
+          "n_matched_predictions": 4,
+          "n_negatives": 5,
+          "n_positives": 3,
+          "n_predictions": 5,
+          "n_unmatched_predictions": 1,
+          "precision": 0.5,
+          "ran": true,
+          "recall": 0.6666666666666666,
+          "tn": 3,
+          "tp": 2
+        }
+      }
+    }
+  },
+  "schema_version": 1,
+  "thresholds": {
+    "max_complexity": 10,
+    "min_clone_tokens": 20
+  },
+  "tool": "vibelint",
+  "tool_versions": {
+    "eslint": "v9.17.0",
+    "go": "go1.27.5",
+    "gocyclo": "v0.6.0",
+    "jscpd": "4.0.5",
+    "knip": "5.42.0",
+    "pmd": "7.9.0",
+    "radon": "6.0.1",
+    "ruff": "ruff 0.8.4",
+    "staticcheck": "staticcheck 2026.2.2 (0.8.2)",
+    "typescript": "5.7.2",
+    "typescript-eslint-parser": "8.18.0",
+    "vibelint": "vibelint 0.2.0",
+    "vulture": "vulture 2.14"
+  },
+  "vibelint_version": "vibelint 0.2.0"
+}

@@ -7,6 +7,7 @@ pub mod complex;
 pub mod dead;
 pub mod deps;
 pub mod dup;
+pub mod langs_rules;
 
 pub use complex::rule_cplx001;
 pub use dead::{rule_dead001, rule_dead002, unreachable_modules};

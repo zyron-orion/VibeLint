@@ -1,0 +1,3 @@
+entries = ["src/main.ts"]
+max_complexity = 1
+min_clone_tokens = 20

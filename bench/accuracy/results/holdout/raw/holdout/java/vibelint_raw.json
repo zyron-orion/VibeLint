@@ -1,0 +1,720 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.2.0",
+  "mode": "scan",
+  "base_revision": null,
+  "coverage": {
+    "analyzed": 6,
+    "excluded": 0,
+    "failed": 0,
+    "languages": {
+      "java": 5
+    },
+    "unsupported": [
+      {
+        "path": "pom.xml",
+        "reason": "supported-for-evidence file (manifest or framework config); no source rules apply"
+      },
+      {
+        "path": "vibelint.max1.toml",
+        "reason": "not a supported source or manifest file"
+      },
+      {
+        "path": "vibelint.toml",
+        "reason": "not a supported source or manifest file"
+      }
+    ]
+  },
+  "summary": {
+    "total": 16,
+    "visible": 16,
+    "introduced": 0,
+    "existing": 0,
+    "resolved": 0,
+    "unknown": 0,
+    "by_rule": {
+      "CPLX001": 12,
+      "DEAD002": 2,
+      "DUP001": 2
+    },
+    "by_severity": {
+      "low": 14,
+      "medium": 2
+    }
+  },
+  "findings": [
+    {
+      "id": "VL-934af17c60d5",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `pathAlpha` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/hold/HoldoutClones.java",
+        "side": "current",
+        "line": 5,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`pathAlpha` in scope `hold.HoldoutClones#pathAlpha`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "pathAlpha@hold.HoldoutClones#pathAlpha"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-4c124ec67b82",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `pathBeta` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/hold/HoldoutClones.java",
+        "side": "current",
+        "line": 20,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`pathBeta` in scope `hold.HoldoutClones#pathBeta`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "pathBeta@hold.HoldoutClones#pathBeta"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-50321b6ef75d",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `pathGamma` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/hold/HoldoutClones.java",
+        "side": "current",
+        "line": 35,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`pathGamma` in scope `hold.HoldoutClones#pathGamma`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "pathGamma@hold.HoldoutClones#pathGamma"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-f1b69630a62e",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `pathChangedLiteral` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/hold/HoldoutClones.java",
+        "side": "current",
+        "line": 50,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`pathChangedLiteral` in scope `hold.HoldoutClones#pathChangedLiteral`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "pathChangedLiteral@hold.HoldoutClones#pathChangedLiteral"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-fe6df07dff93",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `exactLeft` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/hold/HoldoutClones.java",
+        "side": "current",
+        "line": 65,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`exactLeft` in scope `hold.HoldoutClones#exactLeft`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "exactLeft@hold.HoldoutClones#exactLeft"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-6a377be4637a",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `exactRight` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/hold/HoldoutClones.java",
+        "side": "current",
+        "line": 83,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`exactRight` in scope `hold.HoldoutClones#exactRight`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "exactRight@hold.HoldoutClones#exactRight"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-bedead2b53dc",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `pathZeta` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/hold/HoldoutClonesOther.java",
+        "side": "current",
+        "line": 4,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`pathZeta` in scope `hold.HoldoutClonesOther#pathZeta`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "pathZeta@hold.HoldoutClonesOther#pathZeta"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-09455aeaba22",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `ternaryChoice` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/main/java/hold/HoldoutComplexity.java",
+        "side": "current",
+        "line": 5,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`ternaryChoice` in scope `hold.HoldoutComplexity#ternaryChoice`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "ternaryChoice@hold.HoldoutComplexity#ternaryChoice"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-6c76fad37f33",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `loopAndBranch` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/hold/HoldoutComplexity.java",
+        "side": "current",
+        "line": 9,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`loopAndBranch` in scope `hold.HoldoutComplexity#loopAndBranch`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "loopAndBranch@hold.HoldoutComplexity#loopAndBranch"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-4b2c3ae4e5df",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `boundaryAtLimit` has cyclomatic complexity 10 (limit 1)",
+      "location": {
+        "path": "src/main/java/hold/HoldoutComplexity.java",
+        "side": "current",
+        "line": 22,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 10 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`boundaryAtLimit` in scope `hold.HoldoutComplexity#boundaryAtLimit`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "boundaryAtLimit@hold.HoldoutComplexity#boundaryAtLimit"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-066b59626cc9",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `boundaryOverLimit` has cyclomatic complexity 11 (limit 1)",
+      "location": {
+        "path": "src/main/java/hold/HoldoutComplexity.java",
+        "side": "current",
+        "line": 36,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 11 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`boundaryOverLimit` in scope `hold.HoldoutComplexity#boundaryOverLimit`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "boundaryOverLimit@hold.HoldoutComplexity#boundaryOverLimit"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-3f41c979fc64",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `selfRecursive` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/main/java/hold/HoldoutDead.java",
+        "side": "current",
+        "line": 18,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`selfRecursive` in scope `hold.HoldoutDead#selfRecursive`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "selfRecursive@hold.HoldoutDead#selfRecursive"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-f619a178f696",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private Java method `unusedPrivate` in `src/main/java/hold/HoldoutDead.java` has no references",
+      "location": {
+        "path": "src/main/java/hold/HoldoutDead.java",
+        "side": "current",
+        "line": 6,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "private method `unusedPrivate` of `HoldoutDead`"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in package `hold` (plain: 0, selector/invocation: 0)"
+        },
+        {
+          "kind": "scope",
+          "detail": "package `hold` and the whole analyzed project (private methods are only callable inside their class)"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "reflection, annotation processors and generated code are not visible; constructors, main, JUnit and framework-annotated methods are never candidates; overriding guards apply"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "symbol",
+          "detail": "HoldoutDead#unusedPrivate"
+        }
+      ],
+      "suggestion": "check reflective calls and generated subclasses, then remove the private method `unusedPrivate` if it is truly unused"
+    },
+    {
+      "id": "VL-d228d365d59e",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private Java method `selfRecursive` in `src/main/java/hold/HoldoutDead.java` has no references",
+      "location": {
+        "path": "src/main/java/hold/HoldoutDead.java",
+        "side": "current",
+        "line": 18,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "private method `selfRecursive` of `HoldoutDead`"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in package `hold` (plain: 0, selector/invocation: 0)"
+        },
+        {
+          "kind": "scope",
+          "detail": "package `hold` and the whole analyzed project (private methods are only callable inside their class)"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "reflection, annotation processors and generated code are not visible; constructors, main, JUnit and framework-annotated methods are never candidates; overriding guards apply"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "symbol",
+          "detail": "HoldoutDead#selfRecursive"
+        }
+      ],
+      "suggestion": "check reflective calls and generated subclasses, then remove the private method `selfRecursive` if it is truly unused"
+    },
+    {
+      "id": "VL-c7a8b0aab66f",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "3 functions share a structural match: `pathAlpha` (src/main/java/hold/HoldoutClones.java), `pathBeta` (src/main/java/hold/HoldoutClones.java), `pathZeta` (src/main/java/hold/HoldoutClonesOther.java)",
+      "location": {
+        "path": "src/main/java/hold/HoldoutClones.java",
+        "side": "current",
+        "line": 5,
+        "column": 5
+      },
+      "related_locations": [
+        {
+          "path": "src/main/java/hold/HoldoutClones.java",
+          "side": "current",
+          "line": 20,
+          "column": 5
+        },
+        {
+          "path": "src/main/java/hold/HoldoutClonesOther.java",
+          "side": "current",
+          "line": 4,
+          "column": 5
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "3 functions share the same canonical token sequence (hash 000725279692, 3 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "30 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "java"
+        },
+        {
+          "kind": "members",
+          "detail": "src/main/java/hold/HoldoutClones.java:5:5, src/main/java/hold/HoldoutClones.java:20:5, src/main/java/hold/HoldoutClonesOther.java:4:5"
+        },
+        {
+          "kind": "group-key",
+          "detail": "java:ff4dbc760c10300c43f9ddf6a90f04f5301a0f89f95b197d442a49a19e4337ce"
+        },
+        {
+          "kind": "symbol",
+          "detail": "pathAlpha"
+        },
+        {
+          "kind": "symbol",
+          "detail": "pathBeta"
+        },
+        {
+          "kind": "symbol",
+          "detail": "pathZeta"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    },
+    {
+      "id": "VL-fb5568849a7e",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "2 functions share a structural match: `exactLeft` (src/main/java/hold/HoldoutClones.java), `exactRight` (src/main/java/hold/HoldoutClones.java)",
+      "location": {
+        "path": "src/main/java/hold/HoldoutClones.java",
+        "side": "current",
+        "line": 65,
+        "column": 5
+      },
+      "related_locations": [
+        {
+          "path": "src/main/java/hold/HoldoutClones.java",
+          "side": "current",
+          "line": 83,
+          "column": 5
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "2 functions share the same canonical token sequence (hash 6a038a88ff20, 2 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "50 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "java"
+        },
+        {
+          "kind": "members",
+          "detail": "src/main/java/hold/HoldoutClones.java:65:5, src/main/java/hold/HoldoutClones.java:83:5"
+        },
+        {
+          "kind": "group-key",
+          "detail": "java:951de99ac3da2db83fd3f759f1e9076323cbe83cdc90fa4d2a36b2e0e92a62cb"
+        },
+        {
+          "kind": "symbol",
+          "detail": "exactLeft"
+        },
+        {
+          "kind": "symbol",
+          "detail": "exactRight"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    }
+  ],
+  "diagnostics": []
+}

@@ -127,6 +127,9 @@ pub fn unreachable_modules(side: &SideAnalysis, diagnostics: &mut Vec<Diagnostic
             ));
     }
     rust_unreachable(side, &mut findings);
+    findings.extend(crate::rules::langs_rules::dead001_python(side, diagnostics));
+    findings.extend(crate::rules::langs_rules::dead001_go(side, diagnostics));
+    findings.extend(crate::rules::langs_rules::dead001_java(side, diagnostics));
     findings
 }
 
@@ -321,6 +324,9 @@ pub fn rule_dead002(side: &SideAnalysis) -> Vec<Finding> {
     let mut findings = Vec::new();
     dead002_rust(side, &mut findings);
     dead002_js(side, &mut findings);
+    findings.extend(crate::rules::langs_rules::dead002_python(side));
+    findings.extend(crate::rules::langs_rules::dead002_go(side));
+    findings.extend(crate::rules::langs_rules::dead002_java(side));
     findings
 }
 

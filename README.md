@@ -1,4 +1,4 @@
-# VibeLint 0.1.0
+# VibeLint 0.2.0
 
 VibeLint is a local, offline reviewer for codebases after a coding session. It reports dead-code
 candidates, structural duplicates, cyclomatic complexity, local runtime dependency cycles and
@@ -10,11 +10,31 @@ it finds regressions in files you never edited.
   commits anything. The only normal write is a report you explicitly request with `-o`.
 - **Deterministic by construction.** Output is sorted and independent of traversal order and
   thread count; JSON contains no timestamps, durations or absolute host paths.
-- **One typed model, five formats.** `text`, `compact`, `json`, `markdown` and `prompt` render the same
+- **One typed model, six formats.** `text`, `compact`, `json`, `markdown`, `html` and `prompt` render the same
   report (rule IDs, evidence, counts, locations).
 
-v0.1.0 is the complete first increment. The dashboard, MCP server, watch mode, model embeddings,
-automatic fixes, npm distribution and additional languages are deliberately out of scope.
+[Download VibeLint](https://github.com/zyron-orion/VibeLint/releases/latest) · [Dashboard example](docs/examples/scan-polyglot.html)
+
+![VibeLint dashboard showing a polyglot scan](docs/dashboard.png)
+
+## Review a project
+
+VibeLint supports Rust, JavaScript, TypeScript, JSX, TSX, Python, Go and Java. The new language parsers are compiled into the executable. A scan does not need those languages installed.
+
+```sh
+vibelint scan . --format compact
+vibelint scan . --format html -o report.html
+vibelint diff . --base HEAD --format html -o changes.html
+vibelint mcp --stdio --root /absolute/path/to/project
+```
+
+Open the standalone HTML report locally in a browser. The dashboard follows your browser language on first use. Select **فارسی** or **English** in the header to switch without losing filters or expanded evidence. The selection is remembered when the browser allows local storage. Original analyzer messages and raw evidence remain unchanged. Vazirmatn is embedded under the SIL Open Font License. Press `/` to search. Print / PDF includes all filtered pages. Save JSON exports the full report, including the language field used by the dashboard.
+
+گزارش را در مرورگر باز کنید و از بالای صفحه «فارسی» را انتخاب کنید. نام فایل‌ها و شناسه‌ها چپ‌به‌راست می‌مانند. برای مشاهدهٔ شواهد فنی، روی ردیف هر یافته بزنید.
+
+Select a chart bar to filter, search by path or message, inspect a finding and use Reset filters to return to the full list. Use a new output filename for every report. The HTML contains project paths and evidence, so review it before sharing.
+
+[Agent setup](docs/mcp/README.md) · [Accuracy and limits](docs/accuracy.md) · [Verification](REVIEW.md)
 
 ## First scan on Windows
 
@@ -32,10 +52,10 @@ Replace `.` after `scan` with a quoted project path to review another folder. Co
 | Rule | Default severity | Category | What it reports |
 | --- | --- | --- | --- |
 | `DEAD001` | medium | dead | A module unreachable from all known entry points. A disconnected chain is reported as a unit of evidence (head, children, root set, missing path). Suppressed when unresolved evidence (computed dynamic imports, unresolved imports, glob re-exports) could reach the module, and skipped with an explicit `no-entry` diagnostic when a package has no entry point. |
-| `DEAD002` | low | dead | A private Rust free function, or a non-exported JS/TS function, with no resolved reference in its supported scope. Function values, callbacks and JSX uses count as uses. Self-recursion alone does not count as external use. Functions in an already unreachable module are not reported again. |
+| `DEAD002` | low | dead | A private Rust free function, non-exported JS/TS function, internal Python or Go callable, or private Java method, with no resolved reference in its supported scope. Function values, callbacks and JSX uses count as uses. Self-recursion alone does not count as external use. Functions in an already unreachable module are not reported again. |
 | `DUP001` | medium | duplicates | Nontrivial function bodies in the same language family with the same canonical token sequence (formatting, comments and consistently bound parameter/local names normalized away; operators, literals, free identifiers, property keys, member names, call targets and control flow preserved). Each group is reported once with all locations. **Structural match only: behavior may differ.** |
 | `CPLX001` | low | complexity | Cyclomatic complexity approximation per function; reported only when strictly above `max_complexity` (default 10). |
-| `DEP001` | medium | deps | Local runtime import cycles (strongly connected components with at least two JS/TS modules), one finding per component with a real closed edge path. Type-only edges are excluded; Rust `mod` containment is never a runtime cycle. |
+| `DEP001` | medium | deps | Local runtime import cycles (strongly connected components with at least two JS/TS or Python modules, Go packages or Java packages), one finding per component with a real closed edge path. Type-only edges are excluded; Rust `mod` containment is never a runtime cycle. |
 | `DEP002` | low | deps | Potentially unused direct runtime dependencies in `package.json`, only when import evidence is complete. Subpaths, side-effect imports, scoped packages, tooling packages, implicit framework dependencies and script-launched binaries are accounted for. |
 
 The full per-rule and per-language matrix, counting rules and documented limits live in
@@ -46,7 +66,7 @@ The full per-rule and per-language matrix, counting rules and documented limits 
 Requirements:
 
 - Stable Rust (the crate declares `rust-version = "1.97"`; local verification used Rust 1.100.1).
-- A C compiler for the SHA-1 code in the `gix` dependency (the GNU toolchain used locally needs
+- A C compiler for the bundled Tree-sitter grammars and SHA-1 code in the `gix` dependency (the GNU toolchain used locally needs
   `gcc` on `PATH`; MSVC, clang and Apple's toolchain work the same way).
 - Git is needed only for `vibelint diff`. `vibelint scan` runs in any directory.
 
@@ -85,7 +105,7 @@ Shared options (both subcommands):
 
 | Option | Meaning |
 | --- | --- |
-| `--format text\|compact\|json\|markdown\|prompt` | Output format, default `text`. |
+| `--format text\|compact\|json\|markdown\|html\|prompt` | Output format, default `text`. |
 | `-o, --output FILE` | Write the report to `FILE` instead of stdout. `FILE` is resolved relative to the current directory. The destination must be inside the scan root. Existing paths, symbolic links and scanned inputs are refused (exit 2) and writes are atomic (temporary file + rename in the destination directory). |
 | `--no-color` | Disable ANSI color in text output. `NO_COLOR` (non-empty) is honored as well. |
 | `--threads N` | Worker threads for parsing, 1–256 (default: available parallelism capped at 8). JSON output is byte-identical for any thread count. |
@@ -139,7 +159,7 @@ The JSON report follows [docs/schema/vibelint-report-v1.0.schema.json](docs/sche
 `diff`), `base_revision` (diff only), `coverage`, `summary`, `findings`, `diagnostics`.
 
 - **Coverage** distinguishes `analyzed`, `excluded` and `failed` counts, language counts
-  (`rust`, `javascript`, `jsx`, `typescript`, `tsx`) and `unsupported` cases with reasons.
+  (`rust`, `javascript`, `jsx`, `typescript`, `tsx`, `python`, `go`, `java`) and `unsupported` cases with reasons.
 - **Findings** contain `id` (stable hash of the rule and its identity evidence), `rule_id`,
   `category`, `severity` and `confidence` (`low`/`medium`/`high`), `status` (`current` for scan;
   `introduced`, `existing`, `resolved` or `unknown` for diff), `message`, `location`,
@@ -179,7 +199,7 @@ ignore rule now matches them; untracked ignored files are excluded.
   directory whose comparison changed are reported as `unknown` instead of `introduced` or
   `resolved`, and the command exits 3. Findings that are still present stay `existing`.
 
-## Reproducible demo (from the prompt)
+## Reproducible demo
 
 The demo fixture is also committed under `tests/fixtures/demo/` and exercised by
 `tests/acceptance_demo.rs`. To run it by hand in a temporary directory:
@@ -316,7 +336,7 @@ publishes releases, pushes commits or uploads to third parties. The workflow has
 executed in this environment (no remote is configured); see `REVIEW.md` for the distinction
 between local results and unexecuted CI.
 
-## Limitations and assumptions (v0.1.0)
+## Limitations and assumptions (v0.2.0)
 
 - **Rust `DEAD002`** starts with private free functions in supported scopes. Public items,
   `#[test]` items, `#[cfg]`-gated items, anything declared inside an `impl` block or trait
@@ -337,7 +357,7 @@ between local results and unexecuted CI.
   bodies with opaque macro invocations (except a small allow-list of transparent standard
   macros), bodies below `min_clone_tokens`, and normalizes bound names only where binding is
   unambiguous. Two structurally equal bodies can behave differently.
-- **`DEP001`** covers JS/TS modules only; Rust `mod` declarations are containment, not runtime
+- **`DEP001`** covers JS/TS and Python modules, Go packages and referenced Java imports; Rust `mod` declarations are containment, not runtime
   imports, and are excluded. Type-only edges are excluded.
 - **`DEP002`** is intentionally conservative and only claims when import evidence for the package
   is complete (no failed files, no computed dynamic import, no unresolved import/glob re-export,
@@ -357,7 +377,7 @@ between local results and unexecuted CI.
 - **Platforms.** Locally built and verified on Windows (x86_64-pc-windows-gnu). Unix-specific
   behavior (ESC bytes in filenames, broken symlinks) is covered by `#[cfg(unix)]` tests that were
   not compiled on Windows. Linux and macOS builds are configured in CI but unexecuted locally.
-- **No daemon, watch mode, auto-fix, network, MCP or dashboard** in v0.1.0.
+- The MCP server uses local stdio. No hosted daemon, watch mode or automatic editing is provided.
 
 ## Architecture
 

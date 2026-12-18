@@ -1,0 +1,216 @@
+{
+  "statistics": {
+    "formats": {
+      "go": {
+        "sources": {
+          "internal/hold/run.go": {
+            "lines": 170,
+            "tokens": 1241,
+            "sources": 1,
+            "clones": 8,
+            "duplicatedLines": 120,
+            "duplicatedTokens": 840,
+            "percentage": 70.59,
+            "percentageTokens": 67.69,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "internal/hold/dead.go": {
+            "lines": 54,
+            "tokens": 325,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "main.go": {
+            "lines": 6,
+            "tokens": 28,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          }
+        },
+        "total": {
+          "lines": 230,
+          "tokens": 1594,
+          "sources": 3,
+          "clones": 4,
+          "duplicatedLines": 60,
+          "duplicatedTokens": 420,
+          "percentage": 26.09,
+          "percentageTokens": 26.35,
+          "newDuplicatedLines": 0,
+          "newClones": 0
+        }
+      }
+    },
+    "total": {
+      "lines": 230,
+      "tokens": 1594,
+      "sources": 3,
+      "clones": 4,
+      "duplicatedLines": 60,
+      "duplicatedTokens": 420,
+      "percentage": 26.09,
+      "percentageTokens": 26.35,
+      "newDuplicatedLines": 0,
+      "newClones": 0
+    }
+  },
+  "duplicates": [
+    {
+      "format": "go",
+      "lines": 30,
+      "fragment": "(n int) int {\n\tscore := 0\n\tif n == 1 {\n\t\tscore++\n\t}\n\tif n == 2 {\n\t\tscore++\n\t}\n\tif n == 3 {\n\t\tscore++\n\t}\n\tif n == 4 {\n\t\tscore++\n\t}\n\tif n == 5 {\n\t\tscore++\n\t}\n\tif n == 6 {\n\t\tscore++\n\t}\n\tif n == 7 {\n\t\tscore++\n\t}\n\tif n == 8 {\n\t\tscore++\n\t}\n\tif n == 9 {\n\t\tscore++\n\t}\n\tif",
+      "tokens": 0,
+      "firstFile": {
+        "name": "internal/hold/run.go",
+        "start": 42,
+        "end": 71,
+        "startLoc": {
+          "line": 42,
+          "column": 18,
+          "position": 313
+        },
+        "endLoc": {
+          "line": 71,
+          "column": 3,
+          "position": 493
+        }
+      },
+      "secondFile": {
+        "name": "internal/hold/run.go",
+        "start": 10,
+        "end": 39,
+        "startLoc": {
+          "line": 10,
+          "column": 16,
+          "position": 123
+        },
+        "endLoc": {
+          "line": 39,
+          "column": 7,
+          "position": 303
+        }
+      }
+    },
+    {
+      "format": "go",
+      "lines": 4,
+      "fragment": "(values []int, weight int) int {\n\tresult := 0\n\tfor _, value := range values {\n\t\tif value >=",
+      "tokens": 0,
+      "firstFile": {
+        "name": "internal/hold/run.go",
+        "start": 107,
+        "end": 110,
+        "startLoc": {
+          "line": 107,
+          "column": 16,
+          "position": 749
+        },
+        "endLoc": {
+          "line": 110,
+          "column": 3,
+          "position": 794
+        }
+      },
+      "secondFile": {
+        "name": "internal/hold/run.go",
+        "start": 92,
+        "end": 95,
+        "startLoc": {
+          "line": 92,
+          "column": 15,
+          "position": 635
+        },
+        "endLoc": {
+          "line": 95,
+          "column": 2,
+          "position": 680
+        }
+      }
+    },
+    {
+      "format": "go",
+      "lines": 13,
+      "fragment": "0 {\n\t\t\tresult += value * weight\n\t\t} else {\n\t\t\tresult -= weight\n\t\t}\n\t}\n\tif result < 0 {\n\t\tresult = 0\n\t}\n\treturn result\n}\n\nfunc ClonedPathZeta",
+      "tokens": 0,
+      "firstFile": {
+        "name": "internal/hold/run.go",
+        "start": 110,
+        "end": 122,
+        "startLoc": {
+          "line": 110,
+          "column": 2,
+          "position": 796
+        },
+        "endLoc": {
+          "line": 122,
+          "column": 15,
+          "position": 862
+        }
+      },
+      "secondFile": {
+        "name": "internal/hold/run.go",
+        "start": 95,
+        "end": 107,
+        "startLoc": {
+          "line": 95,
+          "column": 2,
+          "position": 682
+        },
+        "endLoc": {
+          "line": 107,
+          "column": 16,
+          "position": 748
+        }
+      }
+    },
+    {
+      "format": "go",
+      "lines": 17,
+      "fragment": "(records []int, width int) int {\n\tacc := 0\n\tidx := 0\n\tfor idx < len(records) {\n\t\titem := records[idx]\n\t\tif item%2 == 0 {\n\t\t\tacc += item * width\n\t\t} else {\n\t\t\tacc -= item\n\t\t}\n\t\tidx++\n\t}\n\tif acc < 0 {\n\t\tacc = 0\n\t}\n\treturn acc\n}",
+      "tokens": 0,
+      "firstFile": {
+        "name": "internal/hold/run.go",
+        "start": 155,
+        "end": 171,
+        "startLoc": {
+          "line": 155,
+          "column": 11,
+          "position": 1112
+        },
+        "endLoc": {
+          "line": 171,
+          "column": 2,
+          "position": 1241
+        }
+      },
+      "secondFile": {
+        "name": "internal/hold/run.go",
+        "start": 137,
+        "end": 153,
+        "startLoc": {
+          "line": 137,
+          "column": 10,
+          "position": 977
+        },
+        "endLoc": {
+          "line": 153,
+          "column": 2,
+          "position": 1106
+        }
+      }
+    }
+  ]
+}

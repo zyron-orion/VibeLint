@@ -1,0 +1,316 @@
+{
+  "statistics": {
+    "formats": {
+      "javascript": {
+        "sources": {
+          "src/orphan.js": {
+            "lines": 4,
+            "tokens": 38,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/orphan-child.js": {
+            "lines": 2,
+            "tokens": 21,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          }
+        },
+        "total": {
+          "lines": 6,
+          "tokens": 59,
+          "sources": 2,
+          "clones": 0,
+          "duplicatedLines": 0,
+          "duplicatedTokens": 0,
+          "percentage": 0,
+          "percentageTokens": 0,
+          "newDuplicatedLines": 0,
+          "newClones": 0
+        }
+      },
+      "typescript": {
+        "sources": {
+          "src/main.ts": {
+            "lines": 48,
+            "tokens": 345,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/dead.ts": {
+            "lines": 26,
+            "tokens": 196,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/complexity.ts": {
+            "lines": 88,
+            "tokens": 896,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 22,
+            "duplicatedTokens": 370,
+            "percentage": 25,
+            "percentageTokens": 41.29,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/clones.ts": {
+            "lines": 145,
+            "tokens": 1257,
+            "sources": 1,
+            "clones": 8,
+            "duplicatedLines": 92,
+            "duplicatedTokens": 834,
+            "percentage": 63.45,
+            "percentageTokens": 66.35,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/clone-other.ts": {
+            "lines": 16,
+            "tokens": 141,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          }
+        },
+        "total": {
+          "lines": 323,
+          "tokens": 2835,
+          "sources": 5,
+          "clones": 5,
+          "duplicatedLines": 57,
+          "duplicatedTokens": 602,
+          "percentage": 17.65,
+          "percentageTokens": 21.23,
+          "newDuplicatedLines": 0,
+          "newClones": 0
+        }
+      }
+    },
+    "total": {
+      "lines": 329,
+      "tokens": 2894,
+      "sources": 7,
+      "clones": 5,
+      "duplicatedLines": 57,
+      "duplicatedTokens": 602,
+      "percentage": 17.33,
+      "percentageTokens": 20.8,
+      "newDuplicatedLines": 0,
+      "newClones": 0
+    }
+  },
+  "duplicates": [
+    {
+      "format": "typescript",
+      "lines": 12,
+      "fragment": "(n: number): number {\n  let score = 0;\n  if (n === 0) score += 1;\n  if (n === 1) score += 1;\n  if (n === 2) score += 1;\n  if (n === 3) score += 1;\n  if (n === 4) score += 1;\n  if (n === 5) score += 1;\n  if (n === 6) score += 1;\n  if (n === 7) score += 1;\n  if (n === 8) score += 1;\n  if",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/complexity.ts",
+        "start": 76,
+        "end": 87,
+        "startLoc": {
+          "line": 76,
+          "column": 10,
+          "position": 688
+        },
+        "endLoc": {
+          "line": 87,
+          "column": 3,
+          "position": 873
+        }
+      },
+      "secondFile": {
+        "name": "src/complexity.ts",
+        "start": 62,
+        "end": 73,
+        "startLoc": {
+          "line": 62,
+          "column": 8,
+          "position": 490
+        },
+        "endLoc": {
+          "line": 73,
+          "column": 7,
+          "position": 675
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 5,
+      "fragment": "(records: number[], cap: number): number {\n  let accum = 0;\n  let count = 0;\n  for (const record of records) {\n    if (record >=",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/clones.ts",
+        "start": 36,
+        "end": 40,
+        "startLoc": {
+          "line": 36,
+          "column": 11,
+          "position": 291
+        },
+        "endLoc": {
+          "line": 40,
+          "column": 3,
+          "position": 352
+        }
+      },
+      "secondFile": {
+        "name": "src/clones.ts",
+        "start": 19,
+        "end": 23,
+        "startLoc": {
+          "line": 19,
+          "column": 10,
+          "position": 149
+        },
+        "endLoc": {
+          "line": 23,
+          "column": 2,
+          "position": 210
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 14,
+      "fragment": "cap) {\n      accum += record;\n      count++;\n    } else {\n      accum -= record;\n    }\n  }\n  if (count === 0) {\n    return 0;\n  }\n  return accum + count;\n}\n\nexport function cloneDelta",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/clones.ts",
+        "start": 40,
+        "end": 53,
+        "startLoc": {
+          "line": 40,
+          "column": 2,
+          "position": 354
+        },
+        "endLoc": {
+          "line": 53,
+          "column": 11,
+          "position": 432
+        }
+      },
+      "secondFile": {
+        "name": "src/clones.ts",
+        "start": 23,
+        "end": 36,
+        "startLoc": {
+          "line": 23,
+          "column": 2,
+          "position": 212
+        },
+        "endLoc": {
+          "line": 36,
+          "column": 11,
+          "position": 290
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 12,
+      "fragment": "(numbers: number[], baseline: number): number {\n  let result = 0;\n  let matches = 0;\n  for (const number of numbers) {\n    if (number < baseline) {\n      result += baseline - number;\n      matches++;\n    } else {\n      result += number - baseline;\n    }\n  }\n  if (matches > 4",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/clones.ts",
+        "start": 87,
+        "end": 98,
+        "startLoc": {
+          "line": 87,
+          "column": 21,
+          "position": 733
+        },
+        "endLoc": {
+          "line": 98,
+          "column": 2,
+          "position": 851
+        }
+      },
+      "secondFile": {
+        "name": "src/clones.ts",
+        "start": 70,
+        "end": 81,
+        "startLoc": {
+          "line": 70,
+          "column": 13,
+          "position": 583
+        },
+        "endLoc": {
+          "line": 81,
+          "column": 2,
+          "position": 701
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 19,
+      "fragment": "(rows: number[], factor: number): number {\n  let total = 0;\n  let index = 0;\n  while (index < rows.length) {\n    const value = rows[index];\n    if (value % 2 === 0) {\n      total += value * factor;\n    } else {\n      total -= value;\n    }\n    index++;\n  }\n  if (total < 0) {\n    total = 0;\n  }\n  return total;\n}\n\nexport function tinyPairA",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/clones.ts",
+        "start": 122,
+        "end": 140,
+        "startLoc": {
+          "line": 122,
+          "column": 14,
+          "position": 1044
+        },
+        "endLoc": {
+          "line": 140,
+          "column": 10,
+          "position": 1204
+        }
+      },
+      "secondFile": {
+        "name": "src/clones.ts",
+        "start": 104,
+        "end": 122,
+        "startLoc": {
+          "line": 104,
+          "column": 14,
+          "position": 883
+        },
+        "endLoc": {
+          "line": 122,
+          "column": 14,
+          "position": 1043
+        }
+      }
+    }
+  ]
+}

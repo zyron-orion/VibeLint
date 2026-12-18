@@ -120,6 +120,9 @@ pub fn read_base_snapshot(scan_root: &Path, rev: &str) -> Result<BaseSnapshot, G
     let mut files = Vec::new();
     let mut skipped = 0u32;
     for rec in entries {
+        if crate::cancel::requested() {
+            break;
+        }
         let mode = rec.mode;
         let full = rec.filepath.to_string();
         let full = full.replace('\\', "/");

@@ -1,0 +1,716 @@
+{
+  "schema_version": 1,
+  "dataset": "holdout",
+  "description": "Independently authored frozen holdout for the VibeLint accuracy benchmark. Same four languages and three rule families as the corpus with different identifiers, control-flow shapes and constants. Labels were written before running any tool on this dataset. Thresholds: max_complexity=10 (strictly greater is reported), min_clone_tokens=20.",
+  "thresholds": {
+    "max_complexity": 10,
+    "min_clone_tokens": 20
+  },
+  "languages": {
+    "python": {
+      "project": "python",
+      "config": "vibelint.toml",
+      "raw_config": "vibelint.max1.toml",
+      "complexity": [
+        {
+          "file": "src/holdpy/__main__.py",
+          "function": "run",
+          "over_threshold": false
+        },
+        {
+          "file": "src/holdpy/complexity.py",
+          "function": "ternary_choice",
+          "over_threshold": false,
+          "note": "conditional expression"
+        },
+        {
+          "file": "src/holdpy/complexity.py",
+          "function": "loop_and_branch",
+          "over_threshold": false,
+          "note": "for, if, while"
+        },
+        {
+          "file": "src/holdpy/complexity.py",
+          "function": "boundary_at_limit",
+          "over_threshold": false,
+          "note": "9 if statements => 10, boundary not reported"
+        },
+        {
+          "file": "src/holdpy/complexity.py",
+          "function": "boundary_over_limit",
+          "over_threshold": true,
+          "note": "10 if statements => 11, reported"
+        }
+      ],
+      "clones": {
+        "candidates": [
+          "clones.py::path_alpha",
+          "clones.py::path_beta",
+          "clones.py::path_gamma",
+          "clones.py::path_changed_literal",
+          "clones.py::exact_left",
+          "clones.py::exact_right",
+          "clones.py::tight_left",
+          "clones.py::tight_right",
+          "clone_other.py::path_zeta"
+        ],
+        "candidate_prefix": "src/holdpy/",
+        "positive_pairs": [
+          [
+            "clones.py::path_alpha",
+            "clones.py::path_beta"
+          ],
+          [
+            "clones.py::path_alpha",
+            "clone_other.py::path_zeta"
+          ],
+          [
+            "clones.py::path_beta",
+            "clone_other.py::path_zeta"
+          ],
+          [
+            "clones.py::exact_left",
+            "clones.py::exact_right"
+          ]
+        ],
+        "negative_notes": {
+          "path_gamma": "copy of path_beta with > changed to >=",
+          "path_changed_literal": "copy of path_beta with threshold 0 changed to 1",
+          "tight_left/tight_right": "below 20 significant tokens"
+        },
+        "non_normalized_positive_pairs": [
+          [
+            "clones.py::path_alpha",
+            "clones.py::path_beta"
+          ],
+          [
+            "clones.py::path_alpha",
+            "clone_other.py::path_zeta"
+          ],
+          [
+            "clones.py::path_beta",
+            "clone_other.py::path_zeta"
+          ]
+        ]
+      },
+      "dead_functions": [
+        {
+          "file": "src/holdpy/dead.py",
+          "function": "_rounds_up",
+          "dead": true
+        },
+        {
+          "file": "src/holdpy/dead.py",
+          "function": "_used_in_public",
+          "dead": false
+        },
+        {
+          "file": "src/holdpy/dead.py",
+          "function": "_helper_callback_target",
+          "dead": false
+        },
+        {
+          "file": "src/holdpy/dead.py",
+          "function": "_tail_helper",
+          "dead": true
+        },
+        {
+          "file": "src/holdpy/dead.py",
+          "function": "_exported_public",
+          "dead": false
+        },
+        {
+          "file": "src/holdpy/dead.py",
+          "function": "__hidden",
+          "dead": true
+        },
+        {
+          "file": "src/holdpy/dead.py",
+          "function": "unused_method",
+          "dead": false
+        },
+        {
+          "file": "src/holdpy/dynamic_cases.py",
+          "function": "_lookup_target",
+          "dead": false
+        }
+      ],
+      "dead_files": [],
+      "out_of_scope_examples": [
+        "Python public functions and public methods (e.g. Counter.unused_method)"
+      ]
+    },
+    "go": {
+      "project": "go",
+      "config": "vibelint.toml",
+      "raw_config": "vibelint.max1.toml",
+      "complexity": [
+        {
+          "file": "main.go",
+          "function": "main",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/hold/run.go",
+          "function": "RunAll",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/hold/run.go",
+          "function": "BoundaryAtLimit",
+          "over_threshold": false,
+          "note": "9 if statements => 10, boundary not reported"
+        },
+        {
+          "file": "internal/hold/run.go",
+          "function": "BoundaryOverLimit",
+          "over_threshold": true,
+          "note": "10 if statements => 11, reported"
+        },
+        {
+          "file": "internal/hold/run.go",
+          "function": "ClonedPathAlpha",
+          "over_threshold": false,
+          "note": "range, if/else, if"
+        },
+        {
+          "file": "internal/hold/run.go",
+          "function": "ClonedPathBeta",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/hold/run.go",
+          "function": "ClonedPathGamma",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/hold/run.go",
+          "function": "ClonedPathZeta",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/hold/run.go",
+          "function": "ExactLeft",
+          "over_threshold": false,
+          "note": "for, if/else, if"
+        },
+        {
+          "file": "internal/hold/run.go",
+          "function": "ExactRight",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "unusedSpare",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "UsedSpare",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "callbackSpare",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "applySpare",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "callbackInvoker",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "selfCallLoop",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "deferredSpare",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "deferInvoker",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "spareMethod",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "ExportedSpare",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "DeadRun",
+          "over_threshold": false
+        }
+      ],
+      "clones": {
+        "candidates": [
+          "run.go::ClonedPathAlpha",
+          "run.go::ClonedPathBeta",
+          "run.go::ClonedPathGamma",
+          "run.go::ClonedPathZeta",
+          "run.go::ExactLeft",
+          "run.go::ExactRight"
+        ],
+        "candidate_prefix": "internal/hold/",
+        "positive_pairs": [
+          [
+            "run.go::ClonedPathAlpha",
+            "run.go::ClonedPathBeta"
+          ],
+          [
+            "run.go::ClonedPathAlpha",
+            "run.go::ClonedPathZeta"
+          ],
+          [
+            "run.go::ClonedPathBeta",
+            "run.go::ClonedPathZeta"
+          ],
+          [
+            "run.go::ExactLeft",
+            "run.go::ExactRight"
+          ]
+        ],
+        "negative_notes": {
+          "ClonedPathGamma": "copy of ClonedPathBeta with > changed to >="
+        },
+        "non_normalized_positive_pairs": [
+          [
+            "run.go::ClonedPathAlpha",
+            "run.go::ClonedPathBeta"
+          ],
+          [
+            "run.go::ClonedPathAlpha",
+            "run.go::ClonedPathZeta"
+          ],
+          [
+            "run.go::ClonedPathBeta",
+            "run.go::ClonedPathZeta"
+          ]
+        ]
+      },
+      "dead_functions": [
+        {
+          "file": "internal/hold/dead.go",
+          "function": "unusedSpare",
+          "dead": true
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "UsedSpare",
+          "dead": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "callbackSpare",
+          "dead": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "applySpare",
+          "dead": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "callbackInvoker",
+          "dead": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "selfCallLoop",
+          "dead": true
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "deferredSpare",
+          "dead": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "deferInvoker",
+          "dead": false
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "spareMethod",
+          "dead": true
+        },
+        {
+          "file": "internal/hold/dead.go",
+          "function": "DeadRun",
+          "dead": false
+        }
+      ],
+      "dead_files": [],
+      "out_of_scope_examples": [
+        "Exported Go functions/methods (only unexported functions/methods are eligible)"
+      ]
+    },
+    "java": {
+      "project": "java",
+      "config": "vibelint.toml",
+      "raw_config": "vibelint.max1.toml",
+      "complexity": [
+        {
+          "file": "src/main/java/hold/Main.java",
+          "function": "main",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/hold/HoldoutComplexity.java",
+          "function": "ternaryChoice",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/hold/HoldoutComplexity.java",
+          "function": "loopAndBranch",
+          "over_threshold": false,
+          "note": "for, if, while"
+        },
+        {
+          "file": "src/main/java/hold/HoldoutComplexity.java",
+          "function": "boundaryAtLimit",
+          "over_threshold": false,
+          "note": "9 if statements => 10, boundary not reported"
+        },
+        {
+          "file": "src/main/java/hold/HoldoutComplexity.java",
+          "function": "boundaryOverLimit",
+          "over_threshold": true,
+          "note": "10 if statements => 11, reported"
+        },
+        {
+          "file": "src/main/java/hold/HoldoutClones.java",
+          "function": "pathAlpha",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/hold/HoldoutClones.java",
+          "function": "pathBeta",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/hold/HoldoutClones.java",
+          "function": "pathGamma",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/hold/HoldoutClones.java",
+          "function": "pathChangedLiteral",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/hold/HoldoutClones.java",
+          "function": "exactLeft",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/hold/HoldoutClones.java",
+          "function": "exactRight",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/hold/HoldoutClonesOther.java",
+          "function": "pathZeta",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/hold/HoldoutDead.java",
+          "function": "unusedPrivate",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/hold/HoldoutDead.java",
+          "function": "usedPrivate",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/hold/HoldoutDead.java",
+          "function": "callbackPrivate",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/hold/HoldoutDead.java",
+          "function": "selfRecursive",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/hold/HoldoutDead.java",
+          "function": "publicUnused",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/hold/HoldoutDead.java",
+          "function": "deadRun",
+          "over_threshold": false
+        }
+      ],
+      "clones": {
+        "candidates": [
+          "HoldoutClones.java::pathAlpha",
+          "HoldoutClones.java::pathBeta",
+          "HoldoutClones.java::pathGamma",
+          "HoldoutClones.java::pathChangedLiteral",
+          "HoldoutClones.java::exactLeft",
+          "HoldoutClones.java::exactRight",
+          "HoldoutClonesOther.java::pathZeta"
+        ],
+        "candidate_prefix": "src/main/java/hold/",
+        "positive_pairs": [
+          [
+            "HoldoutClones.java::pathAlpha",
+            "HoldoutClones.java::pathBeta"
+          ],
+          [
+            "HoldoutClones.java::pathAlpha",
+            "HoldoutClonesOther.java::pathZeta"
+          ],
+          [
+            "HoldoutClones.java::pathBeta",
+            "HoldoutClonesOther.java::pathZeta"
+          ],
+          [
+            "HoldoutClones.java::exactLeft",
+            "HoldoutClones.java::exactRight"
+          ]
+        ],
+        "negative_notes": {
+          "pathGamma": "copy of pathBeta with > changed to >=",
+          "pathChangedLiteral": "copy of pathBeta with threshold 0 changed to 1"
+        },
+        "non_normalized_positive_pairs": [
+          [
+            "HoldoutClones.java::pathAlpha",
+            "HoldoutClones.java::pathBeta"
+          ],
+          [
+            "HoldoutClones.java::pathAlpha",
+            "HoldoutClonesOther.java::pathZeta"
+          ],
+          [
+            "HoldoutClones.java::pathBeta",
+            "HoldoutClonesOther.java::pathZeta"
+          ]
+        ]
+      },
+      "dead_functions": [
+        {
+          "file": "src/main/java/hold/HoldoutDead.java",
+          "function": "unusedPrivate",
+          "dead": true
+        },
+        {
+          "file": "src/main/java/hold/HoldoutDead.java",
+          "function": "usedPrivate",
+          "dead": false
+        },
+        {
+          "file": "src/main/java/hold/HoldoutDead.java",
+          "function": "callbackPrivate",
+          "dead": false
+        },
+        {
+          "file": "src/main/java/hold/HoldoutDead.java",
+          "function": "selfRecursive",
+          "dead": true
+        }
+      ],
+      "dead_files": [],
+      "out_of_scope_examples": [
+        "public/package-private methods and constructors (e.g. publicUnused)"
+      ]
+    },
+    "javascript": {
+      "project": "js",
+      "config": "vibelint.toml",
+      "raw_config": "vibelint.max1.toml",
+      "complexity": [
+        {
+          "file": "src/complexity.ts",
+          "function": "ternaryChoice",
+          "over_threshold": false
+        },
+        {
+          "file": "src/complexity.ts",
+          "function": "loopAndBranch",
+          "over_threshold": false,
+          "note": "for-of, if, while"
+        },
+        {
+          "file": "src/complexity.ts",
+          "function": "boundaryAtLimit",
+          "over_threshold": false,
+          "note": "9 if statements => 10, boundary not reported"
+        },
+        {
+          "file": "src/complexity.ts",
+          "function": "boundaryOverLimit",
+          "over_threshold": true,
+          "note": "10 if statements => 11, reported"
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "pathAlpha",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "pathBeta",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "pathGamma",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "pathChangedLiteral",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "exactLeft",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "exactRight",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "tightLeft",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "tightRight",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clone-other.ts",
+          "function": "pathZeta",
+          "over_threshold": false
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "unusedLocal",
+          "over_threshold": false
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "usedLocal",
+          "over_threshold": false
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "callbackLocal",
+          "over_threshold": false
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "apply",
+          "over_threshold": false
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "selfLocal",
+          "over_threshold": false
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "runDeadCases",
+          "over_threshold": false
+        },
+        {
+          "file": "src/orphan.js",
+          "function": "orphanEntry",
+          "over_threshold": false
+        },
+        {
+          "file": "src/orphan-child.js",
+          "function": "helper",
+          "over_threshold": false
+        }
+      ],
+      "clones": {
+        "candidates": [
+          "clones.ts::pathAlpha",
+          "clones.ts::pathBeta",
+          "clones.ts::pathGamma",
+          "clones.ts::pathChangedLiteral",
+          "clones.ts::exactLeft",
+          "clones.ts::exactRight",
+          "clones.ts::tightLeft",
+          "clones.ts::tightRight",
+          "clone-other.ts::pathZeta"
+        ],
+        "candidate_prefix": "src/",
+        "positive_pairs": [
+          [
+            "clones.ts::pathAlpha",
+            "clones.ts::pathBeta"
+          ],
+          [
+            "clones.ts::pathAlpha",
+            "clone-other.ts::pathZeta"
+          ],
+          [
+            "clones.ts::pathBeta",
+            "clone-other.ts::pathZeta"
+          ],
+          [
+            "clones.ts::exactLeft",
+            "clones.ts::exactRight"
+          ]
+        ],
+        "negative_notes": {
+          "pathGamma": "copy of pathBeta with > changed to >=",
+          "pathChangedLiteral": "copy of pathBeta with threshold 0 changed to 1",
+          "tightLeft/tightRight": "below 20 significant tokens"
+        },
+        "non_normalized_positive_pairs": [
+          [
+            "clones.ts::pathAlpha",
+            "clones.ts::pathBeta"
+          ],
+          [
+            "clones.ts::pathAlpha",
+            "clone-other.ts::pathZeta"
+          ],
+          [
+            "clones.ts::pathBeta",
+            "clone-other.ts::pathZeta"
+          ]
+        ]
+      },
+      "dead_functions": [],
+      "dead_files": [
+        {
+          "file": "src/orphan.js",
+          "dead": true
+        },
+        {
+          "file": "src/orphan-child.js",
+          "dead": true
+        }
+      ],
+      "out_of_scope_examples": [
+        "exported symbols (Knip dead-file check is the only aligned reference for JavaScript dead code)"
+      ]
+    }
+  }
+}

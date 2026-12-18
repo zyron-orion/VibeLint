@@ -1,0 +1,384 @@
+{
+  "statistics": {
+    "formats": {
+      "java": {
+        "sources": {
+          "src/main/java/hold/Main.java": {
+            "lines": 11,
+            "tokens": 227,
+            "sources": 1,
+            "clones": 4,
+            "duplicatedLines": 4,
+            "duplicatedTokens": 112,
+            "percentage": 36.36,
+            "percentageTokens": 49.34,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/main/java/hold/HoldoutDead.java": {
+            "lines": 32,
+            "tokens": 241,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/main/java/hold/HoldoutComplexity.java": {
+            "lines": 49,
+            "tokens": 653,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 22,
+            "duplicatedTokens": 434,
+            "percentage": 44.9,
+            "percentageTokens": 66.46,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/main/java/hold/HoldoutClonesOther.java": {
+            "lines": 17,
+            "tokens": 141,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/main/java/hold/HoldoutClones.java": {
+            "lines": 99,
+            "tokens": 853,
+            "sources": 1,
+            "clones": 10,
+            "duplicatedLines": 96,
+            "duplicatedTokens": 832,
+            "percentage": 96.97,
+            "percentageTokens": 97.54,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          }
+        },
+        "total": {
+          "lines": 208,
+          "tokens": 2115,
+          "sources": 5,
+          "clones": 8,
+          "duplicatedLines": 61,
+          "duplicatedTokens": 689,
+          "percentage": 29.33,
+          "percentageTokens": 32.58,
+          "newDuplicatedLines": 0,
+          "newClones": 0
+        }
+      }
+    },
+    "total": {
+      "lines": 208,
+      "tokens": 2115,
+      "sources": 5,
+      "clones": 8,
+      "duplicatedLines": 61,
+      "duplicatedTokens": 689,
+      "percentage": 29.33,
+      "percentageTokens": 32.58,
+      "newDuplicatedLines": 0,
+      "newClones": 0
+    }
+  },
+  "duplicates": [
+    {
+      "format": "java",
+      "lines": 2,
+      "fragment": "(new int[] {1, 2}, 2));\n        System.out.println(HoldoutClones.pathZeta",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/main/java/hold/Main.java",
+        "start": 8,
+        "end": 9,
+        "startLoc": {
+          "line": 8,
+          "column": 11,
+          "position": 159
+        },
+        "endLoc": {
+          "line": 9,
+          "column": 9,
+          "position": 188
+        }
+      },
+      "secondFile": {
+        "name": "src/main/java/hold/Main.java",
+        "start": 7,
+        "end": 8,
+        "startLoc": {
+          "line": 7,
+          "column": 9,
+          "position": 106
+        },
+        "endLoc": {
+          "line": 8,
+          "column": 10,
+          "position": 135
+        }
+      }
+    },
+    {
+      "format": "java",
+      "lines": 2,
+      "fragment": "(new int[] {1, 2}, 2));\n        System.out.println(HoldoutDead",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/main/java/hold/Main.java",
+        "start": 9,
+        "end": 10,
+        "startLoc": {
+          "line": 9,
+          "column": 9,
+          "position": 189
+        },
+        "endLoc": {
+          "line": 10,
+          "column": 12,
+          "position": 216
+        }
+      },
+      "secondFile": {
+        "name": "src/main/java/hold/Main.java",
+        "start": 7,
+        "end": 8,
+        "startLoc": {
+          "line": 7,
+          "column": 9,
+          "position": 106
+        },
+        "endLoc": {
+          "line": 8,
+          "column": 14,
+          "position": 133
+        }
+      }
+    },
+    {
+      "format": "java",
+      "lines": 12,
+      "fragment": "(int n) {\n        int score = 0;\n        if (n == 1) { score += 1; }\n        if (n == 2) { score += 1; }\n        if (n == 3) { score += 1; }\n        if (n == 4) { score += 1; }\n        if (n == 5) { score += 1; }\n        if (n == 6) { score += 1; }\n        if (n == 7) { score += 1; }\n        if (n == 8) { score += 1; }\n        if (n == 9) { score += 1; }\n        if",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/main/java/hold/HoldoutComplexity.java",
+        "start": 36,
+        "end": 47,
+        "startLoc": {
+          "line": 36,
+          "column": 18,
+          "position": 406
+        },
+        "endLoc": {
+          "line": 47,
+          "column": 3,
+          "position": 623
+        }
+      },
+      "secondFile": {
+        "name": "src/main/java/hold/HoldoutComplexity.java",
+        "start": 22,
+        "end": 33,
+        "startLoc": {
+          "line": 22,
+          "column": 16,
+          "position": 172
+        },
+        "endLoc": {
+          "line": 33,
+          "column": 7,
+          "position": 389
+        }
+      }
+    },
+    {
+      "format": "java",
+      "lines": 4,
+      "fragment": "(int[] values, int weight) {\n        int result = 0;\n        for (int value : values) {\n            if (value >=",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/main/java/hold/HoldoutClones.java",
+        "start": 35,
+        "end": 38,
+        "startLoc": {
+          "line": 35,
+          "column": 10,
+          "position": 280
+        },
+        "endLoc": {
+          "line": 38,
+          "column": 3,
+          "position": 326
+        }
+      },
+      "secondFile": {
+        "name": "src/main/java/hold/HoldoutClones.java",
+        "start": 20,
+        "end": 23,
+        "startLoc": {
+          "line": 20,
+          "column": 9,
+          "position": 152
+        },
+        "endLoc": {
+          "line": 23,
+          "column": 2,
+          "position": 198
+        }
+      }
+    },
+    {
+      "format": "java",
+      "lines": 13,
+      "fragment": "0) {\n                result += value * weight;\n            } else {\n                result -= weight;\n            }\n        }\n        if (result < 0) {\n            result = 0;\n        }\n        return result;\n    }\n\n    public static int pathChangedLiteral",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/main/java/hold/HoldoutClones.java",
+        "start": 38,
+        "end": 50,
+        "startLoc": {
+          "line": 38,
+          "column": 2,
+          "position": 328
+        },
+        "endLoc": {
+          "line": 50,
+          "column": 19,
+          "position": 407
+        }
+      },
+      "secondFile": {
+        "name": "src/main/java/hold/HoldoutClones.java",
+        "start": 23,
+        "end": 35,
+        "startLoc": {
+          "line": 23,
+          "column": 2,
+          "position": 200
+        },
+        "endLoc": {
+          "line": 35,
+          "column": 10,
+          "position": 279
+        }
+      }
+    },
+    {
+      "format": "java",
+      "lines": 10,
+      "fragment": "(int[] values, int weight) {\n        int result = 0;\n        for (int value : values) {\n            if (value > 0) {\n                result += value * weight;\n            } else {\n                result -= weight;\n            }\n        }\n        if (result < 1",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/main/java/hold/HoldoutClones.java",
+        "start": 50,
+        "end": 59,
+        "startLoc": {
+          "line": 50,
+          "column": 19,
+          "position": 408
+        },
+        "endLoc": {
+          "line": 59,
+          "column": 2,
+          "position": 502
+        }
+      },
+      "secondFile": {
+        "name": "src/main/java/hold/HoldoutClones.java",
+        "start": 20,
+        "end": 29,
+        "startLoc": {
+          "line": 20,
+          "column": 9,
+          "position": 152
+        },
+        "endLoc": {
+          "line": 29,
+          "column": 2,
+          "position": 246
+        }
+      }
+    },
+    {
+      "format": "java",
+      "lines": 8,
+      "fragment": "}\n        if (acc < 0) {\n            acc = 0;\n        }\n        return acc;\n    }\n\n    public static int exactRight",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/main/java/hold/HoldoutClones.java",
+        "start": 76,
+        "end": 83,
+        "startLoc": {
+          "line": 76,
+          "column": 9,
+          "position": 655
+        },
+        "endLoc": {
+          "line": 83,
+          "column": 11,
+          "position": 698
+        }
+      },
+      "secondFile": {
+        "name": "src/main/java/hold/HoldoutClones.java",
+        "start": 13,
+        "end": 20,
+        "startLoc": {
+          "line": 13,
+          "column": 9,
+          "position": 108
+        },
+        "endLoc": {
+          "line": 20,
+          "column": 9,
+          "position": 151
+        }
+      }
+    },
+    {
+      "format": "java",
+      "lines": 18,
+      "fragment": "(int[] records, int width) {\n        int acc = 0;\n        int idx = 0;\n        while (idx < records.length) {\n            int item = records[idx];\n            if (item % 2 == 0) {\n                acc += item * width;\n            } else {\n                acc -= item;\n            }\n            idx += 1;\n        }\n        if (acc < 0) {\n            acc = 0;\n        }\n        return acc;\n    }\n}",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/main/java/hold/HoldoutClones.java",
+        "start": 83,
+        "end": 100,
+        "startLoc": {
+          "line": 83,
+          "column": 11,
+          "position": 699
+        },
+        "endLoc": {
+          "line": 100,
+          "column": 2,
+          "position": 853
+        }
+      },
+      "secondFile": {
+        "name": "src/main/java/hold/HoldoutClones.java",
+        "start": 65,
+        "end": 83,
+        "startLoc": {
+          "line": 65,
+          "column": 10,
+          "position": 536
+        },
+        "endLoc": {
+          "line": 83,
+          "column": 7,
+          "position": 692
+        }
+      }
+    }
+  ]
+}

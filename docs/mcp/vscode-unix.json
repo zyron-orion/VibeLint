@@ -1,0 +1,14 @@
+{
+  "servers": {
+    "vibelint": {
+      "command": "/usr/local/bin/vibelint",
+      "args": [
+        "mcp",
+        "--stdio",
+        "--root",
+        "/absolute/path/to/project"
+      ],
+      "type": "stdio"
+    }
+  }
+}

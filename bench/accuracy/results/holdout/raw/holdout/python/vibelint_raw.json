@@ -1,0 +1,841 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.2.0",
+  "mode": "scan",
+  "base_revision": null,
+  "coverage": {
+    "analyzed": 8,
+    "excluded": 0,
+    "failed": 0,
+    "languages": {
+      "python": 7
+    },
+    "unsupported": [
+      {
+        "path": "pyproject.toml",
+        "reason": "supported-for-evidence file (manifest or framework config); no source rules apply"
+      },
+      {
+        "path": "vibelint.max1.toml",
+        "reason": "not a supported source or manifest file"
+      },
+      {
+        "path": "vibelint.toml",
+        "reason": "not a supported source or manifest file"
+      }
+    ]
+  },
+  "summary": {
+    "total": 19,
+    "visible": 19,
+    "introduced": 0,
+    "existing": 0,
+    "resolved": 0,
+    "unknown": 0,
+    "by_rule": {
+      "CPLX001": 14,
+      "DEAD002": 3,
+      "DUP001": 2
+    },
+    "by_severity": {
+      "low": 17,
+      "medium": 2
+    }
+  },
+  "findings": [
+    {
+      "id": "VL-e2af86c132e3",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `path_zeta` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/holdpy/clone_other.py",
+        "side": "current",
+        "line": 4,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`path_zeta` in scope `holdpy.clone_other.path_zeta`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "path_zeta@holdpy.clone_other.path_zeta"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-5de4cb1c19de",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `path_alpha` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/holdpy/clones.py",
+        "side": "current",
+        "line": 4,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`path_alpha` in scope `holdpy.clones.path_alpha`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "path_alpha@holdpy.clones.path_alpha"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-a4d1b36b420a",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `path_beta` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/holdpy/clones.py",
+        "side": "current",
+        "line": 16,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`path_beta` in scope `holdpy.clones.path_beta`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "path_beta@holdpy.clones.path_beta"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-d7d1df93734b",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `path_gamma` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/holdpy/clones.py",
+        "side": "current",
+        "line": 28,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`path_gamma` in scope `holdpy.clones.path_gamma`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "path_gamma@holdpy.clones.path_gamma"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-6e988d013d1f",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `path_changed_literal` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/holdpy/clones.py",
+        "side": "current",
+        "line": 40,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`path_changed_literal` in scope `holdpy.clones.path_changed_literal`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "path_changed_literal@holdpy.clones.path_changed_literal"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-2506838610a7",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `exact_left` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/holdpy/clones.py",
+        "side": "current",
+        "line": 52,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`exact_left` in scope `holdpy.clones.exact_left`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "exact_left@holdpy.clones.exact_left"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-bc882cc1f325",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `exact_right` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/holdpy/clones.py",
+        "side": "current",
+        "line": 67,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`exact_right` in scope `holdpy.clones.exact_right`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "exact_right@holdpy.clones.exact_right"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-eb07c8ce3742",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `tight_left` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/holdpy/clones.py",
+        "side": "current",
+        "line": 82,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`tight_left` in scope `holdpy.clones.tight_left`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "tight_left@holdpy.clones.tight_left"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-2709bf066132",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `tight_right` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/holdpy/clones.py",
+        "side": "current",
+        "line": 86,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`tight_right` in scope `holdpy.clones.tight_right`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "tight_right@holdpy.clones.tight_right"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-adbfc3fa395c",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `ternary_choice` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/holdpy/complexity.py",
+        "side": "current",
+        "line": 4,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`ternary_choice` in scope `holdpy.complexity.ternary_choice`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "ternary_choice@holdpy.complexity.ternary_choice"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-2bfd11b21d85",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `loop_and_branch` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/holdpy/complexity.py",
+        "side": "current",
+        "line": 8,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`loop_and_branch` in scope `holdpy.complexity.loop_and_branch`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "loop_and_branch@holdpy.complexity.loop_and_branch"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-f3412e460e91",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `boundary_at_limit` has cyclomatic complexity 10 (limit 1)",
+      "location": {
+        "path": "src/holdpy/complexity.py",
+        "side": "current",
+        "line": 18,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 10 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`boundary_at_limit` in scope `holdpy.complexity.boundary_at_limit`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "boundary_at_limit@holdpy.complexity.boundary_at_limit"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-e338fa38e543",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `boundary_over_limit` has cyclomatic complexity 11 (limit 1)",
+      "location": {
+        "path": "src/holdpy/complexity.py",
+        "side": "current",
+        "line": 41,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 11 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`boundary_over_limit` in scope `holdpy.complexity.boundary_over_limit`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "boundary_over_limit@holdpy.complexity.boundary_over_limit"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-092df781345c",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `_tail_helper` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/holdpy/dead.py",
+        "side": "current",
+        "line": 37,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`_tail_helper` in scope `holdpy.dead._tail_helper`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "_tail_helper@holdpy.dead._tail_helper"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-a6657ccccca8",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private Python function `_rounds_up` in `src/holdpy/dead.py` has no references in its package",
+      "location": {
+        "path": "src/holdpy/dead.py",
+        "side": "current",
+        "line": 4,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "module-level function with a leading underscore (internal by convention)"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in module `src/holdpy/dead.py` and package `src/holdpy`"
+        },
+        {
+          "kind": "scope",
+          "detail": "reachable files of package `src/holdpy`; dynamic lookups (getattr/globals/importlib) taint the package and suppress claims"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "direct calls, attribute calls, function values and imports of the name count as uses; decorators that register handlers protect the function; self-recursion does not count"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "symbol",
+          "detail": "holdpy.dead._rounds_up"
+        }
+      ],
+      "suggestion": "search for `_rounds_up` in strings, decorators and getattr calls across the package; if nothing uses it, delete it"
+    },
+    {
+      "id": "VL-c20096f0d6cd",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private Python function `_tail_helper` in `src/holdpy/dead.py` has no references in its package",
+      "location": {
+        "path": "src/holdpy/dead.py",
+        "side": "current",
+        "line": 37,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "module-level function with a leading underscore (internal by convention)"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in module `src/holdpy/dead.py` and package `src/holdpy`"
+        },
+        {
+          "kind": "scope",
+          "detail": "reachable files of package `src/holdpy`; dynamic lookups (getattr/globals/importlib) taint the package and suppress claims"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "direct calls, attribute calls, function values and imports of the name count as uses; decorators that register handlers protect the function; self-recursion does not count"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "symbol",
+          "detail": "holdpy.dead._tail_helper"
+        }
+      ],
+      "suggestion": "search for `_tail_helper` in strings, decorators and getattr calls across the package; if nothing uses it, delete it"
+    },
+    {
+      "id": "VL-cf6c771ad1e4",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private Python method `__hidden` in `src/holdpy/dead.py` has no references in its package",
+      "location": {
+        "path": "src/holdpy/dead.py",
+        "side": "current",
+        "line": 51,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "name-mangled private method (`__name`, not dunder)"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in class `Counter` and its module"
+        },
+        {
+          "kind": "scope",
+          "detail": "reachable files of package `src/holdpy`; dynamic lookups (getattr/globals/importlib) taint the package and suppress claims"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "direct calls, attribute calls, function values and imports of the name count as uses; decorators that register handlers protect the function; self-recursion does not count"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "symbol",
+          "detail": "holdpy.dead.Counter.__hidden"
+        }
+      ],
+      "suggestion": "search for `__hidden` in strings, decorators and getattr calls across the package; if nothing uses it, delete it"
+    },
+    {
+      "id": "VL-8c3b982efdbf",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "3 functions share a structural match: `path_zeta` (src/holdpy/clone_other.py), `path_alpha` (src/holdpy/clones.py), `path_beta` (src/holdpy/clones.py)",
+      "location": {
+        "path": "src/holdpy/clone_other.py",
+        "side": "current",
+        "line": 4,
+        "column": 1
+      },
+      "related_locations": [
+        {
+          "path": "src/holdpy/clones.py",
+          "side": "current",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "path": "src/holdpy/clones.py",
+          "side": "current",
+          "line": 16,
+          "column": 1
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "3 functions share the same canonical token sequence (hash a719cbfb58c9, 3 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "29 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "python"
+        },
+        {
+          "kind": "members",
+          "detail": "src/holdpy/clone_other.py:4:1, src/holdpy/clones.py:4:1, src/holdpy/clones.py:16:1"
+        },
+        {
+          "kind": "group-key",
+          "detail": "python:9fbca45a56c152f2f6a133d26f3d306a1525344bceadd8eb5e6bab0231a2a9b1"
+        },
+        {
+          "kind": "symbol",
+          "detail": "path_zeta"
+        },
+        {
+          "kind": "symbol",
+          "detail": "path_alpha"
+        },
+        {
+          "kind": "symbol",
+          "detail": "path_beta"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    },
+    {
+      "id": "VL-b475d88d233a",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "2 functions share a structural match: `exact_left` (src/holdpy/clones.py), `exact_right` (src/holdpy/clones.py)",
+      "location": {
+        "path": "src/holdpy/clones.py",
+        "side": "current",
+        "line": 52,
+        "column": 1
+      },
+      "related_locations": [
+        {
+          "path": "src/holdpy/clones.py",
+          "side": "current",
+          "line": 67,
+          "column": 1
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "2 functions share the same canonical token sequence (hash 844a8e51cc93, 2 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "44 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "python"
+        },
+        {
+          "kind": "members",
+          "detail": "src/holdpy/clones.py:52:1, src/holdpy/clones.py:67:1"
+        },
+        {
+          "kind": "group-key",
+          "detail": "python:90b08cc3b657f4a1e9d60ba3942d47e8743c2a33b3bde1fa11f7b28a77998d4b"
+        },
+        {
+          "kind": "symbol",
+          "detail": "exact_left"
+        },
+        {
+          "kind": "symbol",
+          "detail": "exact_right"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    }
+  ],
+  "diagnostics": []
+}

@@ -1,0 +1,1281 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.2.0",
+  "mode": "scan",
+  "base_revision": null,
+  "coverage": {
+    "analyzed": 6,
+    "excluded": 0,
+    "failed": 0,
+    "languages": {
+      "java": 5
+    },
+    "unsupported": [
+      {
+        "path": "pom.xml",
+        "reason": "supported-for-evidence file (manifest or framework config); no source rules apply"
+      },
+      {
+        "path": "vibelint.max1.toml",
+        "reason": "not a supported source or manifest file"
+      },
+      {
+        "path": "vibelint.toml",
+        "reason": "not a supported source or manifest file"
+      }
+    ]
+  },
+  "summary": {
+    "total": 30,
+    "visible": 30,
+    "introduced": 0,
+    "existing": 0,
+    "resolved": 0,
+    "unknown": 0,
+    "by_rule": {
+      "CPLX001": 25,
+      "DEAD002": 2,
+      "DUP001": 3
+    },
+    "by_severity": {
+      "low": 27,
+      "medium": 3
+    }
+  },
+  "findings": [
+    {
+      "id": "VL-8024d9afd796",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneZeta` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/CloneOther.java",
+        "side": "current",
+        "line": 5,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneZeta` in scope `bench.CloneOther#cloneZeta`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneZeta@bench.CloneOther#cloneZeta"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-de98e199a3a8",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneAlpha` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Clones.java",
+        "side": "current",
+        "line": 5,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneAlpha` in scope `bench.Clones#cloneAlpha`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneAlpha@bench.Clones#cloneAlpha"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-7e024171be04",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneBeta` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Clones.java",
+        "side": "current",
+        "line": 22,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneBeta` in scope `bench.Clones#cloneBeta`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneBeta@bench.Clones#cloneBeta"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-dab21b4c0946",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneGamma` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Clones.java",
+        "side": "current",
+        "line": 39,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneGamma` in scope `bench.Clones#cloneGamma`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneGamma@bench.Clones#cloneGamma"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-58b6a103429d",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneDelta` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Clones.java",
+        "side": "current",
+        "line": 56,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneDelta` in scope `bench.Clones#cloneDelta`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneDelta@bench.Clones#cloneDelta"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-72043ae20bfd",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneEpsilon` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Clones.java",
+        "side": "current",
+        "line": 73,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneEpsilon` in scope `bench.Clones#cloneEpsilon`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneEpsilon@bench.Clones#cloneEpsilon"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-e84b845495bc",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneChangedConstant` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Clones.java",
+        "side": "current",
+        "line": 90,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneChangedConstant` in scope `bench.Clones#cloneChangedConstant`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneChangedConstant@bench.Clones#cloneChangedConstant"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-26a7f8240df9",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneExactOne` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Clones.java",
+        "side": "current",
+        "line": 107,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneExactOne` in scope `bench.Clones#cloneExactOne`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneExactOne@bench.Clones#cloneExactOne"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-f97a5baa9c39",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneExactTwo` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Clones.java",
+        "side": "current",
+        "line": 125,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneExactTwo` in scope `bench.Clones#cloneExactTwo`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneExactTwo@bench.Clones#cloneExactTwo"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-298b59d2b1b8",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `oneIf` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Complexity.java",
+        "side": "current",
+        "line": 8,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`oneIf` in scope `bench.Complexity#oneIf`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "oneIf@bench.Complexity#oneIf"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-7cd59912af85",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `switchCases` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Complexity.java",
+        "side": "current",
+        "line": 15,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`switchCases` in scope `bench.Complexity#switchCases`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "switchCases@bench.Complexity#switchCases"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-11e762372e4b",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `switchNestedIf` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Complexity.java",
+        "side": "current",
+        "line": 27,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`switchNestedIf` in scope `bench.Complexity#switchNestedIf`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "switchNestedIf@bench.Complexity#switchNestedIf"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-82dc126e7028",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `switchArrow` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Complexity.java",
+        "side": "current",
+        "line": 39,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`switchArrow` in scope `bench.Complexity#switchArrow`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "switchArrow@bench.Complexity#switchArrow"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-fc11b8fabd8b",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `switchExprAssign` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Complexity.java",
+        "side": "current",
+        "line": 52,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`switchExprAssign` in scope `bench.Complexity#switchExprAssign`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "switchExprAssign@bench.Complexity#switchExprAssign"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-0f77e70d0b23",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `loops` has cyclomatic complexity 5 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Complexity.java",
+        "side": "current",
+        "line": 64,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 5 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`loops` in scope `bench.Complexity#loops`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "loops@bench.Complexity#loops"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-525aff906c3b",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `boolOps` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Complexity.java",
+        "side": "current",
+        "line": 81,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`boolOps` in scope `bench.Complexity#boolOps`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "boolOps@bench.Complexity#boolOps"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-853f550cd4a6",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `ternary` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Complexity.java",
+        "side": "current",
+        "line": 85,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`ternary` in scope `bench.Complexity#ternary`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "ternary@bench.Complexity#ternary"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-25dfab66ec26",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `tryCatch` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Complexity.java",
+        "side": "current",
+        "line": 89,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`tryCatch` in scope `bench.Complexity#tryCatch`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "tryCatch@bench.Complexity#tryCatch"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-d510d4ecb4d4",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `lambdaInside` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Complexity.java",
+        "side": "current",
+        "line": 99,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`lambdaInside` in scope `bench.Complexity#lambdaInside`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "lambdaInside@bench.Complexity#lambdaInside"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-acbbb3c51260",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `anonymousClass` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Complexity.java",
+        "side": "current",
+        "line": 107,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`anonymousClass` in scope `bench.Complexity#anonymousClass`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "anonymousClass@bench.Complexity#anonymousClass"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-cbde3272e540",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `nestedSwitch` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Complexity.java",
+        "side": "current",
+        "line": 123,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`nestedSwitch` in scope `bench.Complexity#nestedSwitch`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "nestedSwitch@bench.Complexity#nestedSwitch"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-bca0da673ad8",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `atLimit` has cyclomatic complexity 10 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Complexity.java",
+        "side": "current",
+        "line": 137,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 10 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`atLimit` in scope `bench.Complexity#atLimit`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "atLimit@bench.Complexity#atLimit"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-ead08533d16c",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `overLimit` has cyclomatic complexity 11 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Complexity.java",
+        "side": "current",
+        "line": 151,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 11 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`overLimit` in scope `bench.Complexity#overLimit`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "overLimit@bench.Complexity#overLimit"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-bdfb68b9edc3",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `selfRecursive` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/DeadCases.java",
+        "side": "current",
+        "line": 19,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`selfRecursive` in scope `bench.DeadCases#selfRecursive`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "selfRecursive@bench.DeadCases#selfRecursive"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-929aa50cd99c",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `main` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/main/java/bench/Main.java",
+        "side": "current",
+        "line": 4,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "function",
+          "detail": "`main` in scope `bench.Main#main`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "main@bench.Main#main"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-26cbb8f2471a",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private Java method `unusedPrivate` in `src/main/java/bench/DeadCases.java` has no references",
+      "location": {
+        "path": "src/main/java/bench/DeadCases.java",
+        "side": "current",
+        "line": 7,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "private method `unusedPrivate` of `DeadCases`"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in package `bench` (plain: 0, selector/invocation: 0)"
+        },
+        {
+          "kind": "scope",
+          "detail": "package `bench` and the whole analyzed project (private methods are only callable inside their class)"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "reflection, annotation processors and generated code are not visible; constructors, main, JUnit and framework-annotated methods are never candidates; overriding guards apply"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "symbol",
+          "detail": "DeadCases#unusedPrivate"
+        }
+      ],
+      "suggestion": "check reflective calls and generated subclasses, then remove the private method `unusedPrivate` if it is truly unused"
+    },
+    {
+      "id": "VL-3f37a11a9efe",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private Java method `selfRecursive` in `src/main/java/bench/DeadCases.java` has no references",
+      "location": {
+        "path": "src/main/java/bench/DeadCases.java",
+        "side": "current",
+        "line": 19,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "private method `selfRecursive` of `DeadCases`"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in package `bench` (plain: 0, selector/invocation: 0)"
+        },
+        {
+          "kind": "scope",
+          "detail": "package `bench` and the whole analyzed project (private methods are only callable inside their class)"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "reflection, annotation processors and generated code are not visible; constructors, main, JUnit and framework-annotated methods are never candidates; overriding guards apply"
+        },
+        {
+          "kind": "language",
+          "detail": "java"
+        },
+        {
+          "kind": "symbol",
+          "detail": "DeadCases#selfRecursive"
+        }
+      ],
+      "suggestion": "check reflective calls and generated subclasses, then remove the private method `selfRecursive` if it is truly unused"
+    },
+    {
+      "id": "VL-f8282362e184",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "3 functions share a structural match: `cloneZeta` (src/main/java/bench/CloneOther.java), `cloneAlpha` (src/main/java/bench/Clones.java), `cloneBeta` (src/main/java/bench/Clones.java)",
+      "location": {
+        "path": "src/main/java/bench/CloneOther.java",
+        "side": "current",
+        "line": 5,
+        "column": 5
+      },
+      "related_locations": [
+        {
+          "path": "src/main/java/bench/Clones.java",
+          "side": "current",
+          "line": 5,
+          "column": 5
+        },
+        {
+          "path": "src/main/java/bench/Clones.java",
+          "side": "current",
+          "line": 22,
+          "column": 5
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "3 functions share the same canonical token sequence (hash 8438f876b997, 3 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "35 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "java"
+        },
+        {
+          "kind": "members",
+          "detail": "src/main/java/bench/CloneOther.java:5:5, src/main/java/bench/Clones.java:5:5, src/main/java/bench/Clones.java:22:5"
+        },
+        {
+          "kind": "group-key",
+          "detail": "java:8ff2280cd75af49d0b0a8a2aab31155b3fa0f4a668471a4597f00afd94514dbc"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneZeta"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneAlpha"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneBeta"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    },
+    {
+      "id": "VL-817881b9a75b",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "2 functions share a structural match: `cloneDelta` (src/main/java/bench/Clones.java), `cloneEpsilon` (src/main/java/bench/Clones.java)",
+      "location": {
+        "path": "src/main/java/bench/Clones.java",
+        "side": "current",
+        "line": 56,
+        "column": 5
+      },
+      "related_locations": [
+        {
+          "path": "src/main/java/bench/Clones.java",
+          "side": "current",
+          "line": 73,
+          "column": 5
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "2 functions share the same canonical token sequence (hash 51bd58c469c6, 2 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "39 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "java"
+        },
+        {
+          "kind": "members",
+          "detail": "src/main/java/bench/Clones.java:56:5, src/main/java/bench/Clones.java:73:5"
+        },
+        {
+          "kind": "group-key",
+          "detail": "java:0f154ff78a2d330ca398f418e1960fc2ad7e530554d5a2cc2474dff4decb2682"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneDelta"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneEpsilon"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    },
+    {
+      "id": "VL-895860696bf4",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "2 functions share a structural match: `cloneExactOne` (src/main/java/bench/Clones.java), `cloneExactTwo` (src/main/java/bench/Clones.java)",
+      "location": {
+        "path": "src/main/java/bench/Clones.java",
+        "side": "current",
+        "line": 107,
+        "column": 5
+      },
+      "related_locations": [
+        {
+          "path": "src/main/java/bench/Clones.java",
+          "side": "current",
+          "line": 125,
+          "column": 5
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "2 functions share the same canonical token sequence (hash 106c208cd9cb, 2 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "49 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "java"
+        },
+        {
+          "kind": "members",
+          "detail": "src/main/java/bench/Clones.java:107:5, src/main/java/bench/Clones.java:125:5"
+        },
+        {
+          "kind": "group-key",
+          "detail": "java:6e260e5188f7497c8d6b6479b4fe7fb254f4d616d71436a0f0674419e149d67c"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneExactOne"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneExactTwo"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    }
+  ],
+  "diagnostics": []
+}

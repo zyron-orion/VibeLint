@@ -1,0 +1,6 @@
+src/benchpy/dead.py:4: unused function '_unused_private' (60% confidence)
+src/benchpy/dead.py:30: unused class 'Worker' (60% confidence)
+src/benchpy/dead.py:34: unused method '__hidden' (60% confidence)
+src/benchpy/dead.py:37: unused method 'public_method' (60% confidence)
+src/benchpy/dynamic_cases.py:11: unused function '_registered_handler' (60% confidence)
+src/benchpy/dynamic_cases.py:20: unused function '_dynamic_target' (60% confidence)

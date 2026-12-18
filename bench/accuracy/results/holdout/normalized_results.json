@@ -1,0 +1,2074 @@
+{
+  "commands": {
+    "go": {
+      "gocyclo": {
+        "command": [
+          "<BENCH_WORK>/gopath/bin/gocyclo",
+          "-over",
+          "0",
+          "<PROJECT>/internal/hold/dead.go",
+          "<PROJECT>/internal/hold/run.go",
+          "<PROJECT>/main.go"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      },
+      "jscpd": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+          "src",
+          "--min-tokens",
+          "20",
+          "--min-lines",
+          "1",
+          "--reporters",
+          "json",
+          "--output",
+          "<TMP>/jscpd",
+          "--format",
+          "go",
+          "--exitCode",
+          "0"
+        ],
+        "cwd": "<TMP>/jscpd_src",
+        "exit_code": 0
+      },
+      "staticcheck": {
+        "command": [
+          "<BENCH_WORK>/tools/staticcheck/staticcheck/staticcheck",
+          "-checks",
+          "U1000",
+          "./..."
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 1
+      },
+      "vibelint": {
+        "command": [
+          "<VIBELINT>",
+          "scan",
+          "<PROJECT>",
+          "--format",
+          "json"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      }
+    },
+    "java": {
+      "jscpd": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+          "src",
+          "--min-tokens",
+          "20",
+          "--min-lines",
+          "1",
+          "--reporters",
+          "json",
+          "--output",
+          "<TMP>/jscpd",
+          "--format",
+          "java",
+          "--exitCode",
+          "0"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 0
+      },
+      "pmd": {
+        "command": [
+          "<BENCH_WORK>/tools/pmd/pmd-bin-7.9.0/bin/pmd",
+          "check",
+          "--dir",
+          "<PROJECT>/src",
+          "-R",
+          "<TMP>/ruleset.xml",
+          "-f",
+          "json",
+          "--no-cache",
+          "--no-progress"
+        ],
+        "cwd": null,
+        "exit_code": 4
+      },
+      "vibelint": {
+        "command": [
+          "<VIBELINT>",
+          "scan",
+          "<PROJECT>",
+          "--format",
+          "json"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      }
+    },
+    "javascript": {
+      "eslint": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/eslint",
+          "--config",
+          "<TMP>/eslint.config.cjs",
+          "--format",
+          "json",
+          "src"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 1
+      },
+      "jscpd": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+          "src",
+          "--min-tokens",
+          "20",
+          "--min-lines",
+          "1",
+          "--reporters",
+          "json",
+          "--output",
+          "<TMP>/jscpd",
+          "--format",
+          "javascript,typescript",
+          "--exitCode",
+          "0"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 0
+      },
+      "knip": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/knip",
+          "--reporter",
+          "json",
+          "--no-progress"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 1
+      },
+      "vibelint": {
+        "command": [
+          "<VIBELINT>",
+          "scan",
+          "<PROJECT>",
+          "--format",
+          "json"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      }
+    },
+    "python": {
+      "jscpd": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+          "src",
+          "--min-tokens",
+          "20",
+          "--min-lines",
+          "1",
+          "--reporters",
+          "json",
+          "--output",
+          "<TMP>/jscpd",
+          "--format",
+          "python",
+          "--exitCode",
+          "0"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 0
+      },
+      "radon": {
+        "command": [
+          "<BENCH_WORK>/venv/bin/python",
+          "-m",
+          "radon",
+          "cc",
+          "-j",
+          "-s",
+          "<PROJECT>/src"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      },
+      "ruff": {
+        "command": [
+          "<BENCH_WORK>/venv/bin/ruff",
+          "check",
+          "<PROJECT>",
+          "--config",
+          "<TMP>/ruff.toml",
+          "--output-format",
+          "json"
+        ],
+        "cwd": null,
+        "exit_code": 1
+      },
+      "vibelint": {
+        "command": [
+          "<VIBELINT>",
+          "scan",
+          "<PROJECT>",
+          "--format",
+          "json"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      },
+      "vulture": {
+        "command": [
+          "<BENCH_WORK>/venv/bin/python",
+          "-m",
+          "vulture",
+          "src",
+          "--min-confidence",
+          "60"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 3
+      }
+    }
+  },
+  "dataset": "holdout",
+  "languages": {
+    "go": {
+      "noncomparable": [
+        {
+          "family": "clones",
+          "item": {
+            "first": {
+              "end_line": 71,
+              "file": "internal/hold/run.go",
+              "function": "internal/hold/run.go::BoundaryOverLimit",
+              "start_line": 42
+            },
+            "lines": 30,
+            "second": {
+              "end_line": 39,
+              "file": "internal/hold/run.go",
+              "function": "internal/hold/run.go::BoundaryAtLimit",
+              "start_line": 10
+            }
+          },
+          "language": "go",
+          "reason": "pair is outside the reviewed function-clone label set (fragment-level match)",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "internal/hold/run.go::ClonedPathAlpha",
+            "internal/hold/run.go::ClonedPathBeta"
+          ],
+          "language": "go",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "internal/hold/run.go::ClonedPathAlpha",
+            "internal/hold/run.go::ClonedPathZeta"
+          ],
+          "language": "go",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "internal/hold/run.go::ClonedPathBeta",
+            "internal/hold/run.go::ClonedPathZeta"
+          ],
+          "language": "go",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        }
+      ],
+      "predictions": {
+        "gocyclo": {
+          "complexity": [
+            "internal/hold/run.go::BoundaryOverLimit"
+          ]
+        },
+        "jscpd": {
+          "clones": [
+            [
+              "internal/hold/run.go::ClonedPathBeta",
+              "internal/hold/run.go::ClonedPathGamma"
+            ],
+            [
+              "internal/hold/run.go::ExactLeft",
+              "internal/hold/run.go::ExactRight"
+            ]
+          ]
+        },
+        "staticcheck": {
+          "dead_functions": [
+            "internal/hold/dead.go::selfCallLoop",
+            "internal/hold/dead.go::spareMethod",
+            "internal/hold/dead.go::unusedSpare"
+          ]
+        },
+        "vibelint": {
+          "clones": [
+            [
+              "internal/hold/run.go::ClonedPathAlpha",
+              "internal/hold/run.go::ClonedPathBeta"
+            ],
+            [
+              "internal/hold/run.go::ClonedPathAlpha",
+              "internal/hold/run.go::ClonedPathZeta"
+            ],
+            [
+              "internal/hold/run.go::ClonedPathBeta",
+              "internal/hold/run.go::ClonedPathZeta"
+            ],
+            [
+              "internal/hold/run.go::ExactLeft",
+              "internal/hold/run.go::ExactRight"
+            ]
+          ],
+          "complexity": [
+            "internal/hold/run.go::BoundaryOverLimit"
+          ],
+          "dead_files": [],
+          "dead_functions": [
+            "internal/hold/dead.go::selfCallLoop",
+            "internal/hold/dead.go::spareMethod",
+            "internal/hold/dead.go::unusedSpare"
+          ]
+        }
+      },
+      "project": "go",
+      "raw_complexity": {
+        "gocyclo": {
+          "scores": {
+            "internal/hold/dead.go::DeadRun": 1,
+            "internal/hold/dead.go::ExportedSpare": 1,
+            "internal/hold/dead.go::UsedSpare": 1,
+            "internal/hold/dead.go::applySpare": 1,
+            "internal/hold/dead.go::callbackInvoker": 1,
+            "internal/hold/dead.go::callbackSpare": 1,
+            "internal/hold/dead.go::deferInvoker": 1,
+            "internal/hold/dead.go::deferredSpare": 1,
+            "internal/hold/dead.go::selfCallLoop": 2,
+            "internal/hold/dead.go::spareMethod": 1,
+            "internal/hold/dead.go::unusedSpare": 1,
+            "internal/hold/run.go::BoundaryAtLimit": 10,
+            "internal/hold/run.go::BoundaryOverLimit": 11,
+            "internal/hold/run.go::ClonedPathAlpha": 4,
+            "internal/hold/run.go::ClonedPathBeta": 4,
+            "internal/hold/run.go::ClonedPathGamma": 4,
+            "internal/hold/run.go::ClonedPathZeta": 4,
+            "internal/hold/run.go::ExactLeft": 4,
+            "internal/hold/run.go::ExactRight": 4,
+            "internal/hold/run.go::RunAll": 1,
+            "main.go::main": 1
+          }
+        },
+        "vibelint": {
+          "scores": {
+            "internal/hold/dead.go::selfCallLoop": 2,
+            "internal/hold/run.go::BoundaryAtLimit": 10,
+            "internal/hold/run.go::BoundaryOverLimit": 11,
+            "internal/hold/run.go::ClonedPathAlpha": 4,
+            "internal/hold/run.go::ClonedPathBeta": 4,
+            "internal/hold/run.go::ClonedPathGamma": 4,
+            "internal/hold/run.go::ClonedPathZeta": 4,
+            "internal/hold/run.go::ExactLeft": 4,
+            "internal/hold/run.go::ExactRight": 4
+          }
+        }
+      },
+      "source_files": [
+        "internal/hold/dead.go",
+        "internal/hold/run.go",
+        "main.go"
+      ],
+      "tools": {
+        "gocyclo": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/gopath/bin/gocyclo",
+              "-over",
+              "0",
+              "<PROJECT>/internal/hold/dead.go",
+              "<PROJECT>/internal/hold/run.go",
+              "<PROJECT>/main.go"
+            ],
+            "cwd": null,
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {
+            "internal/hold/dead.go::DeadRun": 1,
+            "internal/hold/dead.go::ExportedSpare": 1,
+            "internal/hold/dead.go::UsedSpare": 1,
+            "internal/hold/dead.go::applySpare": 1,
+            "internal/hold/dead.go::callbackInvoker": 1,
+            "internal/hold/dead.go::callbackSpare": 1,
+            "internal/hold/dead.go::deferInvoker": 1,
+            "internal/hold/dead.go::deferredSpare": 1,
+            "internal/hold/dead.go::selfCallLoop": 2,
+            "internal/hold/dead.go::spareMethod": 1,
+            "internal/hold/dead.go::unusedSpare": 1,
+            "internal/hold/run.go::BoundaryAtLimit": 10,
+            "internal/hold/run.go::BoundaryOverLimit": 11,
+            "internal/hold/run.go::ClonedPathAlpha": 4,
+            "internal/hold/run.go::ClonedPathBeta": 4,
+            "internal/hold/run.go::ClonedPathGamma": 4,
+            "internal/hold/run.go::ClonedPathZeta": 4,
+            "internal/hold/run.go::ExactLeft": 4,
+            "internal/hold/run.go::ExactRight": 4,
+            "internal/hold/run.go::RunAll": 1,
+            "main.go::main": 1
+          }
+        },
+        "jscpd": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+              "src",
+              "--min-tokens",
+              "20",
+              "--min-lines",
+              "1",
+              "--reporters",
+              "json",
+              "--output",
+              "<TMP>/jscpd",
+              "--format",
+              "go",
+              "--exitCode",
+              "0"
+            ],
+            "cwd": "<TMP>/jscpd_src",
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {}
+        },
+        "staticcheck": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/tools/staticcheck/staticcheck/staticcheck",
+              "-checks",
+              "U1000",
+              "./..."
+            ],
+            "cwd": "<PROJECT>",
+            "exit_code": 1
+          },
+          "error": null,
+          "exit_code": 1,
+          "ok": true,
+          "raw_scores": {}
+        },
+        "vibelint": {
+          "command": {
+            "command": [
+              "<VIBELINT>",
+              "scan",
+              "<PROJECT>",
+              "--format",
+              "json"
+            ],
+            "cwd": null,
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {
+            "internal/hold/dead.go::selfCallLoop": 2,
+            "internal/hold/run.go::BoundaryAtLimit": 10,
+            "internal/hold/run.go::BoundaryOverLimit": 11,
+            "internal/hold/run.go::ClonedPathAlpha": 4,
+            "internal/hold/run.go::ClonedPathBeta": 4,
+            "internal/hold/run.go::ClonedPathGamma": 4,
+            "internal/hold/run.go::ClonedPathZeta": 4,
+            "internal/hold/run.go::ExactLeft": 4,
+            "internal/hold/run.go::ExactRight": 4
+          }
+        }
+      }
+    },
+    "java": {
+      "noncomparable": [
+        {
+          "family": "clones",
+          "item": {
+            "first": {
+              "end_line": 9,
+              "file": "src/main/java/hold/Main.java",
+              "function": "src/main/java/hold/Main.java::main",
+              "start_line": 8
+            },
+            "lines": 2,
+            "second": {
+              "end_line": 8,
+              "file": "src/main/java/hold/Main.java",
+              "function": "src/main/java/hold/Main.java::main",
+              "start_line": 7
+            }
+          },
+          "language": "java",
+          "reason": "pair is outside the reviewed function-clone label set (fragment-level match)",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": {
+            "first": {
+              "end_line": 10,
+              "file": "src/main/java/hold/Main.java",
+              "function": "src/main/java/hold/Main.java::main",
+              "start_line": 9
+            },
+            "lines": 2,
+            "second": {
+              "end_line": 8,
+              "file": "src/main/java/hold/Main.java",
+              "function": "src/main/java/hold/Main.java::main",
+              "start_line": 7
+            }
+          },
+          "language": "java",
+          "reason": "pair is outside the reviewed function-clone label set (fragment-level match)",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": {
+            "first": {
+              "end_line": 47,
+              "file": "src/main/java/hold/HoldoutComplexity.java",
+              "function": "src/main/java/hold/HoldoutComplexity.java::boundaryOverLimit",
+              "start_line": 36
+            },
+            "lines": 12,
+            "second": {
+              "end_line": 33,
+              "file": "src/main/java/hold/HoldoutComplexity.java",
+              "function": "src/main/java/hold/HoldoutComplexity.java::boundaryAtLimit",
+              "start_line": 22
+            }
+          },
+          "language": "java",
+          "reason": "pair is outside the reviewed function-clone label set (fragment-level match)",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/main/java/hold/HoldoutClones.java::pathAlpha",
+            "src/main/java/hold/HoldoutClones.java::pathBeta"
+          ],
+          "language": "java",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/main/java/hold/HoldoutClones.java::pathAlpha",
+            "src/main/java/hold/HoldoutClonesOther.java::pathZeta"
+          ],
+          "language": "java",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/main/java/hold/HoldoutClones.java::pathBeta",
+            "src/main/java/hold/HoldoutClonesOther.java::pathZeta"
+          ],
+          "language": "java",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        }
+      ],
+      "predictions": {
+        "jscpd": {
+          "clones": [
+            [
+              "src/main/java/hold/HoldoutClones.java::exactLeft",
+              "src/main/java/hold/HoldoutClones.java::exactRight"
+            ],
+            [
+              "src/main/java/hold/HoldoutClones.java::exactLeft",
+              "src/main/java/hold/HoldoutClones.java::pathAlpha"
+            ],
+            [
+              "src/main/java/hold/HoldoutClones.java::pathBeta",
+              "src/main/java/hold/HoldoutClones.java::pathChangedLiteral"
+            ],
+            [
+              "src/main/java/hold/HoldoutClones.java::pathBeta",
+              "src/main/java/hold/HoldoutClones.java::pathGamma"
+            ]
+          ]
+        },
+        "pmd": {
+          "complexity": [
+            "src/main/java/hold/HoldoutComplexity.java::boundaryOverLimit"
+          ],
+          "dead_functions": [
+            "src/main/java/hold/HoldoutDead.java::selfRecursive",
+            "src/main/java/hold/HoldoutDead.java::unusedPrivate"
+          ]
+        },
+        "vibelint": {
+          "clones": [
+            [
+              "src/main/java/hold/HoldoutClones.java::exactLeft",
+              "src/main/java/hold/HoldoutClones.java::exactRight"
+            ],
+            [
+              "src/main/java/hold/HoldoutClones.java::pathAlpha",
+              "src/main/java/hold/HoldoutClones.java::pathBeta"
+            ],
+            [
+              "src/main/java/hold/HoldoutClones.java::pathAlpha",
+              "src/main/java/hold/HoldoutClonesOther.java::pathZeta"
+            ],
+            [
+              "src/main/java/hold/HoldoutClones.java::pathBeta",
+              "src/main/java/hold/HoldoutClonesOther.java::pathZeta"
+            ]
+          ],
+          "complexity": [
+            "src/main/java/hold/HoldoutComplexity.java::boundaryOverLimit"
+          ],
+          "dead_files": [],
+          "dead_functions": [
+            "src/main/java/hold/HoldoutDead.java::selfRecursive",
+            "src/main/java/hold/HoldoutDead.java::unusedPrivate"
+          ]
+        }
+      },
+      "project": "java",
+      "raw_complexity": {
+        "pmd": {
+          "scores": {
+            "src/main/java/hold/HoldoutClones.java::exactLeft": 4,
+            "src/main/java/hold/HoldoutClones.java::exactRight": 4,
+            "src/main/java/hold/HoldoutClones.java::pathAlpha": 4,
+            "src/main/java/hold/HoldoutClones.java::pathBeta": 4,
+            "src/main/java/hold/HoldoutClones.java::pathChangedLiteral": 4,
+            "src/main/java/hold/HoldoutClones.java::pathGamma": 4,
+            "src/main/java/hold/HoldoutClonesOther.java::pathZeta": 4,
+            "src/main/java/hold/HoldoutComplexity.java::boundaryAtLimit": 10,
+            "src/main/java/hold/HoldoutComplexity.java::boundaryOverLimit": 11,
+            "src/main/java/hold/HoldoutComplexity.java::loopAndBranch": 4,
+            "src/main/java/hold/HoldoutComplexity.java::ternaryChoice": 2,
+            "src/main/java/hold/HoldoutDead.java::callbackPrivate": 1,
+            "src/main/java/hold/HoldoutDead.java::deadRun": 1,
+            "src/main/java/hold/HoldoutDead.java::publicUnused": 1,
+            "src/main/java/hold/HoldoutDead.java::selfRecursive": 2,
+            "src/main/java/hold/HoldoutDead.java::unusedPrivate": 1,
+            "src/main/java/hold/HoldoutDead.java::usedPrivate": 1,
+            "src/main/java/hold/Main.java::main": 1
+          }
+        },
+        "vibelint": {
+          "scores": {
+            "src/main/java/hold/HoldoutClones.java::exactLeft": 4,
+            "src/main/java/hold/HoldoutClones.java::exactRight": 4,
+            "src/main/java/hold/HoldoutClones.java::pathAlpha": 4,
+            "src/main/java/hold/HoldoutClones.java::pathBeta": 4,
+            "src/main/java/hold/HoldoutClones.java::pathChangedLiteral": 4,
+            "src/main/java/hold/HoldoutClones.java::pathGamma": 4,
+            "src/main/java/hold/HoldoutClonesOther.java::pathZeta": 4,
+            "src/main/java/hold/HoldoutComplexity.java::boundaryAtLimit": 10,
+            "src/main/java/hold/HoldoutComplexity.java::boundaryOverLimit": 11,
+            "src/main/java/hold/HoldoutComplexity.java::loopAndBranch": 4,
+            "src/main/java/hold/HoldoutComplexity.java::ternaryChoice": 2,
+            "src/main/java/hold/HoldoutDead.java::selfRecursive": 2
+          }
+        }
+      },
+      "source_files": [
+        "src/main/java/hold/HoldoutClones.java",
+        "src/main/java/hold/HoldoutClonesOther.java",
+        "src/main/java/hold/HoldoutComplexity.java",
+        "src/main/java/hold/HoldoutDead.java",
+        "src/main/java/hold/Main.java"
+      ],
+      "tools": {
+        "jscpd": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+              "src",
+              "--min-tokens",
+              "20",
+              "--min-lines",
+              "1",
+              "--reporters",
+              "json",
+              "--output",
+              "<TMP>/jscpd",
+              "--format",
+              "java",
+              "--exitCode",
+              "0"
+            ],
+            "cwd": "<PROJECT>",
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {}
+        },
+        "pmd": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/tools/pmd/pmd-bin-7.9.0/bin/pmd",
+              "check",
+              "--dir",
+              "<PROJECT>/src",
+              "-R",
+              "<TMP>/ruleset.xml",
+              "-f",
+              "json",
+              "--no-cache",
+              "--no-progress"
+            ],
+            "cwd": null,
+            "exit_code": 4
+          },
+          "error": null,
+          "exit_code": 4,
+          "ok": true,
+          "raw_scores": {
+            "src/main/java/hold/HoldoutClones.java::exactLeft": 4,
+            "src/main/java/hold/HoldoutClones.java::exactRight": 4,
+            "src/main/java/hold/HoldoutClones.java::pathAlpha": 4,
+            "src/main/java/hold/HoldoutClones.java::pathBeta": 4,
+            "src/main/java/hold/HoldoutClones.java::pathChangedLiteral": 4,
+            "src/main/java/hold/HoldoutClones.java::pathGamma": 4,
+            "src/main/java/hold/HoldoutClonesOther.java::pathZeta": 4,
+            "src/main/java/hold/HoldoutComplexity.java::boundaryAtLimit": 10,
+            "src/main/java/hold/HoldoutComplexity.java::boundaryOverLimit": 11,
+            "src/main/java/hold/HoldoutComplexity.java::loopAndBranch": 4,
+            "src/main/java/hold/HoldoutComplexity.java::ternaryChoice": 2,
+            "src/main/java/hold/HoldoutDead.java::callbackPrivate": 1,
+            "src/main/java/hold/HoldoutDead.java::deadRun": 1,
+            "src/main/java/hold/HoldoutDead.java::publicUnused": 1,
+            "src/main/java/hold/HoldoutDead.java::selfRecursive": 2,
+            "src/main/java/hold/HoldoutDead.java::unusedPrivate": 1,
+            "src/main/java/hold/HoldoutDead.java::usedPrivate": 1,
+            "src/main/java/hold/Main.java::main": 1
+          }
+        },
+        "vibelint": {
+          "command": {
+            "command": [
+              "<VIBELINT>",
+              "scan",
+              "<PROJECT>",
+              "--format",
+              "json"
+            ],
+            "cwd": null,
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {
+            "src/main/java/hold/HoldoutClones.java::exactLeft": 4,
+            "src/main/java/hold/HoldoutClones.java::exactRight": 4,
+            "src/main/java/hold/HoldoutClones.java::pathAlpha": 4,
+            "src/main/java/hold/HoldoutClones.java::pathBeta": 4,
+            "src/main/java/hold/HoldoutClones.java::pathChangedLiteral": 4,
+            "src/main/java/hold/HoldoutClones.java::pathGamma": 4,
+            "src/main/java/hold/HoldoutClonesOther.java::pathZeta": 4,
+            "src/main/java/hold/HoldoutComplexity.java::boundaryAtLimit": 10,
+            "src/main/java/hold/HoldoutComplexity.java::boundaryOverLimit": 11,
+            "src/main/java/hold/HoldoutComplexity.java::loopAndBranch": 4,
+            "src/main/java/hold/HoldoutComplexity.java::ternaryChoice": 2,
+            "src/main/java/hold/HoldoutDead.java::selfRecursive": 2
+          }
+        }
+      }
+    },
+    "javascript": {
+      "noncomparable": [
+        {
+          "family": "dead_files",
+          "item": "src/clone-other.ts",
+          "language": "javascript",
+          "reason": "prediction not present in reviewed labels / out of scope",
+          "tool": "vibelint"
+        },
+        {
+          "family": "dead_files",
+          "item": "src/clone-other.ts",
+          "language": "javascript",
+          "reason": "file not present in reviewed dead-file labels",
+          "tool": "knip"
+        },
+        {
+          "family": "clones",
+          "item": {
+            "first": {
+              "end_line": 44,
+              "file": "src/complexity.ts",
+              "function": "src/complexity.ts::boundaryOverLimit",
+              "start_line": 33
+            },
+            "lines": 12,
+            "second": {
+              "end_line": 30,
+              "file": "src/complexity.ts",
+              "function": "src/complexity.ts::boundaryAtLimit",
+              "start_line": 19
+            }
+          },
+          "language": "javascript",
+          "reason": "pair is outside the reviewed function-clone label set (fragment-level match)",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/clone-other.ts::pathZeta",
+            "src/clones.ts::pathAlpha"
+          ],
+          "language": "javascript",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/clone-other.ts::pathZeta",
+            "src/clones.ts::pathBeta"
+          ],
+          "language": "javascript",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/clones.ts::pathAlpha",
+            "src/clones.ts::pathBeta"
+          ],
+          "language": "javascript",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        }
+      ],
+      "predictions": {
+        "eslint": {
+          "complexity": [
+            "src/complexity.ts::boundaryOverLimit"
+          ]
+        },
+        "jscpd": {
+          "clones": [
+            [
+              "src/clones.ts::exactLeft",
+              "src/clones.ts::exactRight"
+            ],
+            [
+              "src/clones.ts::pathBeta",
+              "src/clones.ts::pathChangedLiteral"
+            ],
+            [
+              "src/clones.ts::pathBeta",
+              "src/clones.ts::pathGamma"
+            ]
+          ]
+        },
+        "knip": {
+          "dead_files": [
+            "src/clone-other.ts",
+            "src/orphan-child.js",
+            "src/orphan.js"
+          ]
+        },
+        "vibelint": {
+          "clones": [
+            [
+              "src/clone-other.ts::pathZeta",
+              "src/clones.ts::pathAlpha"
+            ],
+            [
+              "src/clone-other.ts::pathZeta",
+              "src/clones.ts::pathBeta"
+            ],
+            [
+              "src/clones.ts::exactLeft",
+              "src/clones.ts::exactRight"
+            ],
+            [
+              "src/clones.ts::pathAlpha",
+              "src/clones.ts::pathBeta"
+            ]
+          ],
+          "complexity": [
+            "src/complexity.ts::boundaryOverLimit"
+          ],
+          "dead_files": [
+            "src/clone-other.ts",
+            "src/orphan-child.js",
+            "src/orphan.js"
+          ],
+          "dead_functions": []
+        }
+      },
+      "project": "js",
+      "raw_complexity": {
+        "eslint": {
+          "scores": {
+            "src/clone-other.ts::pathZeta": 4,
+            "src/clones.ts::exactLeft": 4,
+            "src/clones.ts::exactRight": 4,
+            "src/clones.ts::pathAlpha": 4,
+            "src/clones.ts::pathBeta": 4,
+            "src/clones.ts::pathChangedLiteral": 4,
+            "src/clones.ts::pathGamma": 4,
+            "src/clones.ts::tightLeft": 2,
+            "src/clones.ts::tightRight": 2,
+            "src/complexity.ts::boundaryAtLimit": 10,
+            "src/complexity.ts::boundaryOverLimit": 11,
+            "src/complexity.ts::loopAndBranch": 4,
+            "src/complexity.ts::ternaryChoice": 2,
+            "src/dead.ts::apply": 1,
+            "src/dead.ts::callbackLocal": 1,
+            "src/dead.ts::runDeadCases": 1,
+            "src/dead.ts::selfLocal": 2,
+            "src/dead.ts::unusedLocal": 1,
+            "src/dead.ts::usedLocal": 1,
+            "src/orphan-child.js::helper": 1,
+            "src/orphan.js::orphanEntry": 1
+          }
+        },
+        "vibelint": {
+          "scores": {
+            "src/clone-other.ts::pathZeta": 4,
+            "src/clones.ts::exactLeft": 4,
+            "src/clones.ts::exactRight": 4,
+            "src/clones.ts::pathAlpha": 4,
+            "src/clones.ts::pathBeta": 4,
+            "src/clones.ts::pathChangedLiteral": 4,
+            "src/clones.ts::pathGamma": 4,
+            "src/complexity.ts::boundaryAtLimit": 10,
+            "src/complexity.ts::boundaryOverLimit": 11,
+            "src/complexity.ts::loopAndBranch": 4,
+            "src/complexity.ts::ternaryChoice": 2,
+            "src/dead.ts::selfLocal": 2
+          }
+        }
+      },
+      "source_files": [
+        "src/clone-other.ts",
+        "src/clones.ts",
+        "src/complexity.ts",
+        "src/dead.ts",
+        "src/main.ts",
+        "src/orphan-child.js",
+        "src/orphan.js"
+      ],
+      "tools": {
+        "eslint": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/npm/node_modules/.bin/eslint",
+              "--config",
+              "<TMP>/eslint.config.cjs",
+              "--format",
+              "json",
+              "src"
+            ],
+            "cwd": "<PROJECT>",
+            "exit_code": 1
+          },
+          "error": null,
+          "exit_code": 1,
+          "ok": true,
+          "raw_scores": {
+            "src/clone-other.ts::pathZeta": 4,
+            "src/clones.ts::exactLeft": 4,
+            "src/clones.ts::exactRight": 4,
+            "src/clones.ts::pathAlpha": 4,
+            "src/clones.ts::pathBeta": 4,
+            "src/clones.ts::pathChangedLiteral": 4,
+            "src/clones.ts::pathGamma": 4,
+            "src/clones.ts::tightLeft": 2,
+            "src/clones.ts::tightRight": 2,
+            "src/complexity.ts::boundaryAtLimit": 10,
+            "src/complexity.ts::boundaryOverLimit": 11,
+            "src/complexity.ts::loopAndBranch": 4,
+            "src/complexity.ts::ternaryChoice": 2,
+            "src/dead.ts::apply": 1,
+            "src/dead.ts::callbackLocal": 1,
+            "src/dead.ts::runDeadCases": 1,
+            "src/dead.ts::selfLocal": 2,
+            "src/dead.ts::unusedLocal": 1,
+            "src/dead.ts::usedLocal": 1,
+            "src/orphan-child.js::helper": 1,
+            "src/orphan.js::orphanEntry": 1
+          }
+        },
+        "jscpd": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+              "src",
+              "--min-tokens",
+              "20",
+              "--min-lines",
+              "1",
+              "--reporters",
+              "json",
+              "--output",
+              "<TMP>/jscpd",
+              "--format",
+              "javascript,typescript",
+              "--exitCode",
+              "0"
+            ],
+            "cwd": "<PROJECT>",
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {}
+        },
+        "knip": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/npm/node_modules/.bin/knip",
+              "--reporter",
+              "json",
+              "--no-progress"
+            ],
+            "cwd": "<PROJECT>",
+            "exit_code": 1
+          },
+          "error": null,
+          "exit_code": 1,
+          "ok": true,
+          "raw_scores": {}
+        },
+        "vibelint": {
+          "command": {
+            "command": [
+              "<VIBELINT>",
+              "scan",
+              "<PROJECT>",
+              "--format",
+              "json"
+            ],
+            "cwd": null,
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {
+            "src/clone-other.ts::pathZeta": 4,
+            "src/clones.ts::exactLeft": 4,
+            "src/clones.ts::exactRight": 4,
+            "src/clones.ts::pathAlpha": 4,
+            "src/clones.ts::pathBeta": 4,
+            "src/clones.ts::pathChangedLiteral": 4,
+            "src/clones.ts::pathGamma": 4,
+            "src/complexity.ts::boundaryAtLimit": 10,
+            "src/complexity.ts::boundaryOverLimit": 11,
+            "src/complexity.ts::loopAndBranch": 4,
+            "src/complexity.ts::ternaryChoice": 2,
+            "src/dead.ts::selfLocal": 2
+          }
+        }
+      }
+    },
+    "python": {
+      "noncomparable": [
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clone_other.py",
+            "function": "path_zeta",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "vibelint"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "path_alpha",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "vibelint"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "path_beta",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "vibelint"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "path_gamma",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "vibelint"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "path_changed_literal",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "vibelint"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "exact_left",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "vibelint"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "exact_right",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "vibelint"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "tight_left",
+            "score": 2
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "vibelint"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "tight_right",
+            "score": 2
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "vibelint"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "_tail_helper",
+            "score": 2
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "vibelint"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clone_other.py",
+            "function": "path_zeta",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dynamic_cases.py",
+            "function": "_lookup_target",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dynamic_cases.py",
+            "function": "dynamic_user",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dynamic_cases.py",
+            "function": "_Mod",
+            "score": 1,
+            "type": "class"
+          },
+          "language": "python",
+          "reason": "class/aggregate block is not a function identity",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "path_alpha",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "path_beta",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "path_gamma",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "path_changed_literal",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "exact_left",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "exact_right",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "tight_left",
+            "score": 2
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "tight_right",
+            "score": 2
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "_tail_helper",
+            "score": 2
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "Counter",
+            "score": 2,
+            "type": "class"
+          },
+          "language": "python",
+          "reason": "class/aggregate block is not a function identity",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "_rounds_up",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "_used_in_public",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "public_runner",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "_helper_callback_target",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "apply",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "invoke_callback",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "register",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "_registered_callback",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "_exported_public",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "__init__",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "__hidden",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "unused_method",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "radon"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clone_other.py",
+            "function": "path_zeta",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "path_alpha",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "path_beta",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "path_gamma",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "path_changed_literal",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "exact_left",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "exact_right",
+            "score": 4
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "tight_left",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/clones.py",
+            "function": "tight_right",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "_rounds_up",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "_used_in_public",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "public_runner",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "_helper_callback_target",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "apply",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "invoke_callback",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "register",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "_registered_callback",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "_tail_helper",
+            "score": 2
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "_exported_public",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "__init__",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "__hidden",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dead.py",
+            "function": "unused_method",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dynamic_cases.py",
+            "function": "_lookup_target",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/holdpy/dynamic_cases.py",
+            "function": "dynamic_user",
+            "score": 1
+          },
+          "language": "python",
+          "reason": "function not present in reviewed complexity labels",
+          "tool": "ruff"
+        },
+        {
+          "family": "dead_functions",
+          "item": "src/holdpy/dead.py::invoke_callback",
+          "language": "python",
+          "reason": "out of scope for the aligned internal-symbol dead-code definition",
+          "tool": "vulture"
+        },
+        {
+          "family": "dead_functions",
+          "item": "src/holdpy/dead.py::public_runner",
+          "language": "python",
+          "reason": "out of scope for the aligned internal-symbol dead-code definition",
+          "tool": "vulture"
+        },
+        {
+          "family": "clones",
+          "item": {
+            "first": {
+              "end_line": 61,
+              "file": "src/holdpy/complexity.py",
+              "function": "src/holdpy/complexity.py::boundary_over_limit",
+              "start_line": 41
+            },
+            "lines": 21,
+            "second": {
+              "end_line": 38,
+              "file": "src/holdpy/complexity.py",
+              "function": "src/holdpy/complexity.py::boundary_at_limit",
+              "start_line": 18
+            }
+          },
+          "language": "python",
+          "reason": "pair is outside the reviewed function-clone label set (fragment-level match)",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/holdpy/clone_other.py::path_zeta",
+            "src/holdpy/clones.py::path_alpha"
+          ],
+          "language": "python",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/holdpy/clone_other.py::path_zeta",
+            "src/holdpy/clones.py::path_beta"
+          ],
+          "language": "python",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/holdpy/clones.py::path_alpha",
+            "src/holdpy/clones.py::path_beta"
+          ],
+          "language": "python",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        }
+      ],
+      "predictions": {
+        "jscpd": {
+          "clones": [
+            [
+              "src/holdpy/clones.py::exact_left",
+              "src/holdpy/clones.py::exact_right"
+            ],
+            [
+              "src/holdpy/clones.py::path_beta",
+              "src/holdpy/clones.py::path_changed_literal"
+            ],
+            [
+              "src/holdpy/clones.py::path_beta",
+              "src/holdpy/clones.py::path_gamma"
+            ]
+          ]
+        },
+        "radon": {
+          "complexity": [
+            "src/holdpy/complexity.py::boundary_over_limit"
+          ]
+        },
+        "ruff": {
+          "complexity": [
+            "src/holdpy/complexity.py::boundary_over_limit"
+          ]
+        },
+        "vibelint": {
+          "clones": [
+            [
+              "src/holdpy/clone_other.py::path_zeta",
+              "src/holdpy/clones.py::path_alpha"
+            ],
+            [
+              "src/holdpy/clone_other.py::path_zeta",
+              "src/holdpy/clones.py::path_beta"
+            ],
+            [
+              "src/holdpy/clones.py::exact_left",
+              "src/holdpy/clones.py::exact_right"
+            ],
+            [
+              "src/holdpy/clones.py::path_alpha",
+              "src/holdpy/clones.py::path_beta"
+            ]
+          ],
+          "complexity": [
+            "src/holdpy/complexity.py::boundary_over_limit"
+          ],
+          "dead_files": [],
+          "dead_functions": [
+            "src/holdpy/dead.py::__hidden",
+            "src/holdpy/dead.py::_rounds_up",
+            "src/holdpy/dead.py::_tail_helper"
+          ]
+        },
+        "vulture": {
+          "dead_functions": [
+            "src/holdpy/dead.py::__hidden",
+            "src/holdpy/dead.py::_rounds_up",
+            "src/holdpy/dead.py::invoke_callback",
+            "src/holdpy/dead.py::public_runner"
+          ]
+        }
+      },
+      "project": "python",
+      "raw_complexity": {
+        "radon": {
+          "scores": {
+            "src/holdpy/__main__.py::run": 1,
+            "src/holdpy/complexity.py::boundary_at_limit": 10,
+            "src/holdpy/complexity.py::boundary_over_limit": 11,
+            "src/holdpy/complexity.py::loop_and_branch": 4,
+            "src/holdpy/complexity.py::ternary_choice": 2
+          }
+        },
+        "ruff": {
+          "scores": {
+            "src/holdpy/__main__.py::run": 1,
+            "src/holdpy/complexity.py::boundary_at_limit": 10,
+            "src/holdpy/complexity.py::boundary_over_limit": 11,
+            "src/holdpy/complexity.py::loop_and_branch": 4,
+            "src/holdpy/complexity.py::ternary_choice": 1
+          }
+        },
+        "vibelint": {
+          "scores": {
+            "src/holdpy/complexity.py::boundary_at_limit": 10,
+            "src/holdpy/complexity.py::boundary_over_limit": 11,
+            "src/holdpy/complexity.py::loop_and_branch": 4,
+            "src/holdpy/complexity.py::ternary_choice": 2
+          }
+        }
+      },
+      "source_files": [
+        "src/holdpy/__init__.py",
+        "src/holdpy/__main__.py",
+        "src/holdpy/clone_other.py",
+        "src/holdpy/clones.py",
+        "src/holdpy/complexity.py",
+        "src/holdpy/dead.py",
+        "src/holdpy/dynamic_cases.py"
+      ],
+      "tools": {
+        "jscpd": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+              "src",
+              "--min-tokens",
+              "20",
+              "--min-lines",
+              "1",
+              "--reporters",
+              "json",
+              "--output",
+              "<TMP>/jscpd",
+              "--format",
+              "python",
+              "--exitCode",
+              "0"
+            ],
+            "cwd": "<PROJECT>",
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {}
+        },
+        "radon": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/venv/bin/python",
+              "-m",
+              "radon",
+              "cc",
+              "-j",
+              "-s",
+              "<PROJECT>/src"
+            ],
+            "cwd": null,
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {
+            "src/holdpy/__main__.py::run": 1,
+            "src/holdpy/complexity.py::boundary_at_limit": 10,
+            "src/holdpy/complexity.py::boundary_over_limit": 11,
+            "src/holdpy/complexity.py::loop_and_branch": 4,
+            "src/holdpy/complexity.py::ternary_choice": 2
+          }
+        },
+        "ruff": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/venv/bin/ruff",
+              "check",
+              "<PROJECT>",
+              "--config",
+              "<TMP>/ruff.toml",
+              "--output-format",
+              "json"
+            ],
+            "cwd": null,
+            "exit_code": 1
+          },
+          "error": null,
+          "exit_code": 1,
+          "ok": true,
+          "raw_scores": {
+            "src/holdpy/__main__.py::run": 1,
+            "src/holdpy/complexity.py::boundary_at_limit": 10,
+            "src/holdpy/complexity.py::boundary_over_limit": 11,
+            "src/holdpy/complexity.py::loop_and_branch": 4,
+            "src/holdpy/complexity.py::ternary_choice": 1
+          }
+        },
+        "vibelint": {
+          "command": {
+            "command": [
+              "<VIBELINT>",
+              "scan",
+              "<PROJECT>",
+              "--format",
+              "json"
+            ],
+            "cwd": null,
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {
+            "src/holdpy/complexity.py::boundary_at_limit": 10,
+            "src/holdpy/complexity.py::boundary_over_limit": 11,
+            "src/holdpy/complexity.py::loop_and_branch": 4,
+            "src/holdpy/complexity.py::ternary_choice": 2
+          }
+        },
+        "vulture": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/venv/bin/python",
+              "-m",
+              "vulture",
+              "src",
+              "--min-confidence",
+              "60"
+            ],
+            "cwd": "<PROJECT>",
+            "exit_code": 3
+          },
+          "error": null,
+          "exit_code": 3,
+          "ok": true,
+          "raw_scores": {}
+        }
+      }
+    }
+  },
+  "schema_version": 1,
+  "thresholds": {
+    "max_complexity": 10,
+    "min_clone_tokens": 20
+  },
+  "tool_versions": {
+    "eslint": "v9.17.0",
+    "go": "go1.27.5",
+    "gocyclo": "v0.6.0",
+    "jscpd": "4.0.5",
+    "knip": "5.42.0",
+    "pmd": "7.9.0",
+    "radon": "6.0.1",
+    "ruff": "ruff 0.8.4",
+    "staticcheck": "staticcheck 2026.2.2 (0.8.2)",
+    "typescript": "5.7.2",
+    "typescript-eslint-parser": "8.18.0",
+    "vibelint": "vibelint 0.2.0",
+    "vulture": "vulture 2.14"
+  }
+}

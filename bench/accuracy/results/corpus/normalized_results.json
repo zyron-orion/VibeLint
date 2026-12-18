@@ -1,0 +1,1751 @@
+{
+  "commands": {
+    "go": {
+      "gocyclo": {
+        "command": [
+          "<BENCH_WORK>/gopath/bin/gocyclo",
+          "-over",
+          "0",
+          "<PROJECT>/internal/bench/clone_other.go",
+          "<PROJECT>/internal/bench/clones.go",
+          "<PROJECT>/internal/bench/complexity.go",
+          "<PROJECT>/internal/bench/dead.go",
+          "<PROJECT>/internal/bench/run.go",
+          "<PROJECT>/main.go"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      },
+      "jscpd": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+          "src",
+          "--min-tokens",
+          "20",
+          "--min-lines",
+          "1",
+          "--reporters",
+          "json",
+          "--output",
+          "<TMP>/jscpd",
+          "--format",
+          "go",
+          "--exitCode",
+          "0"
+        ],
+        "cwd": "<TMP>/jscpd_src",
+        "exit_code": 0
+      },
+      "staticcheck": {
+        "command": [
+          "<BENCH_WORK>/tools/staticcheck/staticcheck/staticcheck",
+          "-checks",
+          "U1000",
+          "./..."
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 1
+      },
+      "vibelint": {
+        "command": [
+          "<VIBELINT>",
+          "scan",
+          "<PROJECT>",
+          "--format",
+          "json"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      }
+    },
+    "java": {
+      "jscpd": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+          "src",
+          "--min-tokens",
+          "20",
+          "--min-lines",
+          "1",
+          "--reporters",
+          "json",
+          "--output",
+          "<TMP>/jscpd",
+          "--format",
+          "java",
+          "--exitCode",
+          "0"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 0
+      },
+      "pmd": {
+        "command": [
+          "<BENCH_WORK>/tools/pmd/pmd-bin-7.9.0/bin/pmd",
+          "check",
+          "--dir",
+          "<PROJECT>/src",
+          "-R",
+          "<TMP>/ruleset.xml",
+          "-f",
+          "json",
+          "--no-cache",
+          "--no-progress"
+        ],
+        "cwd": null,
+        "exit_code": 4
+      },
+      "vibelint": {
+        "command": [
+          "<VIBELINT>",
+          "scan",
+          "<PROJECT>",
+          "--format",
+          "json"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      }
+    },
+    "javascript": {
+      "eslint": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/eslint",
+          "--config",
+          "<TMP>/eslint.config.cjs",
+          "--format",
+          "json",
+          "src"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 1
+      },
+      "jscpd": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+          "src",
+          "--min-tokens",
+          "20",
+          "--min-lines",
+          "1",
+          "--reporters",
+          "json",
+          "--output",
+          "<TMP>/jscpd",
+          "--format",
+          "javascript,typescript",
+          "--exitCode",
+          "0"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 0
+      },
+      "knip": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/knip",
+          "--reporter",
+          "json",
+          "--no-progress"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 1
+      },
+      "vibelint": {
+        "command": [
+          "<VIBELINT>",
+          "scan",
+          "<PROJECT>",
+          "--format",
+          "json"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      }
+    },
+    "python": {
+      "jscpd": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+          "src",
+          "--min-tokens",
+          "20",
+          "--min-lines",
+          "1",
+          "--reporters",
+          "json",
+          "--output",
+          "<TMP>/jscpd",
+          "--format",
+          "python",
+          "--exitCode",
+          "0"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 0
+      },
+      "radon": {
+        "command": [
+          "<BENCH_WORK>/venv/bin/python",
+          "-m",
+          "radon",
+          "cc",
+          "-j",
+          "-s",
+          "<PROJECT>/src"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      },
+      "ruff": {
+        "command": [
+          "<BENCH_WORK>/venv/bin/ruff",
+          "check",
+          "<PROJECT>",
+          "--config",
+          "<TMP>/ruff.toml",
+          "--output-format",
+          "json"
+        ],
+        "cwd": null,
+        "exit_code": 1
+      },
+      "vibelint": {
+        "command": [
+          "<VIBELINT>",
+          "scan",
+          "<PROJECT>",
+          "--format",
+          "json"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      },
+      "vulture": {
+        "command": [
+          "<BENCH_WORK>/venv/bin/python",
+          "-m",
+          "vulture",
+          "src",
+          "--min-confidence",
+          "60"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 3
+      }
+    }
+  },
+  "dataset": "corpus",
+  "languages": {
+    "go": {
+      "noncomparable": [
+        {
+          "family": "clones",
+          "item": {
+            "first": {
+              "end_line": 152,
+              "file": "internal/bench/complexity.go",
+              "function": "internal/bench/complexity.go::OverLimit",
+              "start_line": 123
+            },
+            "lines": 30,
+            "second": {
+              "end_line": 120,
+              "file": "internal/bench/complexity.go",
+              "function": "internal/bench/complexity.go::AtLimit",
+              "start_line": 91
+            }
+          },
+          "language": "go",
+          "reason": "pair is outside the reviewed function-clone label set (fragment-level match)",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "internal/bench/clone_other.go::CloneZeta",
+            "internal/bench/clones.go::CloneAlpha"
+          ],
+          "language": "go",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "internal/bench/clone_other.go::CloneZeta",
+            "internal/bench/clones.go::CloneBeta"
+          ],
+          "language": "go",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "internal/bench/clones.go::CloneAlpha",
+            "internal/bench/clones.go::CloneBeta"
+          ],
+          "language": "go",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "internal/bench/clones.go::CloneDelta",
+            "internal/bench/clones.go::CloneEpsilon"
+          ],
+          "language": "go",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        }
+      ],
+      "predictions": {
+        "gocyclo": {
+          "complexity": [
+            "internal/bench/complexity.go::OverLimit"
+          ]
+        },
+        "jscpd": {
+          "clones": [
+            [
+              "internal/bench/clones.go::CloneBeta",
+              "internal/bench/clones.go::CloneGamma"
+            ],
+            [
+              "internal/bench/clones.go::CloneChangedConstant",
+              "internal/bench/clones.go::CloneEpsilon"
+            ],
+            [
+              "internal/bench/clones.go::CloneExactOne",
+              "internal/bench/clones.go::CloneExactTwo"
+            ]
+          ]
+        },
+        "staticcheck": {
+          "dead_functions": [
+            "internal/bench/dead.go::selfOnly",
+            "internal/bench/dead.go::unusedHelper",
+            "internal/bench/dead.go::unusedMethod"
+          ]
+        },
+        "vibelint": {
+          "clones": [
+            [
+              "internal/bench/clone_other.go::CloneZeta",
+              "internal/bench/clones.go::CloneAlpha"
+            ],
+            [
+              "internal/bench/clone_other.go::CloneZeta",
+              "internal/bench/clones.go::CloneBeta"
+            ],
+            [
+              "internal/bench/clones.go::CloneAlpha",
+              "internal/bench/clones.go::CloneBeta"
+            ],
+            [
+              "internal/bench/clones.go::CloneDelta",
+              "internal/bench/clones.go::CloneEpsilon"
+            ],
+            [
+              "internal/bench/clones.go::CloneExactOne",
+              "internal/bench/clones.go::CloneExactTwo"
+            ]
+          ],
+          "complexity": [
+            "internal/bench/complexity.go::OverLimit"
+          ],
+          "dead_files": [],
+          "dead_functions": [
+            "internal/bench/dead.go::selfOnly",
+            "internal/bench/dead.go::unusedHelper",
+            "internal/bench/dead.go::unusedMethod"
+          ]
+        }
+      },
+      "project": "go",
+      "raw_complexity": {
+        "gocyclo": {
+          "scores": {
+            "internal/bench/clone_other.go::CloneZeta": 4,
+            "internal/bench/clones.go::CloneAlpha": 4,
+            "internal/bench/clones.go::CloneBeta": 4,
+            "internal/bench/clones.go::CloneChangedConstant": 4,
+            "internal/bench/clones.go::CloneDelta": 4,
+            "internal/bench/clones.go::CloneEpsilon": 4,
+            "internal/bench/clones.go::CloneExactOne": 4,
+            "internal/bench/clones.go::CloneExactTwo": 4,
+            "internal/bench/clones.go::CloneGamma": 4,
+            "internal/bench/clones.go::TinyPairA": 1,
+            "internal/bench/clones.go::TinyPairB": 1,
+            "internal/bench/complexity.go::AndOrChain": 4,
+            "internal/bench/complexity.go::AtLimit": 10,
+            "internal/bench/complexity.go::ClosureOuter": 3,
+            "internal/bench/complexity.go::DeferClosure": 2,
+            "internal/bench/complexity.go::LoopsRange": 4,
+            "internal/bench/complexity.go::NestedSwitch": 3,
+            "internal/bench/complexity.go::OverLimit": 11,
+            "internal/bench/complexity.go::SelectChannel": 3,
+            "internal/bench/complexity.go::SimpleBool": 3,
+            "internal/bench/complexity.go::SwitchCommand": 3,
+            "internal/bench/complexity.go::TypeSwitchValue": 3,
+            "internal/bench/dead.go::ExportedMethod": 1,
+            "internal/bench/dead.go::RunDeadCases": 1,
+            "internal/bench/dead.go::apply": 1,
+            "internal/bench/dead.go::callbackTarget": 1,
+            "internal/bench/dead.go::callbackUse": 1,
+            "internal/bench/dead.go::deferUse": 1,
+            "internal/bench/dead.go::deferredTarget": 1,
+            "internal/bench/dead.go::selfOnly": 2,
+            "internal/bench/dead.go::unusedHelper": 1,
+            "internal/bench/dead.go::unusedMethod": 1,
+            "internal/bench/dead.go::usedHelper": 1,
+            "internal/bench/run.go::RunAll": 3,
+            "main.go::main": 1
+          }
+        },
+        "vibelint": {
+          "scores": {
+            "internal/bench/clone_other.go::CloneZeta": 4,
+            "internal/bench/clones.go::CloneAlpha": 4,
+            "internal/bench/clones.go::CloneBeta": 4,
+            "internal/bench/clones.go::CloneChangedConstant": 4,
+            "internal/bench/clones.go::CloneDelta": 4,
+            "internal/bench/clones.go::CloneEpsilon": 4,
+            "internal/bench/clones.go::CloneExactOne": 4,
+            "internal/bench/clones.go::CloneExactTwo": 4,
+            "internal/bench/clones.go::CloneGamma": 4,
+            "internal/bench/complexity.go::AndOrChain": 4,
+            "internal/bench/complexity.go::AtLimit": 10,
+            "internal/bench/complexity.go::ClosureOuter": 2,
+            "internal/bench/complexity.go::DeferClosure": 2,
+            "internal/bench/complexity.go::LoopsRange": 4,
+            "internal/bench/complexity.go::NestedSwitch": 3,
+            "internal/bench/complexity.go::OverLimit": 11,
+            "internal/bench/complexity.go::SelectChannel": 3,
+            "internal/bench/complexity.go::SimpleBool": 3,
+            "internal/bench/complexity.go::SwitchCommand": 3,
+            "internal/bench/complexity.go::TypeSwitchValue": 3,
+            "internal/bench/dead.go::selfOnly": 2,
+            "internal/bench/run.go::RunAll": 3
+          }
+        }
+      },
+      "source_files": [
+        "internal/bench/clone_other.go",
+        "internal/bench/clones.go",
+        "internal/bench/complexity.go",
+        "internal/bench/dead.go",
+        "internal/bench/run.go",
+        "main.go"
+      ],
+      "tools": {
+        "gocyclo": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/gopath/bin/gocyclo",
+              "-over",
+              "0",
+              "<PROJECT>/internal/bench/clone_other.go",
+              "<PROJECT>/internal/bench/clones.go",
+              "<PROJECT>/internal/bench/complexity.go",
+              "<PROJECT>/internal/bench/dead.go",
+              "<PROJECT>/internal/bench/run.go",
+              "<PROJECT>/main.go"
+            ],
+            "cwd": null,
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {
+            "internal/bench/clone_other.go::CloneZeta": 4,
+            "internal/bench/clones.go::CloneAlpha": 4,
+            "internal/bench/clones.go::CloneBeta": 4,
+            "internal/bench/clones.go::CloneChangedConstant": 4,
+            "internal/bench/clones.go::CloneDelta": 4,
+            "internal/bench/clones.go::CloneEpsilon": 4,
+            "internal/bench/clones.go::CloneExactOne": 4,
+            "internal/bench/clones.go::CloneExactTwo": 4,
+            "internal/bench/clones.go::CloneGamma": 4,
+            "internal/bench/clones.go::TinyPairA": 1,
+            "internal/bench/clones.go::TinyPairB": 1,
+            "internal/bench/complexity.go::AndOrChain": 4,
+            "internal/bench/complexity.go::AtLimit": 10,
+            "internal/bench/complexity.go::ClosureOuter": 3,
+            "internal/bench/complexity.go::DeferClosure": 2,
+            "internal/bench/complexity.go::LoopsRange": 4,
+            "internal/bench/complexity.go::NestedSwitch": 3,
+            "internal/bench/complexity.go::OverLimit": 11,
+            "internal/bench/complexity.go::SelectChannel": 3,
+            "internal/bench/complexity.go::SimpleBool": 3,
+            "internal/bench/complexity.go::SwitchCommand": 3,
+            "internal/bench/complexity.go::TypeSwitchValue": 3,
+            "internal/bench/dead.go::ExportedMethod": 1,
+            "internal/bench/dead.go::RunDeadCases": 1,
+            "internal/bench/dead.go::apply": 1,
+            "internal/bench/dead.go::callbackTarget": 1,
+            "internal/bench/dead.go::callbackUse": 1,
+            "internal/bench/dead.go::deferUse": 1,
+            "internal/bench/dead.go::deferredTarget": 1,
+            "internal/bench/dead.go::selfOnly": 2,
+            "internal/bench/dead.go::unusedHelper": 1,
+            "internal/bench/dead.go::unusedMethod": 1,
+            "internal/bench/dead.go::usedHelper": 1,
+            "internal/bench/run.go::RunAll": 3,
+            "main.go::main": 1
+          }
+        },
+        "jscpd": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+              "src",
+              "--min-tokens",
+              "20",
+              "--min-lines",
+              "1",
+              "--reporters",
+              "json",
+              "--output",
+              "<TMP>/jscpd",
+              "--format",
+              "go",
+              "--exitCode",
+              "0"
+            ],
+            "cwd": "<TMP>/jscpd_src",
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {}
+        },
+        "staticcheck": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/tools/staticcheck/staticcheck/staticcheck",
+              "-checks",
+              "U1000",
+              "./..."
+            ],
+            "cwd": "<PROJECT>",
+            "exit_code": 1
+          },
+          "error": null,
+          "exit_code": 1,
+          "ok": true,
+          "raw_scores": {}
+        },
+        "vibelint": {
+          "command": {
+            "command": [
+              "<VIBELINT>",
+              "scan",
+              "<PROJECT>",
+              "--format",
+              "json"
+            ],
+            "cwd": null,
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {
+            "internal/bench/clone_other.go::CloneZeta": 4,
+            "internal/bench/clones.go::CloneAlpha": 4,
+            "internal/bench/clones.go::CloneBeta": 4,
+            "internal/bench/clones.go::CloneChangedConstant": 4,
+            "internal/bench/clones.go::CloneDelta": 4,
+            "internal/bench/clones.go::CloneEpsilon": 4,
+            "internal/bench/clones.go::CloneExactOne": 4,
+            "internal/bench/clones.go::CloneExactTwo": 4,
+            "internal/bench/clones.go::CloneGamma": 4,
+            "internal/bench/complexity.go::AndOrChain": 4,
+            "internal/bench/complexity.go::AtLimit": 10,
+            "internal/bench/complexity.go::ClosureOuter": 2,
+            "internal/bench/complexity.go::DeferClosure": 2,
+            "internal/bench/complexity.go::LoopsRange": 4,
+            "internal/bench/complexity.go::NestedSwitch": 3,
+            "internal/bench/complexity.go::OverLimit": 11,
+            "internal/bench/complexity.go::SelectChannel": 3,
+            "internal/bench/complexity.go::SimpleBool": 3,
+            "internal/bench/complexity.go::SwitchCommand": 3,
+            "internal/bench/complexity.go::TypeSwitchValue": 3,
+            "internal/bench/dead.go::selfOnly": 2,
+            "internal/bench/run.go::RunAll": 3
+          }
+        }
+      }
+    },
+    "java": {
+      "noncomparable": [
+        {
+          "family": "clones",
+          "item": {
+            "first": {
+              "end_line": 123,
+              "file": "src/main/java/bench/Complexity.java",
+              "function": "src/main/java/bench/Complexity.java::apply",
+              "start_line": 116
+            },
+            "lines": 8,
+            "second": {
+              "end_line": 107,
+              "file": "src/main/java/bench/Complexity.java",
+              "function": "src/main/java/bench/Complexity.java::lambdaInside",
+              "start_line": 100
+            }
+          },
+          "language": "java",
+          "reason": "pair is outside the reviewed function-clone label set (fragment-level match)",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": {
+            "first": {
+              "end_line": 162,
+              "file": "src/main/java/bench/Complexity.java",
+              "function": "src/main/java/bench/Complexity.java::overLimit",
+              "start_line": 151
+            },
+            "lines": 12,
+            "second": {
+              "end_line": 148,
+              "file": "src/main/java/bench/Complexity.java",
+              "function": "src/main/java/bench/Complexity.java::atLimit",
+              "start_line": 137
+            }
+          },
+          "language": "java",
+          "reason": "pair is outside the reviewed function-clone label set (fragment-level match)",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/main/java/bench/CloneOther.java::cloneZeta",
+            "src/main/java/bench/Clones.java::cloneAlpha"
+          ],
+          "language": "java",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/main/java/bench/CloneOther.java::cloneZeta",
+            "src/main/java/bench/Clones.java::cloneBeta"
+          ],
+          "language": "java",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/main/java/bench/Clones.java::cloneAlpha",
+            "src/main/java/bench/Clones.java::cloneBeta"
+          ],
+          "language": "java",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/main/java/bench/Clones.java::cloneDelta",
+            "src/main/java/bench/Clones.java::cloneEpsilon"
+          ],
+          "language": "java",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        }
+      ],
+      "predictions": {
+        "jscpd": {
+          "clones": [
+            [
+              "src/main/java/bench/Clones.java::cloneBeta",
+              "src/main/java/bench/Clones.java::cloneGamma"
+            ],
+            [
+              "src/main/java/bench/Clones.java::cloneChangedConstant",
+              "src/main/java/bench/Clones.java::cloneEpsilon"
+            ],
+            [
+              "src/main/java/bench/Clones.java::cloneExactOne",
+              "src/main/java/bench/Clones.java::cloneExactTwo"
+            ]
+          ]
+        },
+        "pmd": {
+          "complexity": [
+            "src/main/java/bench/Complexity.java::overLimit"
+          ],
+          "dead_functions": [
+            "src/main/java/bench/DeadCases.java::selfRecursive",
+            "src/main/java/bench/DeadCases.java::unusedPrivate"
+          ]
+        },
+        "vibelint": {
+          "clones": [
+            [
+              "src/main/java/bench/CloneOther.java::cloneZeta",
+              "src/main/java/bench/Clones.java::cloneAlpha"
+            ],
+            [
+              "src/main/java/bench/CloneOther.java::cloneZeta",
+              "src/main/java/bench/Clones.java::cloneBeta"
+            ],
+            [
+              "src/main/java/bench/Clones.java::cloneAlpha",
+              "src/main/java/bench/Clones.java::cloneBeta"
+            ],
+            [
+              "src/main/java/bench/Clones.java::cloneDelta",
+              "src/main/java/bench/Clones.java::cloneEpsilon"
+            ],
+            [
+              "src/main/java/bench/Clones.java::cloneExactOne",
+              "src/main/java/bench/Clones.java::cloneExactTwo"
+            ]
+          ],
+          "complexity": [
+            "src/main/java/bench/Complexity.java::overLimit"
+          ],
+          "dead_files": [],
+          "dead_functions": [
+            "src/main/java/bench/DeadCases.java::selfRecursive",
+            "src/main/java/bench/DeadCases.java::unusedPrivate"
+          ]
+        }
+      },
+      "project": "java",
+      "raw_complexity": {
+        "pmd": {
+          "scores": {
+            "src/main/java/bench/CloneOther.java::cloneZeta": 4,
+            "src/main/java/bench/Clones.java::cloneAlpha": 4,
+            "src/main/java/bench/Clones.java::cloneBeta": 4,
+            "src/main/java/bench/Clones.java::cloneChangedConstant": 4,
+            "src/main/java/bench/Clones.java::cloneDelta": 4,
+            "src/main/java/bench/Clones.java::cloneEpsilon": 4,
+            "src/main/java/bench/Clones.java::cloneExactOne": 4,
+            "src/main/java/bench/Clones.java::cloneExactTwo": 4,
+            "src/main/java/bench/Clones.java::cloneGamma": 4,
+            "src/main/java/bench/Clones.java::tinyPairA": 1,
+            "src/main/java/bench/Clones.java::tinyPairB": 1,
+            "src/main/java/bench/Complexity.java::anonymousClass": 2,
+            "src/main/java/bench/Complexity.java::apply": 2,
+            "src/main/java/bench/Complexity.java::atLimit": 10,
+            "src/main/java/bench/Complexity.java::boolOps": 1,
+            "src/main/java/bench/Complexity.java::lambdaInside": 2,
+            "src/main/java/bench/Complexity.java::loops": 5,
+            "src/main/java/bench/Complexity.java::nestedSwitch": 3,
+            "src/main/java/bench/Complexity.java::oneIf": 2,
+            "src/main/java/bench/Complexity.java::overLimit": 11,
+            "src/main/java/bench/Complexity.java::switchArrow": 5,
+            "src/main/java/bench/Complexity.java::switchCases": 4,
+            "src/main/java/bench/Complexity.java::switchExprAssign": 3,
+            "src/main/java/bench/Complexity.java::switchNestedIf": 3,
+            "src/main/java/bench/Complexity.java::ternary": 2,
+            "src/main/java/bench/Complexity.java::tryCatch": 3,
+            "src/main/java/bench/DeadCases.java::callbackPrivate": 1,
+            "src/main/java/bench/DeadCases.java::publicUnused": 1,
+            "src/main/java/bench/DeadCases.java::run": 1,
+            "src/main/java/bench/DeadCases.java::selfRecursive": 2,
+            "src/main/java/bench/DeadCases.java::unusedPrivate": 1,
+            "src/main/java/bench/DeadCases.java::usedPrivate": 1,
+            "src/main/java/bench/Main.java::main": 2
+          }
+        },
+        "vibelint": {
+          "scores": {
+            "src/main/java/bench/CloneOther.java::cloneZeta": 4,
+            "src/main/java/bench/Clones.java::cloneAlpha": 4,
+            "src/main/java/bench/Clones.java::cloneBeta": 4,
+            "src/main/java/bench/Clones.java::cloneChangedConstant": 4,
+            "src/main/java/bench/Clones.java::cloneDelta": 4,
+            "src/main/java/bench/Clones.java::cloneEpsilon": 4,
+            "src/main/java/bench/Clones.java::cloneExactOne": 4,
+            "src/main/java/bench/Clones.java::cloneExactTwo": 4,
+            "src/main/java/bench/Clones.java::cloneGamma": 4,
+            "src/main/java/bench/Complexity.java::anonymousClass": 2,
+            "src/main/java/bench/Complexity.java::atLimit": 10,
+            "src/main/java/bench/Complexity.java::boolOps": 3,
+            "src/main/java/bench/Complexity.java::lambdaInside": 2,
+            "src/main/java/bench/Complexity.java::loops": 5,
+            "src/main/java/bench/Complexity.java::nestedSwitch": 3,
+            "src/main/java/bench/Complexity.java::oneIf": 2,
+            "src/main/java/bench/Complexity.java::overLimit": 11,
+            "src/main/java/bench/Complexity.java::switchArrow": 4,
+            "src/main/java/bench/Complexity.java::switchCases": 4,
+            "src/main/java/bench/Complexity.java::switchExprAssign": 3,
+            "src/main/java/bench/Complexity.java::switchNestedIf": 3,
+            "src/main/java/bench/Complexity.java::ternary": 2,
+            "src/main/java/bench/Complexity.java::tryCatch": 3,
+            "src/main/java/bench/DeadCases.java::selfRecursive": 2,
+            "src/main/java/bench/Main.java::main": 2
+          }
+        }
+      },
+      "source_files": [
+        "src/main/java/bench/CloneOther.java",
+        "src/main/java/bench/Clones.java",
+        "src/main/java/bench/Complexity.java",
+        "src/main/java/bench/DeadCases.java",
+        "src/main/java/bench/Main.java"
+      ],
+      "tools": {
+        "jscpd": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+              "src",
+              "--min-tokens",
+              "20",
+              "--min-lines",
+              "1",
+              "--reporters",
+              "json",
+              "--output",
+              "<TMP>/jscpd",
+              "--format",
+              "java",
+              "--exitCode",
+              "0"
+            ],
+            "cwd": "<PROJECT>",
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {}
+        },
+        "pmd": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/tools/pmd/pmd-bin-7.9.0/bin/pmd",
+              "check",
+              "--dir",
+              "<PROJECT>/src",
+              "-R",
+              "<TMP>/ruleset.xml",
+              "-f",
+              "json",
+              "--no-cache",
+              "--no-progress"
+            ],
+            "cwd": null,
+            "exit_code": 4
+          },
+          "error": null,
+          "exit_code": 4,
+          "ok": true,
+          "raw_scores": {
+            "src/main/java/bench/CloneOther.java::cloneZeta": 4,
+            "src/main/java/bench/Clones.java::cloneAlpha": 4,
+            "src/main/java/bench/Clones.java::cloneBeta": 4,
+            "src/main/java/bench/Clones.java::cloneChangedConstant": 4,
+            "src/main/java/bench/Clones.java::cloneDelta": 4,
+            "src/main/java/bench/Clones.java::cloneEpsilon": 4,
+            "src/main/java/bench/Clones.java::cloneExactOne": 4,
+            "src/main/java/bench/Clones.java::cloneExactTwo": 4,
+            "src/main/java/bench/Clones.java::cloneGamma": 4,
+            "src/main/java/bench/Clones.java::tinyPairA": 1,
+            "src/main/java/bench/Clones.java::tinyPairB": 1,
+            "src/main/java/bench/Complexity.java::anonymousClass": 2,
+            "src/main/java/bench/Complexity.java::apply": 2,
+            "src/main/java/bench/Complexity.java::atLimit": 10,
+            "src/main/java/bench/Complexity.java::boolOps": 1,
+            "src/main/java/bench/Complexity.java::lambdaInside": 2,
+            "src/main/java/bench/Complexity.java::loops": 5,
+            "src/main/java/bench/Complexity.java::nestedSwitch": 3,
+            "src/main/java/bench/Complexity.java::oneIf": 2,
+            "src/main/java/bench/Complexity.java::overLimit": 11,
+            "src/main/java/bench/Complexity.java::switchArrow": 5,
+            "src/main/java/bench/Complexity.java::switchCases": 4,
+            "src/main/java/bench/Complexity.java::switchExprAssign": 3,
+            "src/main/java/bench/Complexity.java::switchNestedIf": 3,
+            "src/main/java/bench/Complexity.java::ternary": 2,
+            "src/main/java/bench/Complexity.java::tryCatch": 3,
+            "src/main/java/bench/DeadCases.java::callbackPrivate": 1,
+            "src/main/java/bench/DeadCases.java::publicUnused": 1,
+            "src/main/java/bench/DeadCases.java::run": 1,
+            "src/main/java/bench/DeadCases.java::selfRecursive": 2,
+            "src/main/java/bench/DeadCases.java::unusedPrivate": 1,
+            "src/main/java/bench/DeadCases.java::usedPrivate": 1,
+            "src/main/java/bench/Main.java::main": 2
+          }
+        },
+        "vibelint": {
+          "command": {
+            "command": [
+              "<VIBELINT>",
+              "scan",
+              "<PROJECT>",
+              "--format",
+              "json"
+            ],
+            "cwd": null,
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {
+            "src/main/java/bench/CloneOther.java::cloneZeta": 4,
+            "src/main/java/bench/Clones.java::cloneAlpha": 4,
+            "src/main/java/bench/Clones.java::cloneBeta": 4,
+            "src/main/java/bench/Clones.java::cloneChangedConstant": 4,
+            "src/main/java/bench/Clones.java::cloneDelta": 4,
+            "src/main/java/bench/Clones.java::cloneEpsilon": 4,
+            "src/main/java/bench/Clones.java::cloneExactOne": 4,
+            "src/main/java/bench/Clones.java::cloneExactTwo": 4,
+            "src/main/java/bench/Clones.java::cloneGamma": 4,
+            "src/main/java/bench/Complexity.java::anonymousClass": 2,
+            "src/main/java/bench/Complexity.java::atLimit": 10,
+            "src/main/java/bench/Complexity.java::boolOps": 3,
+            "src/main/java/bench/Complexity.java::lambdaInside": 2,
+            "src/main/java/bench/Complexity.java::loops": 5,
+            "src/main/java/bench/Complexity.java::nestedSwitch": 3,
+            "src/main/java/bench/Complexity.java::oneIf": 2,
+            "src/main/java/bench/Complexity.java::overLimit": 11,
+            "src/main/java/bench/Complexity.java::switchArrow": 4,
+            "src/main/java/bench/Complexity.java::switchCases": 4,
+            "src/main/java/bench/Complexity.java::switchExprAssign": 3,
+            "src/main/java/bench/Complexity.java::switchNestedIf": 3,
+            "src/main/java/bench/Complexity.java::ternary": 2,
+            "src/main/java/bench/Complexity.java::tryCatch": 3,
+            "src/main/java/bench/DeadCases.java::selfRecursive": 2,
+            "src/main/java/bench/Main.java::main": 2
+          }
+        }
+      }
+    },
+    "javascript": {
+      "noncomparable": [
+        {
+          "family": "clones",
+          "item": {
+            "first": {
+              "end_line": 87,
+              "file": "src/complexity.ts",
+              "function": "src/complexity.ts::overLimit",
+              "start_line": 76
+            },
+            "lines": 12,
+            "second": {
+              "end_line": 73,
+              "file": "src/complexity.ts",
+              "function": "src/complexity.ts::atLimit",
+              "start_line": 62
+            }
+          },
+          "language": "javascript",
+          "reason": "pair is outside the reviewed function-clone label set (fragment-level match)",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/clone-other.ts::cloneZeta",
+            "src/clones.ts::cloneAlpha"
+          ],
+          "language": "javascript",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/clone-other.ts::cloneZeta",
+            "src/clones.ts::cloneBeta"
+          ],
+          "language": "javascript",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/clones.ts::cloneAlpha",
+            "src/clones.ts::cloneBeta"
+          ],
+          "language": "javascript",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/clones.ts::cloneDelta",
+            "src/clones.ts::cloneEpsilon"
+          ],
+          "language": "javascript",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        }
+      ],
+      "predictions": {
+        "eslint": {
+          "complexity": [
+            "src/complexity.ts::overLimit"
+          ]
+        },
+        "jscpd": {
+          "clones": [
+            [
+              "src/clones.ts::cloneBeta",
+              "src/clones.ts::cloneGamma"
+            ],
+            [
+              "src/clones.ts::cloneChangedConstant",
+              "src/clones.ts::cloneEpsilon"
+            ],
+            [
+              "src/clones.ts::cloneExactOne",
+              "src/clones.ts::cloneExactTwo"
+            ]
+          ]
+        },
+        "knip": {
+          "dead_files": [
+            "src/orphan-child.js",
+            "src/orphan.js"
+          ]
+        },
+        "vibelint": {
+          "clones": [
+            [
+              "src/clone-other.ts::cloneZeta",
+              "src/clones.ts::cloneAlpha"
+            ],
+            [
+              "src/clone-other.ts::cloneZeta",
+              "src/clones.ts::cloneBeta"
+            ],
+            [
+              "src/clones.ts::cloneAlpha",
+              "src/clones.ts::cloneBeta"
+            ],
+            [
+              "src/clones.ts::cloneDelta",
+              "src/clones.ts::cloneEpsilon"
+            ],
+            [
+              "src/clones.ts::cloneExactOne",
+              "src/clones.ts::cloneExactTwo"
+            ]
+          ],
+          "complexity": [
+            "src/complexity.ts::overLimit"
+          ],
+          "dead_files": [
+            "src/orphan-child.js",
+            "src/orphan.js"
+          ],
+          "dead_functions": [
+            "src/dead.ts::selfLocal",
+            "src/dead.ts::unusedLocal"
+          ]
+        }
+      },
+      "project": "js",
+      "raw_complexity": {
+        "eslint": {
+          "scores": {
+            "src/clone-other.ts::cloneZeta": 4,
+            "src/clones.ts::cloneAlpha": 4,
+            "src/clones.ts::cloneBeta": 4,
+            "src/clones.ts::cloneChangedConstant": 4,
+            "src/clones.ts::cloneDelta": 4,
+            "src/clones.ts::cloneEpsilon": 4,
+            "src/clones.ts::cloneExactOne": 4,
+            "src/clones.ts::cloneExactTwo": 4,
+            "src/clones.ts::cloneGamma": 4,
+            "src/clones.ts::tinyPairA": 1,
+            "src/clones.ts::tinyPairB": 1,
+            "src/complexity.ts::atLimit": 10,
+            "src/complexity.ts::condTernary": 2,
+            "src/complexity.ts::loopPoints": 5,
+            "src/complexity.ts::nestedHelper": 2,
+            "src/complexity.ts::nestedHelperOuter": 2,
+            "src/complexity.ts::overLimit": 11,
+            "src/complexity.ts::simpleBool": 3,
+            "src/complexity.ts::switchCases": 3,
+            "src/complexity.ts::tryCatchPoints": 3,
+            "src/dead.ts::apply": 1,
+            "src/dead.ts::callbackLocal": 1,
+            "src/dead.ts::runDeadCases": 1,
+            "src/dead.ts::selfLocal": 2,
+            "src/dead.ts::unusedLocal": 1,
+            "src/dead.ts::usedLocal": 1,
+            "src/orphan-child.js::helper": 1,
+            "src/orphan.js::orphanEntry": 1
+          }
+        },
+        "vibelint": {
+          "scores": {
+            "src/clone-other.ts::cloneZeta": 4,
+            "src/clones.ts::cloneAlpha": 4,
+            "src/clones.ts::cloneBeta": 4,
+            "src/clones.ts::cloneChangedConstant": 4,
+            "src/clones.ts::cloneDelta": 4,
+            "src/clones.ts::cloneEpsilon": 4,
+            "src/clones.ts::cloneExactOne": 4,
+            "src/clones.ts::cloneExactTwo": 4,
+            "src/clones.ts::cloneGamma": 4,
+            "src/complexity.ts::atLimit": 10,
+            "src/complexity.ts::condTernary": 2,
+            "src/complexity.ts::loopPoints": 5,
+            "src/complexity.ts::nestedHelper": 2,
+            "src/complexity.ts::nestedHelperOuter": 2,
+            "src/complexity.ts::overLimit": 11,
+            "src/complexity.ts::simpleBool": 3,
+            "src/complexity.ts::switchCases": 3,
+            "src/complexity.ts::tryCatchPoints": 3,
+            "src/dead.ts::selfLocal": 2
+          }
+        }
+      },
+      "source_files": [
+        "src/clone-other.ts",
+        "src/clones.ts",
+        "src/complexity.ts",
+        "src/dead.ts",
+        "src/main.ts",
+        "src/orphan-child.js",
+        "src/orphan.js"
+      ],
+      "tools": {
+        "eslint": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/npm/node_modules/.bin/eslint",
+              "--config",
+              "<TMP>/eslint.config.cjs",
+              "--format",
+              "json",
+              "src"
+            ],
+            "cwd": "<PROJECT>",
+            "exit_code": 1
+          },
+          "error": null,
+          "exit_code": 1,
+          "ok": true,
+          "raw_scores": {
+            "src/clone-other.ts::cloneZeta": 4,
+            "src/clones.ts::cloneAlpha": 4,
+            "src/clones.ts::cloneBeta": 4,
+            "src/clones.ts::cloneChangedConstant": 4,
+            "src/clones.ts::cloneDelta": 4,
+            "src/clones.ts::cloneEpsilon": 4,
+            "src/clones.ts::cloneExactOne": 4,
+            "src/clones.ts::cloneExactTwo": 4,
+            "src/clones.ts::cloneGamma": 4,
+            "src/clones.ts::tinyPairA": 1,
+            "src/clones.ts::tinyPairB": 1,
+            "src/complexity.ts::atLimit": 10,
+            "src/complexity.ts::condTernary": 2,
+            "src/complexity.ts::loopPoints": 5,
+            "src/complexity.ts::nestedHelper": 2,
+            "src/complexity.ts::nestedHelperOuter": 2,
+            "src/complexity.ts::overLimit": 11,
+            "src/complexity.ts::simpleBool": 3,
+            "src/complexity.ts::switchCases": 3,
+            "src/complexity.ts::tryCatchPoints": 3,
+            "src/dead.ts::apply": 1,
+            "src/dead.ts::callbackLocal": 1,
+            "src/dead.ts::runDeadCases": 1,
+            "src/dead.ts::selfLocal": 2,
+            "src/dead.ts::unusedLocal": 1,
+            "src/dead.ts::usedLocal": 1,
+            "src/orphan-child.js::helper": 1,
+            "src/orphan.js::orphanEntry": 1
+          }
+        },
+        "jscpd": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+              "src",
+              "--min-tokens",
+              "20",
+              "--min-lines",
+              "1",
+              "--reporters",
+              "json",
+              "--output",
+              "<TMP>/jscpd",
+              "--format",
+              "javascript,typescript",
+              "--exitCode",
+              "0"
+            ],
+            "cwd": "<PROJECT>",
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {}
+        },
+        "knip": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/npm/node_modules/.bin/knip",
+              "--reporter",
+              "json",
+              "--no-progress"
+            ],
+            "cwd": "<PROJECT>",
+            "exit_code": 1
+          },
+          "error": null,
+          "exit_code": 1,
+          "ok": true,
+          "raw_scores": {}
+        },
+        "vibelint": {
+          "command": {
+            "command": [
+              "<VIBELINT>",
+              "scan",
+              "<PROJECT>",
+              "--format",
+              "json"
+            ],
+            "cwd": null,
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {
+            "src/clone-other.ts::cloneZeta": 4,
+            "src/clones.ts::cloneAlpha": 4,
+            "src/clones.ts::cloneBeta": 4,
+            "src/clones.ts::cloneChangedConstant": 4,
+            "src/clones.ts::cloneDelta": 4,
+            "src/clones.ts::cloneEpsilon": 4,
+            "src/clones.ts::cloneExactOne": 4,
+            "src/clones.ts::cloneExactTwo": 4,
+            "src/clones.ts::cloneGamma": 4,
+            "src/complexity.ts::atLimit": 10,
+            "src/complexity.ts::condTernary": 2,
+            "src/complexity.ts::loopPoints": 5,
+            "src/complexity.ts::nestedHelper": 2,
+            "src/complexity.ts::nestedHelperOuter": 2,
+            "src/complexity.ts::overLimit": 11,
+            "src/complexity.ts::simpleBool": 3,
+            "src/complexity.ts::switchCases": 3,
+            "src/complexity.ts::tryCatchPoints": 3,
+            "src/dead.ts::selfLocal": 2
+          }
+        }
+      }
+    },
+    "python": {
+      "noncomparable": [
+        {
+          "family": "complexity",
+          "item": {
+            "file": "src/benchpy/dead.py",
+            "function": "Worker",
+            "score": 2,
+            "type": "class"
+          },
+          "language": "python",
+          "reason": "class/aggregate block is not a function identity",
+          "tool": "radon"
+        },
+        {
+          "family": "dead_functions",
+          "item": "src/benchpy/dead.py::public_method",
+          "language": "python",
+          "reason": "out of scope for the aligned internal-symbol dead-code definition",
+          "tool": "vulture"
+        },
+        {
+          "family": "clones",
+          "item": {
+            "first": {
+              "end_line": 117,
+              "file": "src/benchpy/complexity.py",
+              "function": "src/benchpy/complexity.py::over_limit",
+              "start_line": 97
+            },
+            "lines": 21,
+            "second": {
+              "end_line": 94,
+              "file": "src/benchpy/complexity.py",
+              "function": "src/benchpy/complexity.py::at_limit",
+              "start_line": 74
+            }
+          },
+          "language": "python",
+          "reason": "pair is outside the reviewed function-clone label set (fragment-level match)",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/benchpy/clone_other.py::clone_zeta",
+            "src/benchpy/clones.py::clone_alpha"
+          ],
+          "language": "python",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/benchpy/clone_other.py::clone_zeta",
+            "src/benchpy/clones.py::clone_beta"
+          ],
+          "language": "python",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/benchpy/clones.py::clone_alpha",
+            "src/benchpy/clones.py::clone_beta"
+          ],
+          "language": "python",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        },
+        {
+          "family": "clones",
+          "item": [
+            "src/benchpy/clones.py::clone_delta",
+            "src/benchpy/clones.py::clone_epsilon"
+          ],
+          "language": "python",
+          "reason": "Type-2 renamed-bound-name clone: comparable labels exclude it from jscpd's denominators because jscpd matches literal tokens and does not normalize identifiers",
+          "tool": "jscpd"
+        }
+      ],
+      "predictions": {
+        "jscpd": {
+          "clones": [
+            [
+              "src/benchpy/clones.py::clone_beta",
+              "src/benchpy/clones.py::clone_gamma"
+            ],
+            [
+              "src/benchpy/clones.py::clone_changed_constant",
+              "src/benchpy/clones.py::clone_epsilon"
+            ],
+            [
+              "src/benchpy/clones.py::clone_exact_one",
+              "src/benchpy/clones.py::clone_exact_two"
+            ]
+          ]
+        },
+        "radon": {
+          "complexity": [
+            "src/benchpy/complexity.py::over_limit"
+          ]
+        },
+        "ruff": {
+          "complexity": [
+            "src/benchpy/complexity.py::over_limit"
+          ]
+        },
+        "vibelint": {
+          "clones": [
+            [
+              "src/benchpy/clone_other.py::clone_zeta",
+              "src/benchpy/clones.py::clone_alpha"
+            ],
+            [
+              "src/benchpy/clone_other.py::clone_zeta",
+              "src/benchpy/clones.py::clone_beta"
+            ],
+            [
+              "src/benchpy/clones.py::clone_alpha",
+              "src/benchpy/clones.py::clone_beta"
+            ],
+            [
+              "src/benchpy/clones.py::clone_delta",
+              "src/benchpy/clones.py::clone_epsilon"
+            ],
+            [
+              "src/benchpy/clones.py::clone_exact_one",
+              "src/benchpy/clones.py::clone_exact_two"
+            ]
+          ],
+          "complexity": [
+            "src/benchpy/complexity.py::over_limit"
+          ],
+          "dead_files": [],
+          "dead_functions": [
+            "src/benchpy/dead.py::__hidden",
+            "src/benchpy/dead.py::_self_recursive",
+            "src/benchpy/dead.py::_unused_private"
+          ]
+        },
+        "vulture": {
+          "dead_functions": [
+            "src/benchpy/dead.py::__hidden",
+            "src/benchpy/dead.py::_unused_private",
+            "src/benchpy/dead.py::public_method",
+            "src/benchpy/dynamic_cases.py::_dynamic_target",
+            "src/benchpy/dynamic_cases.py::_registered_handler"
+          ]
+        }
+      },
+      "project": "python",
+      "raw_complexity": {
+        "radon": {
+          "scores": {
+            "src/benchpy/clone_other.py::clone_zeta": 4,
+            "src/benchpy/clones.py::clone_alpha": 4,
+            "src/benchpy/clones.py::clone_beta": 4,
+            "src/benchpy/clones.py::clone_changed_constant": 4,
+            "src/benchpy/clones.py::clone_delta": 4,
+            "src/benchpy/clones.py::clone_epsilon": 4,
+            "src/benchpy/clones.py::clone_exact_one": 4,
+            "src/benchpy/clones.py::clone_exact_two": 4,
+            "src/benchpy/clones.py::clone_gamma": 4,
+            "src/benchpy/clones.py::tiny_pair_a": 1,
+            "src/benchpy/clones.py::tiny_pair_b": 1,
+            "src/benchpy/complexity.py::at_limit": 10,
+            "src/benchpy/complexity.py::comprehension_filter": 3,
+            "src/benchpy/complexity.py::cond_ternary": 2,
+            "src/benchpy/complexity.py::except_handlers": 3,
+            "src/benchpy/complexity.py::inner_branch": 3,
+            "src/benchpy/complexity.py::lambda_factory": 2,
+            "src/benchpy/complexity.py::loop_points": 4,
+            "src/benchpy/complexity.py::match_cases": 3,
+            "src/benchpy/complexity.py::outer_with_nested": 2,
+            "src/benchpy/complexity.py::over_limit": 11,
+            "src/benchpy/complexity.py::simple_bool": 3,
+            "src/benchpy/complexity.py::with_assert_for": 3,
+            "src/benchpy/dead.py::__hidden": 1,
+            "src/benchpy/dead.py::__init__": 1,
+            "src/benchpy/dead.py::_callback_target": 1,
+            "src/benchpy/dead.py::_exported_by_all": 1,
+            "src/benchpy/dead.py::_self_recursive": 2,
+            "src/benchpy/dead.py::_unused_private": 1,
+            "src/benchpy/dead.py::_used_helper": 1,
+            "src/benchpy/dead.py::public_method": 1,
+            "src/benchpy/dead.py::public_uses_helper": 1,
+            "src/benchpy/dead.py::use_callback": 2,
+            "src/benchpy/dynamic_cases.py::_dynamic_target": 1,
+            "src/benchpy/dynamic_cases.py::_registered_handler": 1,
+            "src/benchpy/dynamic_cases.py::dynamic_dispatch": 1,
+            "src/benchpy/dynamic_cases.py::register": 1
+          }
+        },
+        "ruff": {
+          "scores": {
+            "src/benchpy/clone_other.py::clone_zeta": 4,
+            "src/benchpy/clones.py::clone_alpha": 4,
+            "src/benchpy/clones.py::clone_beta": 4,
+            "src/benchpy/clones.py::clone_changed_constant": 4,
+            "src/benchpy/clones.py::clone_delta": 4,
+            "src/benchpy/clones.py::clone_epsilon": 4,
+            "src/benchpy/clones.py::clone_exact_one": 4,
+            "src/benchpy/clones.py::clone_exact_two": 4,
+            "src/benchpy/clones.py::clone_gamma": 4,
+            "src/benchpy/clones.py::tiny_pair_a": 1,
+            "src/benchpy/clones.py::tiny_pair_b": 1,
+            "src/benchpy/complexity.py::at_limit": 10,
+            "src/benchpy/complexity.py::comprehension_filter": 1,
+            "src/benchpy/complexity.py::cond_ternary": 1,
+            "src/benchpy/complexity.py::except_handlers": 3,
+            "src/benchpy/complexity.py::inner_branch": 3,
+            "src/benchpy/complexity.py::lambda_factory": 1,
+            "src/benchpy/complexity.py::loop_points": 4,
+            "src/benchpy/complexity.py::match_cases": 3,
+            "src/benchpy/complexity.py::outer_with_nested": 2,
+            "src/benchpy/complexity.py::over_limit": 11,
+            "src/benchpy/complexity.py::simple_bool": 1,
+            "src/benchpy/complexity.py::with_assert_for": 2,
+            "src/benchpy/dead.py::__hidden": 1,
+            "src/benchpy/dead.py::__init__": 1,
+            "src/benchpy/dead.py::_callback_target": 1,
+            "src/benchpy/dead.py::_exported_by_all": 1,
+            "src/benchpy/dead.py::_self_recursive": 2,
+            "src/benchpy/dead.py::_unused_private": 1,
+            "src/benchpy/dead.py::_used_helper": 1,
+            "src/benchpy/dead.py::public_method": 1,
+            "src/benchpy/dead.py::public_uses_helper": 1,
+            "src/benchpy/dead.py::use_callback": 1,
+            "src/benchpy/dynamic_cases.py::_dynamic_target": 1,
+            "src/benchpy/dynamic_cases.py::_registered_handler": 1,
+            "src/benchpy/dynamic_cases.py::dynamic_dispatch": 1,
+            "src/benchpy/dynamic_cases.py::register": 1
+          }
+        },
+        "vibelint": {
+          "scores": {
+            "src/benchpy/clone_other.py::clone_zeta": 4,
+            "src/benchpy/clones.py::clone_alpha": 4,
+            "src/benchpy/clones.py::clone_beta": 4,
+            "src/benchpy/clones.py::clone_changed_constant": 4,
+            "src/benchpy/clones.py::clone_delta": 4,
+            "src/benchpy/clones.py::clone_epsilon": 4,
+            "src/benchpy/clones.py::clone_exact_one": 4,
+            "src/benchpy/clones.py::clone_exact_two": 4,
+            "src/benchpy/clones.py::clone_gamma": 4,
+            "src/benchpy/complexity.py::at_limit": 10,
+            "src/benchpy/complexity.py::comprehension_filter": 2,
+            "src/benchpy/complexity.py::cond_ternary": 2,
+            "src/benchpy/complexity.py::except_handlers": 3,
+            "src/benchpy/complexity.py::inner_branch": 3,
+            "src/benchpy/complexity.py::loop_points": 4,
+            "src/benchpy/complexity.py::match_cases": 3,
+            "src/benchpy/complexity.py::outer_with_nested": 2,
+            "src/benchpy/complexity.py::over_limit": 11,
+            "src/benchpy/complexity.py::simple_bool": 3,
+            "src/benchpy/complexity.py::with_assert_for": 2,
+            "src/benchpy/dead.py::_self_recursive": 2,
+            "src/benchpy/dead.py::use_callback": 2
+          }
+        }
+      },
+      "source_files": [
+        "src/benchpy/__init__.py",
+        "src/benchpy/__main__.py",
+        "src/benchpy/clone_other.py",
+        "src/benchpy/clones.py",
+        "src/benchpy/complexity.py",
+        "src/benchpy/dead.py",
+        "src/benchpy/dynamic_cases.py"
+      ],
+      "tools": {
+        "jscpd": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+              "src",
+              "--min-tokens",
+              "20",
+              "--min-lines",
+              "1",
+              "--reporters",
+              "json",
+              "--output",
+              "<TMP>/jscpd",
+              "--format",
+              "python",
+              "--exitCode",
+              "0"
+            ],
+            "cwd": "<PROJECT>",
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {}
+        },
+        "radon": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/venv/bin/python",
+              "-m",
+              "radon",
+              "cc",
+              "-j",
+              "-s",
+              "<PROJECT>/src"
+            ],
+            "cwd": null,
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {
+            "src/benchpy/clone_other.py::clone_zeta": 4,
+            "src/benchpy/clones.py::clone_alpha": 4,
+            "src/benchpy/clones.py::clone_beta": 4,
+            "src/benchpy/clones.py::clone_changed_constant": 4,
+            "src/benchpy/clones.py::clone_delta": 4,
+            "src/benchpy/clones.py::clone_epsilon": 4,
+            "src/benchpy/clones.py::clone_exact_one": 4,
+            "src/benchpy/clones.py::clone_exact_two": 4,
+            "src/benchpy/clones.py::clone_gamma": 4,
+            "src/benchpy/clones.py::tiny_pair_a": 1,
+            "src/benchpy/clones.py::tiny_pair_b": 1,
+            "src/benchpy/complexity.py::at_limit": 10,
+            "src/benchpy/complexity.py::comprehension_filter": 3,
+            "src/benchpy/complexity.py::cond_ternary": 2,
+            "src/benchpy/complexity.py::except_handlers": 3,
+            "src/benchpy/complexity.py::inner_branch": 3,
+            "src/benchpy/complexity.py::lambda_factory": 2,
+            "src/benchpy/complexity.py::loop_points": 4,
+            "src/benchpy/complexity.py::match_cases": 3,
+            "src/benchpy/complexity.py::outer_with_nested": 2,
+            "src/benchpy/complexity.py::over_limit": 11,
+            "src/benchpy/complexity.py::simple_bool": 3,
+            "src/benchpy/complexity.py::with_assert_for": 3,
+            "src/benchpy/dead.py::__hidden": 1,
+            "src/benchpy/dead.py::__init__": 1,
+            "src/benchpy/dead.py::_callback_target": 1,
+            "src/benchpy/dead.py::_exported_by_all": 1,
+            "src/benchpy/dead.py::_self_recursive": 2,
+            "src/benchpy/dead.py::_unused_private": 1,
+            "src/benchpy/dead.py::_used_helper": 1,
+            "src/benchpy/dead.py::public_method": 1,
+            "src/benchpy/dead.py::public_uses_helper": 1,
+            "src/benchpy/dead.py::use_callback": 2,
+            "src/benchpy/dynamic_cases.py::_dynamic_target": 1,
+            "src/benchpy/dynamic_cases.py::_registered_handler": 1,
+            "src/benchpy/dynamic_cases.py::dynamic_dispatch": 1,
+            "src/benchpy/dynamic_cases.py::register": 1
+          }
+        },
+        "ruff": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/venv/bin/ruff",
+              "check",
+              "<PROJECT>",
+              "--config",
+              "<TMP>/ruff.toml",
+              "--output-format",
+              "json"
+            ],
+            "cwd": null,
+            "exit_code": 1
+          },
+          "error": null,
+          "exit_code": 1,
+          "ok": true,
+          "raw_scores": {
+            "src/benchpy/clone_other.py::clone_zeta": 4,
+            "src/benchpy/clones.py::clone_alpha": 4,
+            "src/benchpy/clones.py::clone_beta": 4,
+            "src/benchpy/clones.py::clone_changed_constant": 4,
+            "src/benchpy/clones.py::clone_delta": 4,
+            "src/benchpy/clones.py::clone_epsilon": 4,
+            "src/benchpy/clones.py::clone_exact_one": 4,
+            "src/benchpy/clones.py::clone_exact_two": 4,
+            "src/benchpy/clones.py::clone_gamma": 4,
+            "src/benchpy/clones.py::tiny_pair_a": 1,
+            "src/benchpy/clones.py::tiny_pair_b": 1,
+            "src/benchpy/complexity.py::at_limit": 10,
+            "src/benchpy/complexity.py::comprehension_filter": 1,
+            "src/benchpy/complexity.py::cond_ternary": 1,
+            "src/benchpy/complexity.py::except_handlers": 3,
+            "src/benchpy/complexity.py::inner_branch": 3,
+            "src/benchpy/complexity.py::lambda_factory": 1,
+            "src/benchpy/complexity.py::loop_points": 4,
+            "src/benchpy/complexity.py::match_cases": 3,
+            "src/benchpy/complexity.py::outer_with_nested": 2,
+            "src/benchpy/complexity.py::over_limit": 11,
+            "src/benchpy/complexity.py::simple_bool": 1,
+            "src/benchpy/complexity.py::with_assert_for": 2,
+            "src/benchpy/dead.py::__hidden": 1,
+            "src/benchpy/dead.py::__init__": 1,
+            "src/benchpy/dead.py::_callback_target": 1,
+            "src/benchpy/dead.py::_exported_by_all": 1,
+            "src/benchpy/dead.py::_self_recursive": 2,
+            "src/benchpy/dead.py::_unused_private": 1,
+            "src/benchpy/dead.py::_used_helper": 1,
+            "src/benchpy/dead.py::public_method": 1,
+            "src/benchpy/dead.py::public_uses_helper": 1,
+            "src/benchpy/dead.py::use_callback": 1,
+            "src/benchpy/dynamic_cases.py::_dynamic_target": 1,
+            "src/benchpy/dynamic_cases.py::_registered_handler": 1,
+            "src/benchpy/dynamic_cases.py::dynamic_dispatch": 1,
+            "src/benchpy/dynamic_cases.py::register": 1
+          }
+        },
+        "vibelint": {
+          "command": {
+            "command": [
+              "<VIBELINT>",
+              "scan",
+              "<PROJECT>",
+              "--format",
+              "json"
+            ],
+            "cwd": null,
+            "exit_code": 0
+          },
+          "error": null,
+          "exit_code": 0,
+          "ok": true,
+          "raw_scores": {
+            "src/benchpy/clone_other.py::clone_zeta": 4,
+            "src/benchpy/clones.py::clone_alpha": 4,
+            "src/benchpy/clones.py::clone_beta": 4,
+            "src/benchpy/clones.py::clone_changed_constant": 4,
+            "src/benchpy/clones.py::clone_delta": 4,
+            "src/benchpy/clones.py::clone_epsilon": 4,
+            "src/benchpy/clones.py::clone_exact_one": 4,
+            "src/benchpy/clones.py::clone_exact_two": 4,
+            "src/benchpy/clones.py::clone_gamma": 4,
+            "src/benchpy/complexity.py::at_limit": 10,
+            "src/benchpy/complexity.py::comprehension_filter": 2,
+            "src/benchpy/complexity.py::cond_ternary": 2,
+            "src/benchpy/complexity.py::except_handlers": 3,
+            "src/benchpy/complexity.py::inner_branch": 3,
+            "src/benchpy/complexity.py::loop_points": 4,
+            "src/benchpy/complexity.py::match_cases": 3,
+            "src/benchpy/complexity.py::outer_with_nested": 2,
+            "src/benchpy/complexity.py::over_limit": 11,
+            "src/benchpy/complexity.py::simple_bool": 3,
+            "src/benchpy/complexity.py::with_assert_for": 2,
+            "src/benchpy/dead.py::_self_recursive": 2,
+            "src/benchpy/dead.py::use_callback": 2
+          }
+        },
+        "vulture": {
+          "command": {
+            "command": [
+              "<BENCH_WORK>/venv/bin/python",
+              "-m",
+              "vulture",
+              "src",
+              "--min-confidence",
+              "60"
+            ],
+            "cwd": "<PROJECT>",
+            "exit_code": 3
+          },
+          "error": null,
+          "exit_code": 3,
+          "ok": true,
+          "raw_scores": {}
+        }
+      }
+    }
+  },
+  "schema_version": 1,
+  "thresholds": {
+    "max_complexity": 10,
+    "min_clone_tokens": 20
+  },
+  "tool_versions": {
+    "eslint": "v9.17.0",
+    "go": "go1.27.5",
+    "gocyclo": "v0.6.0",
+    "jscpd": "4.0.5",
+    "knip": "5.42.0",
+    "pmd": "7.9.0",
+    "radon": "6.0.1",
+    "ruff": "ruff 0.8.4",
+    "staticcheck": "staticcheck 2026.2.2 (0.8.2)",
+    "typescript": "5.7.2",
+    "typescript-eslint-parser": "8.18.0",
+    "vibelint": "vibelint 0.2.0",
+    "vulture": "vulture 2.14"
+  }
+}

@@ -5,7 +5,7 @@ use crate::text::Position;
 use serde::Serialize;
 use std::collections::BTreeMap;
 
-/// Source languages analyzed by v0.1.0.
+/// Source languages analyzed by v0.2.0.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Language {
@@ -14,6 +14,9 @@ pub enum Language {
     TypeScript,
     Jsx,
     Tsx,
+    Python,
+    Go,
+    Java,
 }
 
 impl Language {
@@ -24,19 +27,29 @@ impl Language {
             Language::TypeScript => "typescript",
             Language::Jsx => "jsx",
             Language::Tsx => "tsx",
+            Language::Python => "python",
+            Language::Go => "go",
+            Language::Java => "java",
         }
     }
 
     /// Language family used for duplicate comparison and cycle reporting.
+    /// Each language is its own family: a Python clone never matches a Go one.
     pub fn family(self) -> &'static str {
         match self {
             Language::Rust => "rust",
+            Language::Python => "python",
+            Language::Go => "go",
+            Language::Java => "java",
             _ => "js-ts",
         }
     }
 
     pub fn is_js_ts(self) -> bool {
-        !matches!(self, Language::Rust)
+        matches!(
+            self,
+            Language::JavaScript | Language::TypeScript | Language::Jsx | Language::Tsx
+        )
     }
 }
 
@@ -377,6 +390,73 @@ pub struct ModuleFacts {
     pub unknown_refs: Vec<UnknownRef>,
 }
 
+/// A module-level (or class/package-level) name that may be exported.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExportFact {
+    pub name: String,
+    pub line: u32,
+    pub column: u32,
+}
+
+/// A callable or method declared in a Python/Go/Java file, with the syntax
+/// facts needed by the DEAD002, DEP001 and CPLX001 rules.
+#[derive(Debug, Clone, Default)]
+pub struct CallableDef {
+    /// Simple name (`foo`, `(T).method`, `Type.method`, or a constructor name).
+    pub name: String,
+    /// Qualified identity suffix: for Java `pkg.Class#method`; for Python
+    /// `Module.Class.method`; for Go `pkg.Type.method`.
+    pub qualified: String,
+    /// Containing scope (class/record/enum/interface qualified name), if any.
+    pub owner: Option<String>,
+    /// True when the callable is externally visible (Python has leading `__`
+    /// but not trailing `__`; Go exported; Java public/protected or interface
+    /// member or receiver of public API).
+    pub exported: bool,
+    /// True when the callable is private to its owner/class (Java `private`,
+    /// Python `__name`), so only in-class references count.
+    pub private_owner_scoped: bool,
+    /// Java static method or Go package-level function.
+    pub is_static: bool,
+    pub line: u32,
+    pub column: u32,
+    pub body_start_byte: usize,
+    pub body_end_byte: usize,
+    pub name_offset: usize,
+    /// Identifier/named reference offsets outside the body (same file).
+    pub refs_in_file: Vec<usize>,
+    /// Qualified references elsewhere in the same file or project (for
+    /// cross-file calls resolved by the adapter).
+    pub qualified_refs: u32,
+    /// True for functions that must never be reported as dead (entry points,
+    /// overrides, annotation handlers, constructors, framework hooks, ...).
+    pub protected: bool,
+    /// Short reason for `protected` (evidence).
+    pub protected_reason: Option<String>,
+}
+
+/// A candidate import edge for the Python/Go/Java liveness and cycle graph.
+#[derive(Debug, Clone, Default)]
+pub struct ModuleEdge {
+    /// Raw specifier: Python module name or relative prefix, Go import path,
+    /// Java fully qualified name or package with `.*`.
+    pub specifier: String,
+    /// True when the edge loads code at runtime (not a type-only import).
+    pub runtime: bool,
+    /// True when the edge may reference any symbol of the target (wildcard,
+    /// dot import / blank import, package wildcard).
+    pub glob: bool,
+    pub line: u32,
+    pub column: u32,
+    /// Names imported from the target (empty for glob).
+    pub names: Vec<String>,
+    /// True when the edge is a package-level import (Go) or directory import
+    /// (Python `__init__`).
+    pub is_package: bool,
+    /// For Python: number of leading dots of a relative import (0 = absolute).
+    pub relative_level: u32,
+}
+
 // ---------------------------------------------------------------------------
 // Report contract
 // ---------------------------------------------------------------------------
@@ -467,7 +547,7 @@ pub struct Report {
     pub diagnostics: Vec<Diagnostic>,
 }
 
-/// Stable rule identifiers for v0.1.0.
+/// Stable rule identifiers for v0.2.0.
 pub struct RuleIds;
 
 impl RuleIds {
@@ -488,4 +568,149 @@ pub fn rule_category(rule: &str) -> Category {
         RuleIds::DEP001 | RuleIds::DEP002 => Category::Deps,
         _ => Category::Dead,
     }
+}
+
+/// Static description of a rule, used by the MCP `vibelint_explain_rule` tool
+/// and the HTML report. Kept in one place so CLI, HTML and MCP agree.
+pub struct RuleDoc {
+    pub id: &'static str,
+    pub title: &'static str,
+    pub purpose: &'static str,
+    pub severity: &'static str,
+    pub category: &'static str,
+    pub languages: &'static [&'static str],
+    pub evidence: &'static [&'static str],
+    pub limitations: &'static [&'static str],
+    pub remediation: &'static str,
+}
+
+/// All rules in display order.
+pub const RULE_DOCS: &[RuleDoc] = &[
+    RuleDoc {
+        id: RuleIds::DEAD001,
+        title: "Unreachable module",
+        purpose: "A module that cannot be reached from any known entry point of its package or crate.",
+        severity: "medium",
+        category: "dead",
+        languages: &["rust", "javascript", "typescript", "jsx", "tsx", "python", "go", "java"],
+        evidence: &[
+            "entry-roots: the root set reachability started from",
+            "reachable-path: the frontier of modules reachable from the roots",
+            "disconnected-chain: an unreachable parent module, reported as one unit",
+        ],
+        limitations: &[
+            "Framework conventions beyond the documented ones are not guessed",
+            "Computed dynamic imports and unresolved imports taint the whole package/crate and suppress claims with an unresolved-evidence diagnostic",
+            "Go build constraints and missing modules are not evaluated; files excluded by build tags are not analyzed",
+            "Java entry points are main methods, JUnit tests and configured entries; reflective frameworks are only known when annotated or overridden",
+            "Python entry points are scripts, __main__, pytest tests, configured entries and package __init__/setup entry points",
+        ],
+        remediation: "Verify no external entry loads this module, then delete it or import it from a reachable module.",
+    },
+    RuleDoc {
+        id: RuleIds::DEAD002,
+        title: "Unreferenced private function",
+        purpose: "A private or non-exported function/method with no resolved reference in its supported scope.",
+        severity: "low",
+        category: "dead",
+        languages: &["rust", "javascript", "typescript", "jsx", "tsx", "python", "go", "java"],
+        evidence: &[
+            "visibility: why the symbol is eligible (private free function, non-exported, ...)",
+            "references: resolved reference count in the supported scope",
+            "scope: the crate/module/package/class that was searched",
+            "symbol: stable symbol identity used for diff matching",
+        ],
+        limitations: &[
+            "Rust DEAD002 covers private free functions only; impl/trait items, public items, tests, cfg-gated items and macro-referenced names are guarded or skipped",
+            "Python candidates are module-level functions whose name starts with a single underscore (not dunder); references via getattr, strings and decorators are checked lexically inside the file/package",
+            "Go candidates are unexported package-level functions and methods; interface satisfaction makes methods protected",
+            "Java candidates are private methods; reflection, annotation processors and overriding make methods protected",
+            "Self-recursion alone does not count as a use; functions in unreachable modules are not reported again",
+        ],
+        remediation: "Search the workspace for the symbol (including dynamic lookups), then remove it or add its real use.",
+    },
+    RuleDoc {
+        id: RuleIds::DUP001,
+        title: "Structural duplicate",
+        purpose: "Nontrivial function bodies in the same language family with the same canonical token sequence.",
+        severity: "medium",
+        category: "duplicates",
+        languages: &["rust", "javascript", "typescript", "jsx", "tsx", "python", "go", "java"],
+        evidence: &[
+            "structural match: verification note stating that behavior may differ",
+            "tokens: significant body token count and the configured minimum",
+            "members: every verified member location",
+            "symbol: stable group identity",
+        ],
+        limitations: &[
+            "Structural match only: behavior may differ",
+            "Consistently bound parameter/local names, comments and formatting are normalized; operators, literals, free names, member names and call targets are preserved",
+            "Shadowed bindings and bodies that cannot be normalized safely are excluded",
+            "Each language family is compared separately",
+        ],
+        remediation: "Extract the shared body into one helper and call it from both places, or make the differences explicit.",
+    },
+    RuleDoc {
+        id: RuleIds::CPLX001,
+        title: "High cyclomatic complexity",
+        purpose: "Approximate cyclomatic complexity per function, reported when strictly above max_complexity (default 10).",
+        severity: "low",
+        category: "complexity",
+        languages: &["rust", "javascript", "typescript", "jsx", "tsx", "python", "go", "java"],
+        evidence: &[
+            "complexity: raw score and the limit",
+            "function: qualified function identity",
+            "counted-branches: branch kinds counted for the language",
+        ],
+        limitations: &[
+            "Approximation, not a compiler-grade CFG metric: see docs/rules-coverage.md for the per-language branch table",
+            "Nested bodies are attributed to the inner function only; the outer function does not double-count them",
+            "A function is reported only when the score is strictly above the limit",
+        ],
+        remediation: "Extract cohesive helpers or simplify branching so the function scores at or below the limit.",
+    },
+    RuleDoc {
+        id: RuleIds::DEP001,
+        title: "Runtime dependency cycle",
+        purpose: "Local runtime import cycles (strongly connected components with at least two modules), one finding per component with a real closed edge path.",
+        severity: "medium",
+        category: "deps",
+        languages: &["javascript", "typescript", "jsx", "tsx", "python", "go", "java"],
+        evidence: &[
+            "cycle-path: a closed edge path that exists in the import graph",
+            "edges: each edge of the path with its location",
+            "members: every module of the strongly connected component",
+        ],
+        limitations: &[
+            "JS/TS: type-only imports are excluded; Rust mod containment is never a runtime cycle",
+            "Python: top-level `import`/`from ... import` edges between analyzed modules; imports inside functions are lazy and excluded",
+            "Go: import edges between analyzed packages whose go.mod module is inside the scan root; blank `_` imports are side-effect edges and counted",
+            "Java: only runtime edges between packages with analyzed source roots inside the scan root; imports are type references, so a cycle requires a call/reference to the other package's type, not an import statement alone",
+        ],
+        remediation: "Break the cycle by moving shared values into a third module or inverting one dependency; then re-run to confirm the component is gone.",
+    },
+    RuleDoc {
+        id: RuleIds::DEP002,
+        title: "Potentially unused dependency",
+        purpose: "Direct runtime dependencies in package.json never imported by analyzed files of the package, only when import evidence is complete.",
+        severity: "low",
+        category: "deps",
+        languages: &["javascript", "typescript", "jsx", "tsx"],
+        evidence: &[
+            "dependency: the package.json entry",
+            "imports: the searched files and what was looked for",
+            "excluded: tooling, framework and script-launched packages that are never reported",
+        ],
+        limitations: &[
+            "Scoped to package.json (npm ecosystem) only; Python/Go/Java dependency manifests are not evaluated",
+            "Only reported when the whole package's import evidence is complete",
+        ],
+        remediation: "Search the repository for the package (including configs and scripts); if truly unused, remove it from dependencies and the lockfile.",
+    },
+];
+
+/// Look up a rule description by id (case-insensitive).
+pub fn rule_doc(rule_id: &str) -> Option<&'static RuleDoc> {
+    let want = rule_id.trim().to_ascii_uppercase();
+    RULE_DOCS.iter().find(|d| d.id.to_ascii_uppercase() == want)
 }

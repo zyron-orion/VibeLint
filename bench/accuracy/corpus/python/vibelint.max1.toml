@@ -1,0 +1,3 @@
+entries = ["src/benchpy/__main__.py"]
+max_complexity = 1
+min_clone_tokens = 20

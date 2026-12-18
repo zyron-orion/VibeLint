@@ -1,4 +1,4 @@
-//! Canonical token streams and fingerprints for structural duplicate
+﻿//! Canonical token streams and fingerprints for structural duplicate
 //! detection (DUP001).
 //!
 //! Adapters emit a token sequence built with [`CloneBuilder`]. Identifiers are
@@ -183,6 +183,162 @@ pub fn is_insignificant(text: &str, kind: TokKind) -> bool {
             text,
             "{" | "}" | "(" | ")" | "," | ";" | ":" | "=>" | "->" | "?"
         )
+}
+
+/// Deterministic canonical hasher used by the Python/Go/Java adapters. It
+/// shares the canonical token contract of [`CloneBuilder`]: bound identifiers
+/// become positional slots, free names, operators, keywords and literal
+/// values are preserved; whitespace, comments and grouping punctuation
+/// (`( ) { } [ ] , ; :`) never count as significant tokens but stay in the
+/// canonical sequence.
+pub mod hasher {
+    use super::{is_insignificant, TokKind};
+    use crate::model::CloneEntry;
+    use std::collections::HashMap;
+
+    pub struct CanonHasher {
+        tokens: Vec<(TokKind, String)>,
+        bound: HashMap<String, u32>,
+        skipped: Option<String>,
+    }
+
+    impl Default for CanonHasher {
+        fn default() -> Self {
+            Self::new()
+        }
+    }
+
+    impl CanonHasher {
+        pub fn new() -> Self {
+            CanonHasher {
+                tokens: Vec::new(),
+                bound: HashMap::new(),
+                skipped: None,
+            }
+        }
+
+        pub fn skip(&mut self, reason: impl Into<String>) {
+            if self.skipped.is_none() {
+                self.skipped = Some(reason.into());
+            }
+        }
+
+        pub fn is_skipped(&self) -> bool {
+            self.skipped.is_some()
+        }
+
+        /// Bind a parameter or local name. Rebinding an existing name (shadowing)
+        /// makes normalization unsafe, so the body is excluded.
+        pub fn bind(&mut self, name: &str) {
+            let name = normalize_ident(name);
+            if self.bound.contains_key(&name) {
+                self.skip(format!("shadowed binding `{name}`"));
+                return;
+            }
+            let next = self.bound.len() as u32 + 1;
+            self.bound.insert(name, next);
+        }
+
+        pub fn is_bound(&self, name: &str) -> bool {
+            self.bound.contains_key(&normalize_ident(name))
+        }
+
+        fn slot(&mut self, name: &str) -> u32 {
+            let name = normalize_ident(name);
+            if let Some(slot) = self.bound.get(&name) {
+                return *slot;
+            }
+            let next = self.bound.len() as u32 + 1;
+            self.bound.insert(name, next);
+            next
+        }
+
+        fn push(&mut self, kind: TokKind, text: String) {
+            self.tokens.push((kind, text));
+        }
+
+        /// Identifier that is a binding site in the function (parameter or local).
+        pub fn tok_bound(&mut self, name: &str) {
+            let slot = self.slot(name);
+            self.push(TokKind::Bound, format!("#{slot}"));
+        }
+
+        /// Identifier that is a reference: bound slot if the name is bound in
+        /// this function, otherwise a preserved free name.
+        pub fn tok_ident(&mut self, name: &str) {
+            if self.is_bound(name) {
+                let slot = self.slot(name);
+                self.push(TokKind::Bound, format!("#{slot}"));
+            } else {
+                self.push(TokKind::Free, normalize_ident(name));
+            }
+        }
+
+        pub fn tok_free(&mut self, name: &str) {
+            self.push(TokKind::Free, normalize_ident(name));
+        }
+
+        pub fn tok_member(&mut self, name: &str) {
+            self.push(TokKind::Member, name.to_string());
+        }
+
+        pub fn tok_keyword(&mut self, kw: &str) {
+            self.push(TokKind::Keyword, kw.to_string());
+        }
+
+        pub fn tok_operator(&mut self, op: &str) {
+            self.push(TokKind::Operator, op.to_string());
+        }
+
+        pub fn tok_literal(&mut self, value: &str) {
+            self.push(TokKind::Literal, format!("\"{value}\""));
+        }
+
+        pub fn tok_punct(&mut self, p: &str) {
+            self.push(TokKind::Punct, p.to_string());
+        }
+
+        /// Build the clone entry for a body. Returns `None` when the body was
+        /// skipped (unsafe to normalize).
+        pub fn finish(&self, name: &str, scope: &str) -> Option<CloneEntry> {
+            if let Some(reason) = &self.skipped {
+                return Some(CloneEntry {
+                    hash: String::new(),
+                    tokens: 0,
+                    canonical: String::new(),
+                    name: name.to_string(),
+                    scope: scope.to_string(),
+                    skip_reason: Some(reason.clone()),
+                });
+            }
+            let mut out = String::new();
+            let mut significant = 0u32;
+            for (kind, text) in &self.tokens {
+                out.push_str(text);
+                out.push('\u{1f}');
+                if !is_insignificant(text, *kind) {
+                    significant += 1;
+                }
+            }
+            let hash = blake3::hash(out.as_bytes()).to_hex().as_str().to_string();
+            let canonical = super::hex_encode(out.as_bytes());
+            Some(CloneEntry {
+                hash,
+                tokens: significant,
+                canonical,
+                name: name.to_string(),
+                scope: scope.to_string(),
+                skip_reason: None,
+            })
+        }
+    }
+
+    /// Normalize an identifier for canonical comparison: strip a Python/Java
+    /// Unicode escape prefix is not needed (parsers decode); only keep the
+    /// text as written so renamed identifiers occupy slots by first appearance.
+    fn normalize_ident(name: &str) -> String {
+        name.to_string()
+    }
 }
 
 fn hex_encode(bytes: &[u8]) -> String {

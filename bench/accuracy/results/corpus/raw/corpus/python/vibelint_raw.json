@@ -1,0 +1,1207 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.2.0",
+  "mode": "scan",
+  "base_revision": null,
+  "coverage": {
+    "analyzed": 8,
+    "excluded": 0,
+    "failed": 0,
+    "languages": {
+      "python": 7
+    },
+    "unsupported": [
+      {
+        "path": "pyproject.toml",
+        "reason": "supported-for-evidence file (manifest or framework config); no source rules apply"
+      },
+      {
+        "path": "vibelint.max1.toml",
+        "reason": "not a supported source or manifest file"
+      },
+      {
+        "path": "vibelint.toml",
+        "reason": "not a supported source or manifest file"
+      }
+    ]
+  },
+  "summary": {
+    "total": 28,
+    "visible": 28,
+    "introduced": 0,
+    "existing": 0,
+    "resolved": 0,
+    "unknown": 0,
+    "by_rule": {
+      "CPLX001": 22,
+      "DEAD002": 3,
+      "DUP001": 3
+    },
+    "by_severity": {
+      "low": 25,
+      "medium": 3
+    }
+  },
+  "findings": [
+    {
+      "id": "VL-8c33cf3f0805",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `clone_zeta` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/benchpy/clone_other.py",
+        "side": "current",
+        "line": 4,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`clone_zeta` in scope `benchpy.clone_other.clone_zeta`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_zeta@benchpy.clone_other.clone_zeta"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-e9ca78e65523",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `clone_alpha` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/benchpy/clones.py",
+        "side": "current",
+        "line": 4,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`clone_alpha` in scope `benchpy.clones.clone_alpha`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_alpha@benchpy.clones.clone_alpha"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-aea2e5c339bc",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `clone_beta` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/benchpy/clones.py",
+        "side": "current",
+        "line": 18,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`clone_beta` in scope `benchpy.clones.clone_beta`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_beta@benchpy.clones.clone_beta"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-07711b179c19",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `clone_gamma` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/benchpy/clones.py",
+        "side": "current",
+        "line": 32,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`clone_gamma` in scope `benchpy.clones.clone_gamma`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_gamma@benchpy.clones.clone_gamma"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-fef82edaaa17",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `clone_delta` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/benchpy/clones.py",
+        "side": "current",
+        "line": 46,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`clone_delta` in scope `benchpy.clones.clone_delta`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_delta@benchpy.clones.clone_delta"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-244515a5ec96",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `clone_epsilon` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/benchpy/clones.py",
+        "side": "current",
+        "line": 60,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`clone_epsilon` in scope `benchpy.clones.clone_epsilon`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_epsilon@benchpy.clones.clone_epsilon"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-9485e16cef6d",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `clone_changed_constant` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/benchpy/clones.py",
+        "side": "current",
+        "line": 74,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`clone_changed_constant` in scope `benchpy.clones.clone_changed_constant`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_changed_constant@benchpy.clones.clone_changed_constant"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-f353605da4ae",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `clone_exact_one` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/benchpy/clones.py",
+        "side": "current",
+        "line": 88,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`clone_exact_one` in scope `benchpy.clones.clone_exact_one`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_exact_one@benchpy.clones.clone_exact_one"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-764d27a0fa35",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `clone_exact_two` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/benchpy/clones.py",
+        "side": "current",
+        "line": 103,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`clone_exact_two` in scope `benchpy.clones.clone_exact_two`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_exact_two@benchpy.clones.clone_exact_two"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-b2c6e6d91fdf",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `simple_bool` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "src/benchpy/complexity.py",
+        "side": "current",
+        "line": 4,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`simple_bool` in scope `benchpy.complexity.simple_bool`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "simple_bool@benchpy.complexity.simple_bool"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-2f003ccae4d9",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cond_ternary` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/benchpy/complexity.py",
+        "side": "current",
+        "line": 8,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`cond_ternary` in scope `benchpy.complexity.cond_ternary`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cond_ternary@benchpy.complexity.cond_ternary"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-ac2761fd791a",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `loop_points` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/benchpy/complexity.py",
+        "side": "current",
+        "line": 12,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`loop_points` in scope `benchpy.complexity.loop_points`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "loop_points@benchpy.complexity.loop_points"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-8d140f30f1c1",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `except_handlers` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "src/benchpy/complexity.py",
+        "side": "current",
+        "line": 23,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`except_handlers` in scope `benchpy.complexity.except_handlers`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "except_handlers@benchpy.complexity.except_handlers"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-e7c3d9b8aa52",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `match_cases` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "src/benchpy/complexity.py",
+        "side": "current",
+        "line": 32,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`match_cases` in scope `benchpy.complexity.match_cases`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "match_cases@benchpy.complexity.match_cases"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-c9d1b2e698d2",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `outer_with_nested` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/benchpy/complexity.py",
+        "side": "current",
+        "line": 42,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`outer_with_nested` in scope `benchpy.complexity.outer_with_nested`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "outer_with_nested@benchpy.complexity.outer_with_nested"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-b0d4ace7a7a2",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `inner_branch` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "src/benchpy/complexity.py",
+        "side": "current",
+        "line": 48,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`inner_branch` in scope `benchpy.complexity.inner_branch`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "inner_branch@benchpy.complexity.inner_branch"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-080aca6f1ce8",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `comprehension_filter` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/benchpy/complexity.py",
+        "side": "current",
+        "line": 56,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`comprehension_filter` in scope `benchpy.complexity.comprehension_filter`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "comprehension_filter@benchpy.complexity.comprehension_filter"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-7a6d2649d7c2",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `with_assert_for` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/benchpy/complexity.py",
+        "side": "current",
+        "line": 60,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`with_assert_for` in scope `benchpy.complexity.with_assert_for`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "with_assert_for@benchpy.complexity.with_assert_for"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-6d9cb3c80576",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `at_limit` has cyclomatic complexity 10 (limit 1)",
+      "location": {
+        "path": "src/benchpy/complexity.py",
+        "side": "current",
+        "line": 74,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 10 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`at_limit` in scope `benchpy.complexity.at_limit`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "at_limit@benchpy.complexity.at_limit"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-3be5f89c692d",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `over_limit` has cyclomatic complexity 11 (limit 1)",
+      "location": {
+        "path": "src/benchpy/complexity.py",
+        "side": "current",
+        "line": 97,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 11 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`over_limit` in scope `benchpy.complexity.over_limit`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "over_limit@benchpy.complexity.over_limit"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-cdefa400a683",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `use_callback` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/benchpy/dead.py",
+        "side": "current",
+        "line": 20,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`use_callback` in scope `benchpy.dead.use_callback`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "use_callback@benchpy.dead.use_callback"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-2c0bb6fa2cdb",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `_self_recursive` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/benchpy/dead.py",
+        "side": "current",
+        "line": 24,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`_self_recursive` in scope `benchpy.dead._self_recursive`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "_self_recursive@benchpy.dead._self_recursive"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-3c66bda3c61a",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private Python function `_unused_private` in `src/benchpy/dead.py` has no references in its package",
+      "location": {
+        "path": "src/benchpy/dead.py",
+        "side": "current",
+        "line": 4,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "module-level function with a leading underscore (internal by convention)"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in module `src/benchpy/dead.py` and package `src/benchpy`"
+        },
+        {
+          "kind": "scope",
+          "detail": "reachable files of package `src/benchpy`; dynamic lookups (getattr/globals/importlib) taint the package and suppress claims"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "direct calls, attribute calls, function values and imports of the name count as uses; decorators that register handlers protect the function; self-recursion does not count"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "symbol",
+          "detail": "benchpy.dead._unused_private"
+        }
+      ],
+      "suggestion": "search for `_unused_private` in strings, decorators and getattr calls across the package; if nothing uses it, delete it"
+    },
+    {
+      "id": "VL-177eaebff4c2",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private Python function `_self_recursive` in `src/benchpy/dead.py` has no references in its package",
+      "location": {
+        "path": "src/benchpy/dead.py",
+        "side": "current",
+        "line": 24,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "module-level function with a leading underscore (internal by convention)"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in module `src/benchpy/dead.py` and package `src/benchpy`"
+        },
+        {
+          "kind": "scope",
+          "detail": "reachable files of package `src/benchpy`; dynamic lookups (getattr/globals/importlib) taint the package and suppress claims"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "direct calls, attribute calls, function values and imports of the name count as uses; decorators that register handlers protect the function; self-recursion does not count"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "symbol",
+          "detail": "benchpy.dead._self_recursive"
+        }
+      ],
+      "suggestion": "search for `_self_recursive` in strings, decorators and getattr calls across the package; if nothing uses it, delete it"
+    },
+    {
+      "id": "VL-c4e89537519e",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private Python method `__hidden` in `src/benchpy/dead.py` has no references in its package",
+      "location": {
+        "path": "src/benchpy/dead.py",
+        "side": "current",
+        "line": 34,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "name-mangled private method (`__name`, not dunder)"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in class `Worker` and its module"
+        },
+        {
+          "kind": "scope",
+          "detail": "reachable files of package `src/benchpy`; dynamic lookups (getattr/globals/importlib) taint the package and suppress claims"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "direct calls, attribute calls, function values and imports of the name count as uses; decorators that register handlers protect the function; self-recursion does not count"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "symbol",
+          "detail": "benchpy.dead.Worker.__hidden"
+        }
+      ],
+      "suggestion": "search for `__hidden` in strings, decorators and getattr calls across the package; if nothing uses it, delete it"
+    },
+    {
+      "id": "VL-146d2da6cdfa",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "3 functions share a structural match: `clone_zeta` (src/benchpy/clone_other.py), `clone_alpha` (src/benchpy/clones.py), `clone_beta` (src/benchpy/clones.py)",
+      "location": {
+        "path": "src/benchpy/clone_other.py",
+        "side": "current",
+        "line": 4,
+        "column": 1
+      },
+      "related_locations": [
+        {
+          "path": "src/benchpy/clones.py",
+          "side": "current",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "path": "src/benchpy/clones.py",
+          "side": "current",
+          "line": 18,
+          "column": 1
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "3 functions share the same canonical token sequence (hash 30e9865c94b4, 3 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "34 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "python"
+        },
+        {
+          "kind": "members",
+          "detail": "src/benchpy/clone_other.py:4:1, src/benchpy/clones.py:4:1, src/benchpy/clones.py:18:1"
+        },
+        {
+          "kind": "group-key",
+          "detail": "python:dbaf5075a294495d95c90d65f8e0ce0179ae91ac743dfea127fdcf163830f51e"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_zeta"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_alpha"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_beta"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    },
+    {
+      "id": "VL-31b24c1b3ae6",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "2 functions share a structural match: `clone_delta` (src/benchpy/clones.py), `clone_epsilon` (src/benchpy/clones.py)",
+      "location": {
+        "path": "src/benchpy/clones.py",
+        "side": "current",
+        "line": 46,
+        "column": 1
+      },
+      "related_locations": [
+        {
+          "path": "src/benchpy/clones.py",
+          "side": "current",
+          "line": 60,
+          "column": 1
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "2 functions share the same canonical token sequence (hash f7434a640c60, 2 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "38 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "python"
+        },
+        {
+          "kind": "members",
+          "detail": "src/benchpy/clones.py:46:1, src/benchpy/clones.py:60:1"
+        },
+        {
+          "kind": "group-key",
+          "detail": "python:b74affc0c35a61d87dd1f27834a6023cca0829b01b6b8cd010e97f9965cead28"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_delta"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_epsilon"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    },
+    {
+      "id": "VL-10764dff9f48",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "2 functions share a structural match: `clone_exact_one` (src/benchpy/clones.py), `clone_exact_two` (src/benchpy/clones.py)",
+      "location": {
+        "path": "src/benchpy/clones.py",
+        "side": "current",
+        "line": 88,
+        "column": 1
+      },
+      "related_locations": [
+        {
+          "path": "src/benchpy/clones.py",
+          "side": "current",
+          "line": 103,
+          "column": 1
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "2 functions share the same canonical token sequence (hash 844a8e51cc93, 2 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "44 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "python"
+        },
+        {
+          "kind": "members",
+          "detail": "src/benchpy/clones.py:88:1, src/benchpy/clones.py:103:1"
+        },
+        {
+          "kind": "group-key",
+          "detail": "python:90b08cc3b657f4a1e9d60ba3942d47e8743c2a33b3bde1fa11f7b28a77998d4b"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_exact_one"
+        },
+        {
+          "kind": "symbol",
+          "detail": "clone_exact_two"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    }
+  ],
+  "diagnostics": []
+}

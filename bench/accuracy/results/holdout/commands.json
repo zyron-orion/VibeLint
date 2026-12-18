@@ -1,0 +1,235 @@
+{
+  "commands": {
+    "go": {
+      "gocyclo": {
+        "command": [
+          "<BENCH_WORK>/gopath/bin/gocyclo",
+          "-over",
+          "0",
+          "<PROJECT>/internal/hold/dead.go",
+          "<PROJECT>/internal/hold/run.go",
+          "<PROJECT>/main.go"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      },
+      "jscpd": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+          "src",
+          "--min-tokens",
+          "20",
+          "--min-lines",
+          "1",
+          "--reporters",
+          "json",
+          "--output",
+          "<TMP>/jscpd",
+          "--format",
+          "go",
+          "--exitCode",
+          "0"
+        ],
+        "cwd": "<TMP>/jscpd_src",
+        "exit_code": 0
+      },
+      "staticcheck": {
+        "command": [
+          "<BENCH_WORK>/tools/staticcheck/staticcheck/staticcheck",
+          "-checks",
+          "U1000",
+          "./..."
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 1
+      },
+      "vibelint": {
+        "command": [
+          "<VIBELINT>",
+          "scan",
+          "<PROJECT>",
+          "--format",
+          "json"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      }
+    },
+    "java": {
+      "jscpd": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+          "src",
+          "--min-tokens",
+          "20",
+          "--min-lines",
+          "1",
+          "--reporters",
+          "json",
+          "--output",
+          "<TMP>/jscpd",
+          "--format",
+          "java",
+          "--exitCode",
+          "0"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 0
+      },
+      "pmd": {
+        "command": [
+          "<BENCH_WORK>/tools/pmd/pmd-bin-7.9.0/bin/pmd",
+          "check",
+          "--dir",
+          "<PROJECT>/src",
+          "-R",
+          "<TMP>/ruleset.xml",
+          "-f",
+          "json",
+          "--no-cache",
+          "--no-progress"
+        ],
+        "cwd": null,
+        "exit_code": 4
+      },
+      "vibelint": {
+        "command": [
+          "<VIBELINT>",
+          "scan",
+          "<PROJECT>",
+          "--format",
+          "json"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      }
+    },
+    "javascript": {
+      "eslint": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/eslint",
+          "--config",
+          "<TMP>/eslint.config.cjs",
+          "--format",
+          "json",
+          "src"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 1
+      },
+      "jscpd": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+          "src",
+          "--min-tokens",
+          "20",
+          "--min-lines",
+          "1",
+          "--reporters",
+          "json",
+          "--output",
+          "<TMP>/jscpd",
+          "--format",
+          "javascript,typescript",
+          "--exitCode",
+          "0"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 0
+      },
+      "knip": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/knip",
+          "--reporter",
+          "json",
+          "--no-progress"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 1
+      },
+      "vibelint": {
+        "command": [
+          "<VIBELINT>",
+          "scan",
+          "<PROJECT>",
+          "--format",
+          "json"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      }
+    },
+    "python": {
+      "jscpd": {
+        "command": [
+          "<BENCH_WORK>/npm/node_modules/.bin/jscpd",
+          "src",
+          "--min-tokens",
+          "20",
+          "--min-lines",
+          "1",
+          "--reporters",
+          "json",
+          "--output",
+          "<TMP>/jscpd",
+          "--format",
+          "python",
+          "--exitCode",
+          "0"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 0
+      },
+      "radon": {
+        "command": [
+          "<BENCH_WORK>/venv/bin/python",
+          "-m",
+          "radon",
+          "cc",
+          "-j",
+          "-s",
+          "<PROJECT>/src"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      },
+      "ruff": {
+        "command": [
+          "<BENCH_WORK>/venv/bin/ruff",
+          "check",
+          "<PROJECT>",
+          "--config",
+          "<TMP>/ruff.toml",
+          "--output-format",
+          "json"
+        ],
+        "cwd": null,
+        "exit_code": 1
+      },
+      "vibelint": {
+        "command": [
+          "<VIBELINT>",
+          "scan",
+          "<PROJECT>",
+          "--format",
+          "json"
+        ],
+        "cwd": null,
+        "exit_code": 0
+      },
+      "vulture": {
+        "command": [
+          "<BENCH_WORK>/venv/bin/python",
+          "-m",
+          "vulture",
+          "src",
+          "--min-confidence",
+          "60"
+        ],
+        "cwd": "<PROJECT>",
+        "exit_code": 3
+      }
+    }
+  },
+  "dataset": "holdout"
+}

@@ -39,6 +39,7 @@ jobs:
             (cd "$os/dist" && sha256sum -c checksums-*.txt)
             cp "$os"/dist/vibelint-* assets/
           done
+          cp ubuntu/polyglot.html assets/vibelint-demo.html
           cd assets
           sha256sum vibelint-* > SHA256SUMS
           gh release upload "$TAG" vibelint-* SHA256SUMS

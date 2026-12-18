@@ -3,6 +3,12 @@
 All notable changes to VibeLint are documented in this file. The format follows Keep a Changelog
 and the project uses semantic versioning for its CLI, JSON schema and rule IDs.
 
+## [0.2.0] - 2026-12-18
+
+- Added Tree-sitter analysis for Python, Go and Java, portable English and Persian HTML dashboards and read-only MCP tools.
+- Fixed Python recursion and decorator references, import-only Java cycles, stale MCP coverage and mobile report overflow.
+- Added reproducible labeled accuracy runs with compiler failure checks. See docs/accuracy.md.
+
 ## [0.1.0] - 2026-12-17
 
 First complete increment.

@@ -2,7 +2,7 @@
 # Committed fixtures keep their own vibelint.toml and use their own entries;
 # they are excluded here so the self-scan reports only the crate's own source.
 exclude = ["tests/fixtures/**"]
-entries = ["src/main.rs", "src/lib.rs"]
+entries = ["src/main.rs", "src/lib.rs", "scripts/check_html.py", "scripts/check_mcp.py"]
 min_clone_tokens = 20
 max_complexity = 10
 max_file_bytes = 2097152

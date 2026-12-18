@@ -1,4 +1,19 @@
-﻿# Rule and language coverage matrix (v0.1.0)
+# Additional language support in 0.2.0
+
+| Rule | Python | Go | Java |
+|---|---|---|---|
+| DEAD001 | Local modules with entry evidence | Local package graph | Local packages rooted in entry points |
+| DEAD002 | Private functions and name-mangled methods | Unexported functions and methods | Private methods |
+| DUP001 | Within Python | Within Go | Within Java |
+| CPLX001 | Functions and methods | Functions and methods | Methods and constructors |
+| DEP001 | Runtime imports | Package imports | Imported symbols with reference evidence |
+| DEP002 | Unsupported | Unsupported | Unsupported |
+
+Complexity starts at one. Report only values strictly over the threshold. See the count_complexity implementations in src/langs/python.rs, go.rs and java.rs for the exact branch rules. Duplicate matches use normalized tokens and require manual review.
+
+These parsers do not run code or resolve a complete type system. Dynamic imports, Python decorators, Go build tags and interfaces, Java reflection, overloads, and framework entry points can change reachability. Java edges use referenced import names, so a matching local name may still be ambiguous. Review a reported cycle before restructuring code.
+
+# Rule and language coverage matrix (v0.2.0)
 
 This document states exactly what each rule covers per language, how scores and tokens are
 counted, and what is intentionally out of scope. It matches the implementation in `src/rules/`,
@@ -12,7 +27,7 @@ counted, and what is intentionally out of scope. It matches the implementation i
 | `DEAD002` unused private/non-exported function | Yes, private free functions. | Yes, non-exported functions (declarations, function expressions and arrow functions bound to a name). |
 | `DUP001` structural duplicates | Yes, `fn` items (free functions, inherent/trait impl methods and trait default methods with bodies). Trait method declarations without a body have no body to compare. | Yes, function declarations, function expressions and arrow functions with block bodies. |
 | `CPLX001` complexity | Yes, every function with a body. | Yes, function declarations, arrow/function expressions, methods and class methods with block bodies. |
-| `DEP001` runtime import cycles | No. Cargo `mod` declarations are module containment, not runtime imports; the rule reports JS/TS modules only. | Yes, local runtime edges only (see below). |
+| `DEP001` runtime import cycles | No. Cargo `mod` declarations are module containment, not runtime imports. | Yes, local runtime edges only (see below). |
 | `DEP002` unused `package.json` dependency | Not applicable (no `package.json`). | Yes, only `package.json` `dependencies` (not `devDependencies`/`peerDependencies`/`optionalDependencies`). |
 
 ## DEAD001 — unreachable module (medium, dead)
@@ -145,7 +160,7 @@ non-fallback match arm + short-circuit &&/||`.
 
 ## DEP001 — local runtime import cycles (medium, deps)
 
-- **Languages:** JS/TS module family only (`.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx`,
+- **Languages:** JS/TS module family in this section (`.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx`,
   `.mts`, `.cts`). Rust is not covered by this rule because Cargo `mod` edges are containment;
   Rust file cycles are reported by `DEAD001` reachability instead.
 - Graph nodes are analyzed JS/TS modules; edges are resolved local imports/re-exports that are
@@ -221,7 +236,7 @@ non-fallback match arm + short-circuit &&/||`.
   the receiving agent to verify behavior, make minimal changes and run relevant tests. Untrusted
   repository text is escaped for terminal/Markdown and labelled in prompt output.
 
-## Not covered in v0.1.0
+## Not covered in v0.2.0
 
 - No type checking or semantic resolution; JSX/TS types are used only as liveness/type-only
   evidence.
@@ -229,6 +244,5 @@ non-fallback match arm + short-circuit &&/||`.
   `cargo metadata` or toolchain invocation.
 - No bundler aliases outside `tsconfig.json` `paths`/`baseUrl`, no webpack loaders, no computed
   module specifiers.
-- No Rust `DEP001`/`DEP002`; no non-JS/TS languages (Python, Go, Java, C/C++, ...).
-- No watch mode, daemon, auto-fix, dashboard, MCP server, embeddings, npm distribution or public
-  releases.
+- No Rust `DEP001`/`DEP002`; no C/C++ analysis.
+- No watch mode, hosted daemon, auto-fix, embeddings or npm distribution.

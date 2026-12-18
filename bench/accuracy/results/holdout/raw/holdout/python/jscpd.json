@@ -1,0 +1,264 @@
+{
+  "statistics": {
+    "formats": {
+      "python": {
+        "sources": {
+          "src/holdpy/dynamic_cases.py": {
+            "lines": 12,
+            "tokens": 63,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/holdpy/dead.py": {
+            "lines": 54,
+            "tokens": 292,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/holdpy/complexity.py": {
+            "lines": 62,
+            "tokens": 456,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 40,
+            "duplicatedTokens": 332,
+            "percentage": 64.52,
+            "percentageTokens": 72.81,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/holdpy/clones.py": {
+            "lines": 86,
+            "tokens": 618,
+            "sources": 1,
+            "clones": 6,
+            "duplicatedLines": 62,
+            "duplicatedTokens": 458,
+            "percentage": 72.09,
+            "percentageTokens": 74.11,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/holdpy/clone_other.py": {
+            "lines": 12,
+            "tokens": 84,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/holdpy/__main__.py": {
+            "lines": 28,
+            "tokens": 331,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/holdpy/__init__.py": {
+            "lines": 0,
+            "tokens": 0,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          }
+        },
+        "total": {
+          "lines": 254,
+          "tokens": 1844,
+          "sources": 7,
+          "clones": 4,
+          "duplicatedLines": 51,
+          "duplicatedTokens": 395,
+          "percentage": 20.08,
+          "percentageTokens": 21.42,
+          "newDuplicatedLines": 0,
+          "newClones": 0
+        }
+      }
+    },
+    "total": {
+      "lines": 254,
+      "tokens": 1844,
+      "sources": 7,
+      "clones": 4,
+      "duplicatedLines": 51,
+      "duplicatedTokens": 395,
+      "percentage": 20.08,
+      "percentageTokens": 21.42,
+      "newDuplicatedLines": 0,
+      "newClones": 0
+    }
+  },
+  "duplicates": [
+    {
+      "format": "python",
+      "lines": 21,
+      "fragment": "(n):\n    score = 0\n    if n == 1:\n        score += 1\n    if n == 2:\n        score += 1\n    if n == 3:\n        score += 1\n    if n == 4:\n        score += 1\n    if n == 5:\n        score += 1\n    if n == 6:\n        score += 1\n    if n == 7:\n        score += 1\n    if n == 8:\n        score += 1\n    if n == 9:\n        score += 1\n    if",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/holdpy/complexity.py",
+        "start": 41,
+        "end": 61,
+        "startLoc": {
+          "line": 41,
+          "column": 20,
+          "position": 271
+        },
+        "endLoc": {
+          "line": 61,
+          "column": 3,
+          "position": 437
+        }
+      },
+      "secondFile": {
+        "name": "src/holdpy/complexity.py",
+        "start": 18,
+        "end": 38,
+        "startLoc": {
+          "line": 18,
+          "column": 18,
+          "position": 96
+        },
+        "endLoc": {
+          "line": 38,
+          "column": 7,
+          "position": 262
+        }
+      }
+    },
+    {
+      "format": "python",
+      "lines": 10,
+      "fragment": "0:\n            result += value * weight\n        else:\n            result -= weight\n    if result < 0:\n        result = 0\n    return result\n\n\ndef path_changed_literal",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/holdpy/clones.py",
+        "start": 31,
+        "end": 40,
+        "startLoc": {
+          "line": 31,
+          "column": 2,
+          "position": 207
+        },
+        "endLoc": {
+          "line": 40,
+          "column": 21,
+          "position": 258
+        }
+      },
+      "secondFile": {
+        "name": "src/holdpy/clones.py",
+        "start": 19,
+        "end": 28,
+        "startLoc": {
+          "line": 19,
+          "column": 2,
+          "position": 123
+        },
+        "endLoc": {
+          "line": 28,
+          "column": 11,
+          "position": 174
+        }
+      }
+    },
+    {
+      "format": "python",
+      "lines": 8,
+      "fragment": "(values, weight):\n    result = 0\n    for value in values:\n        if value > 0:\n            result += value * weight\n        else:\n            result -= weight\n    if result < 1",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/holdpy/clones.py",
+        "start": 40,
+        "end": 47,
+        "startLoc": {
+          "line": 40,
+          "column": 21,
+          "position": 259
+        },
+        "endLoc": {
+          "line": 47,
+          "column": 2,
+          "position": 323
+        }
+      },
+      "secondFile": {
+        "name": "src/holdpy/clones.py",
+        "start": 16,
+        "end": 23,
+        "startLoc": {
+          "line": 16,
+          "column": 10,
+          "position": 91
+        },
+        "endLoc": {
+          "line": 23,
+          "column": 2,
+          "position": 155
+        }
+      }
+    },
+    {
+      "format": "python",
+      "lines": 16,
+      "fragment": "(records, width):\n    acc = 0\n    idx = 0\n    while idx < len(records):\n        item = records[idx]\n        if item % 2 == 0:\n            acc += item * width\n        else:\n            acc -= item\n        idx += 1\n    if acc < 0:\n        acc = 0\n    return acc\n\n\ndef tight_left",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/holdpy/clones.py",
+        "start": 67,
+        "end": 82,
+        "startLoc": {
+          "line": 67,
+          "column": 12,
+          "position": 458
+        },
+        "endLoc": {
+          "line": 82,
+          "column": 11,
+          "position": 572
+        }
+      },
+      "secondFile": {
+        "name": "src/holdpy/clones.py",
+        "start": 52,
+        "end": 67,
+        "startLoc": {
+          "line": 52,
+          "column": 11,
+          "position": 343
+        },
+        "endLoc": {
+          "line": 67,
+          "column": 12,
+          "position": 457
+        }
+      }
+    }
+  ]
+}

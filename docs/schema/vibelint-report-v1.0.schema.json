@@ -40,7 +40,7 @@
         "excluded": { "type": "integer", "minimum": 0 },
         "failed": { "type": "integer", "minimum": 0 },
         "languages": {
-          "description": "Analyzed files per language (rust, javascript, jsx, typescript, tsx).",
+          "description": "Analyzed files per language (rust, javascript, jsx, typescript, tsx, python, go, java).",
           "type": "object",
           "additionalProperties": { "type": "integer", "minimum": 0 }
         },

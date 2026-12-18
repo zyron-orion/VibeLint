@@ -1,0 +1,312 @@
+{
+  "statistics": {
+    "formats": {
+      "java": {
+        "sources": {
+          "src/main/java/bench/Main.java": {
+            "lines": 34,
+            "tokens": 457,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/main/java/bench/DeadCases.java": {
+            "lines": 33,
+            "tokens": 228,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/main/java/bench/Complexity.java": {
+            "lines": 164,
+            "tokens": 1508,
+            "sources": 1,
+            "clones": 4,
+            "duplicatedLines": 36,
+            "duplicatedTokens": 526,
+            "percentage": 21.95,
+            "percentageTokens": 34.88,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/main/java/bench/Clones.java": {
+            "lines": 149,
+            "tokens": 1265,
+            "sources": 1,
+            "clones": 8,
+            "duplicatedLines": 92,
+            "duplicatedTokens": 820,
+            "percentage": 61.74,
+            "percentageTokens": 64.82,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/main/java/bench/CloneOther.java": {
+            "lines": 20,
+            "tokens": 156,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          }
+        },
+        "total": {
+          "lines": 400,
+          "tokens": 3614,
+          "sources": 5,
+          "clones": 6,
+          "duplicatedLines": 64,
+          "duplicatedTokens": 673,
+          "percentage": 16,
+          "percentageTokens": 18.62,
+          "newDuplicatedLines": 0,
+          "newClones": 0
+        }
+      }
+    },
+    "total": {
+      "lines": 400,
+      "tokens": 3614,
+      "sources": 5,
+      "clones": 6,
+      "duplicatedLines": 64,
+      "duplicatedTokens": 673,
+      "percentage": 16,
+      "percentageTokens": 18.62,
+      "newDuplicatedLines": 0,
+      "newClones": 0
+    }
+  },
+  "duplicates": [
+    {
+      "format": "java",
+      "lines": 8,
+      "fragment": "            }\n                return 0;\n            }\n        };\n        if (a > 0) {\n            return f.apply(a);\n      ",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/main/java/bench/Complexity.java",
+        "start": 116,
+        "end": 123,
+        "startLoc": {
+          "line": 116,
+          "column": 2,
+          "position": 898
+        },
+        "endLoc": {
+          "line": 123,
+          "column": 13,
+          "position": 944
+        }
+      },
+      "secondFile": {
+        "name": "src/main/java/bench/Complexity.java",
+        "start": 100,
+        "end": 107,
+        "startLoc": {
+          "line": 100,
+          "column": 2,
+          "position": 778
+        },
+        "endLoc": {
+          "line": 107,
+          "column": 15,
+          "position": 824
+        }
+      }
+    },
+    {
+      "format": "java",
+      "lines": 12,
+      "fragment": " }\n        return score;\n    }\n\n    public static int overLimit(int n) {\n        int score = 0;\n        if (n == 0) { score += 1; }\n        if (n == 1) { score += 1; }\n        if (n == 2) { score += 1; }\n        if (n == 3) { score += 1; }\n        if (n == 4) { score += 1; }\n        if (n == 5) { score += 1; }\n        if (n == 6) { score += 1; }\n        if (n == 7)",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/main/java/bench/Complexity.java",
+        "start": 151,
+        "end": 162,
+        "startLoc": {
+          "line": 151,
+          "column": 10,
+          "position": 1261
+        },
+        "endLoc": {
+          "line": 162,
+          "column": 3,
+          "position": 1478
+        }
+      },
+      "secondFile": {
+        "name": "src/main/java/bench/Complexity.java",
+        "start": 137,
+        "end": 148,
+        "startLoc": {
+          "line": 137,
+          "column": 8,
+          "position": 1027
+        },
+        "endLoc": {
+          "line": 148,
+          "column": 7,
+          "position": 1244
+        }
+      }
+    },
+    {
+      "format": "java",
+      "lines": 5,
+      "fragment": "(int[] records, int cap) {\n        int accum = 0;\n        int count = 0;\n        for (int record : records) {\n            if (record >=",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/main/java/bench/Clones.java",
+        "start": 39,
+        "end": 43,
+        "startLoc": {
+          "line": 39,
+          "column": 11,
+          "position": 306
+        },
+        "endLoc": {
+          "line": 43,
+          "column": 3,
+          "position": 362
+        }
+      },
+      "secondFile": {
+        "name": "src/main/java/bench/Clones.java",
+        "start": 22,
+        "end": 26,
+        "startLoc": {
+          "line": 22,
+          "column": 10,
+          "position": 165
+        },
+        "endLoc": {
+          "line": 26,
+          "column": 2,
+          "position": 221
+        }
+      }
+    },
+    {
+      "format": "java",
+      "lines": 14,
+      "fragment": "cap) {\n                accum += record;\n                count++;\n            } else {\n                accum -= record;\n            }\n        }\n        if (count == 0) {\n            return 0;\n        }\n        return accum + count;\n    }\n\n    public static int cloneDelta",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/main/java/bench/Clones.java",
+        "start": 43,
+        "end": 56,
+        "startLoc": {
+          "line": 43,
+          "column": 2,
+          "position": 364
+        },
+        "endLoc": {
+          "line": 56,
+          "column": 11,
+          "position": 446
+        }
+      },
+      "secondFile": {
+        "name": "src/main/java/bench/Clones.java",
+        "start": 26,
+        "end": 39,
+        "startLoc": {
+          "line": 26,
+          "column": 2,
+          "position": 223
+        },
+        "endLoc": {
+          "line": 39,
+          "column": 11,
+          "position": 305
+        }
+      }
+    },
+    {
+      "format": "java",
+      "lines": 12,
+      "fragment": "(int[] numbers, int baseline) {\n        int result = 0;\n        int matches = 0;\n        for (int number : numbers) {\n            if (number < baseline) {\n                result += baseline - number;\n                matches++;\n            } else {\n                result += number - baseline;\n            }\n        }\n        if (matches > 4",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/main/java/bench/Clones.java",
+        "start": 90,
+        "end": 101,
+        "startLoc": {
+          "line": 90,
+          "column": 21,
+          "position": 745
+        },
+        "endLoc": {
+          "line": 101,
+          "column": 2,
+          "position": 858
+        }
+      },
+      "secondFile": {
+        "name": "src/main/java/bench/Clones.java",
+        "start": 73,
+        "end": 84,
+        "startLoc": {
+          "line": 73,
+          "column": 13,
+          "position": 596
+        },
+        "endLoc": {
+          "line": 84,
+          "column": 2,
+          "position": 709
+        }
+      }
+    },
+    {
+      "format": "java",
+      "lines": 19,
+      "fragment": "(int[] rows, int factor) {\n        int total = 0;\n        int index = 0;\n        while (index < rows.length) {\n            int value = rows[index];\n            if (value % 2 == 0) {\n                total += value * factor;\n            } else {\n                total -= value;\n            }\n            index++;\n        }\n        if (total < 0) {\n            total = 0;\n        }\n        return total;\n    }\n\n    public static int tinyPairA",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/main/java/bench/Clones.java",
+        "start": 125,
+        "end": 143,
+        "startLoc": {
+          "line": 125,
+          "column": 14,
+          "position": 1054
+        },
+        "endLoc": {
+          "line": 143,
+          "column": 10,
+          "position": 1213
+        }
+      },
+      "secondFile": {
+        "name": "src/main/java/bench/Clones.java",
+        "start": 107,
+        "end": 125,
+        "startLoc": {
+          "line": 107,
+          "column": 14,
+          "position": 894
+        },
+        "endLoc": {
+          "line": 125,
+          "column": 14,
+          "position": 1053
+        }
+      }
+    }
+  ]
+}

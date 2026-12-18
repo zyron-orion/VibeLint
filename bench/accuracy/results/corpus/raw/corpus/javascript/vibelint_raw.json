@@ -1,0 +1,1106 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.2.0",
+  "mode": "scan",
+  "base_revision": null,
+  "coverage": {
+    "analyzed": 7,
+    "excluded": 0,
+    "failed": 0,
+    "languages": {
+      "javascript": 2,
+      "typescript": 5
+    },
+    "unsupported": [
+      {
+        "path": "vibelint.max1.toml",
+        "reason": "not a supported source or manifest file"
+      },
+      {
+        "path": "vibelint.toml",
+        "reason": "not a supported source or manifest file"
+      }
+    ]
+  },
+  "summary": {
+    "total": 26,
+    "visible": 26,
+    "introduced": 0,
+    "existing": 0,
+    "resolved": 0,
+    "unknown": 0,
+    "by_rule": {
+      "CPLX001": 19,
+      "DEAD001": 2,
+      "DEAD002": 2,
+      "DUP001": 3
+    },
+    "by_severity": {
+      "low": 21,
+      "medium": 5
+    }
+  },
+  "findings": [
+    {
+      "id": "VL-583a9f9a5d0c",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneZeta` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/clone-other.ts",
+        "side": "current",
+        "line": 2,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneZeta` in scope `src/clone-other.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneZeta"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-a243e15db1a8",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneAlpha` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/clones.ts",
+        "side": "current",
+        "line": 2,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneAlpha` in scope `src/clones.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneAlpha"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-ac393fb23a62",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneBeta` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/clones.ts",
+        "side": "current",
+        "line": 19,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneBeta` in scope `src/clones.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneBeta"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-aa37e2382be1",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneGamma` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/clones.ts",
+        "side": "current",
+        "line": 36,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneGamma` in scope `src/clones.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneGamma"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-029048cb4445",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneDelta` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/clones.ts",
+        "side": "current",
+        "line": 53,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneDelta` in scope `src/clones.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneDelta"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-43c36f0d1ce8",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneEpsilon` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/clones.ts",
+        "side": "current",
+        "line": 70,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneEpsilon` in scope `src/clones.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneEpsilon"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-dda5d154b45b",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneChangedConstant` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/clones.ts",
+        "side": "current",
+        "line": 87,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneChangedConstant` in scope `src/clones.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneChangedConstant"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-d8d6e8dc29db",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneExactOne` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/clones.ts",
+        "side": "current",
+        "line": 104,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneExactOne` in scope `src/clones.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneExactOne"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-b10c44ba9960",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `cloneExactTwo` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "src/clones.ts",
+        "side": "current",
+        "line": 122,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`cloneExactTwo` in scope `src/clones.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneExactTwo"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-78838d696d43",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `simpleBool` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "src/complexity.ts",
+        "side": "current",
+        "line": 2,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`simpleBool` in scope `src/complexity.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "simpleBool"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-a306c4bc8d5a",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `condTernary` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/complexity.ts",
+        "side": "current",
+        "line": 6,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`condTernary` in scope `src/complexity.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "condTernary"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-b35bc29483ba",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `switchCases` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "src/complexity.ts",
+        "side": "current",
+        "line": 10,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`switchCases` in scope `src/complexity.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "switchCases"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-7e0c0df524a1",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `loopPoints` has cyclomatic complexity 5 (limit 1)",
+      "location": {
+        "path": "src/complexity.ts",
+        "side": "current",
+        "line": 21,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 5 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`loopPoints` in scope `src/complexity.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "loopPoints"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-134a971ccc4d",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `tryCatchPoints` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "src/complexity.ts",
+        "side": "current",
+        "line": 38,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`tryCatchPoints` in scope `src/complexity.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "tryCatchPoints"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-27d8fda83bd7",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `nestedHelperOuter` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/complexity.ts",
+        "side": "current",
+        "line": 49,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`nestedHelperOuter` in scope `src/complexity.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "nestedHelperOuter"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-80ded8f06afc",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `nestedHelper` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/complexity.ts",
+        "side": "current",
+        "line": 50,
+        "column": 3
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`nestedHelper` in scope `src/complexity.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "nestedHelper"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-b1d5510133cb",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `atLimit` has cyclomatic complexity 10 (limit 1)",
+      "location": {
+        "path": "src/complexity.ts",
+        "side": "current",
+        "line": 62,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 10 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`atLimit` in scope `src/complexity.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "atLimit"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-44090b5be7f1",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `overLimit` has cyclomatic complexity 11 (limit 1)",
+      "location": {
+        "path": "src/complexity.ts",
+        "side": "current",
+        "line": 76,
+        "column": 8
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 11 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`overLimit` in scope `src/complexity.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "overLimit"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-c102dc2a7818",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `selfLocal` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "src/dead.ts",
+        "side": "current",
+        "line": 18,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "typescript"
+        },
+        {
+          "kind": "function",
+          "detail": "`selfLocal` in scope `src/dead.ts`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "selfLocal"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-b3297efdf514",
+      "rule_id": "DEAD001",
+      "category": "dead",
+      "severity": "medium",
+      "confidence": "medium",
+      "status": "current",
+      "message": "module `src/orphan-child.js` is not reachable from any entry point (its parent `src/orphan.js` is unreachable too); its imported children are unreachable as well and are reported as one disconnected chain",
+      "location": {
+        "path": "src/orphan-child.js",
+        "side": "current",
+        "line": 1,
+        "column": 1
+      },
+      "related_locations": [
+        {
+          "path": "src/orphan.js",
+          "side": "current",
+          "line": 1,
+          "column": 1
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "entry-roots",
+          "detail": "1 root(s): src/main.ts"
+        },
+        {
+          "kind": "reachable-path",
+          "detail": "no import path from the root set reaches `src/orphan-child.js`: src/clone-other.ts, src/clones.ts, src/complexity.ts"
+        },
+        {
+          "kind": "disconnected-chain",
+          "detail": "parent module `src/orphan.js` is itself unreachable, so the whole chain including children imported only by it is reported"
+        },
+        {
+          "kind": "symbol",
+          "detail": "src/orphan-child.js"
+        }
+      ],
+      "suggestion": "verify no external entry loads this module (dynamic imports, framework conventions, config files), then delete it or import it from a reachable module"
+    },
+    {
+      "id": "VL-ea21fba457a5",
+      "rule_id": "DEAD001",
+      "category": "dead",
+      "severity": "medium",
+      "confidence": "medium",
+      "status": "current",
+      "message": "module `src/orphan.js` is not reachable from any entry point of its package",
+      "location": {
+        "path": "src/orphan.js",
+        "side": "current",
+        "line": 1,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "entry-roots",
+          "detail": "1 root(s): src/main.ts"
+        },
+        {
+          "kind": "reachable-path",
+          "detail": "no import path from the root set reaches `src/orphan.js`: src/clone-other.ts, src/clones.ts, src/complexity.ts"
+        },
+        {
+          "kind": "symbol",
+          "detail": "src/orphan.js"
+        }
+      ],
+      "suggestion": "verify no external entry loads this module (dynamic imports, framework conventions, config files), then delete it or import it from a reachable module"
+    },
+    {
+      "id": "VL-882012471cbf",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "function `unusedLocal` in `src/dead.ts` is not exported and has no references in its module",
+      "location": {
+        "path": "src/dead.ts",
+        "side": "current",
+        "line": 2,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "top-level function `unusedLocal` is not exported (no export declaration, no export list entry)"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved reference(s) in its module, 0 of them inside its own body"
+        },
+        {
+          "kind": "scope",
+          "detail": "whole module (reachable from the package entry set)"
+        },
+        {
+          "kind": "symbol",
+          "detail": "unusedLocal"
+        }
+      ],
+      "suggestion": "check global references and string-based lookups for `unusedLocal`; if nothing uses it, delete it"
+    },
+    {
+      "id": "VL-c098b6ce5157",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "function `selfLocal` in `src/dead.ts` is not exported and has no references in its module",
+      "location": {
+        "path": "src/dead.ts",
+        "side": "current",
+        "line": 18,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "top-level function `selfLocal` is not exported (no export declaration, no export list entry)"
+        },
+        {
+          "kind": "references",
+          "detail": "1 resolved reference(s) in its module, 1 of them inside its own body"
+        },
+        {
+          "kind": "scope",
+          "detail": "whole module (reachable from the package entry set)"
+        },
+        {
+          "kind": "symbol",
+          "detail": "selfLocal"
+        },
+        {
+          "kind": "self-reference",
+          "detail": "only self-references (recursion) were found; a self-call does not prove external use"
+        }
+      ],
+      "suggestion": "check global references and string-based lookups for `selfLocal`; if nothing uses it, delete it"
+    },
+    {
+      "id": "VL-a4b5e54a6343",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "3 functions share a structural match: `cloneZeta` (src/clone-other.ts), `cloneAlpha` (src/clones.ts), `cloneBeta` (src/clones.ts)",
+      "location": {
+        "path": "src/clone-other.ts",
+        "side": "current",
+        "line": 2,
+        "column": 8
+      },
+      "related_locations": [
+        {
+          "path": "src/clones.ts",
+          "side": "current",
+          "line": 2,
+          "column": 8
+        },
+        {
+          "path": "src/clones.ts",
+          "side": "current",
+          "line": 19,
+          "column": 8
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "3 functions share the same canonical token sequence (hash 76bb391649cf, 3 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "40 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "js-ts"
+        },
+        {
+          "kind": "members",
+          "detail": "src/clone-other.ts:2:8, src/clones.ts:2:8, src/clones.ts:19:8"
+        },
+        {
+          "kind": "group-key",
+          "detail": "js-ts:477606405c755eb5d2aebfc1a5830d53dd761f0ba78d16916ba56ad9cfd08bf8"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneZeta"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneAlpha"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneBeta"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    },
+    {
+      "id": "VL-f1ef422649b7",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "2 functions share a structural match: `cloneDelta` (src/clones.ts), `cloneEpsilon` (src/clones.ts)",
+      "location": {
+        "path": "src/clones.ts",
+        "side": "current",
+        "line": 53,
+        "column": 8
+      },
+      "related_locations": [
+        {
+          "path": "src/clones.ts",
+          "side": "current",
+          "line": 70,
+          "column": 8
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "2 functions share the same canonical token sequence (hash 13f886b1f2c8, 2 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "44 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "js-ts"
+        },
+        {
+          "kind": "members",
+          "detail": "src/clones.ts:53:8, src/clones.ts:70:8"
+        },
+        {
+          "kind": "group-key",
+          "detail": "js-ts:ef47d1041f14e7c4448324bd38ea0abbaa4f9aa3237faf0130219df99a6543eb"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneDelta"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneEpsilon"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    },
+    {
+      "id": "VL-a1a5ce57a5f5",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "2 functions share a structural match: `cloneExactOne` (src/clones.ts), `cloneExactTwo` (src/clones.ts)",
+      "location": {
+        "path": "src/clones.ts",
+        "side": "current",
+        "line": 104,
+        "column": 8
+      },
+      "related_locations": [
+        {
+          "path": "src/clones.ts",
+          "side": "current",
+          "line": 122,
+          "column": 8
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "2 functions share the same canonical token sequence (hash 7cef63b910ad, 2 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "52 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "js-ts"
+        },
+        {
+          "kind": "members",
+          "detail": "src/clones.ts:104:8, src/clones.ts:122:8"
+        },
+        {
+          "kind": "group-key",
+          "detail": "js-ts:7bf3d8aa7c5d7063b9dd4db75d4a02606c269c1325561731eeafcf345242382b"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneExactOne"
+        },
+        {
+          "kind": "symbol",
+          "detail": "cloneExactTwo"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    }
+  ],
+  "diagnostics": []
+}

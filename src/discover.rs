@@ -14,6 +14,14 @@ pub const DEFAULT_SKIP_DIRS: &[&str] = &[
     "dist",
     "build",
     "coverage",
+    "__pycache__",
+    ".venv",
+    "venv",
+    ".tox",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".gradle",
     ".git",
 ];
 /// Additional tooling/cache directories skipped by default.
@@ -28,6 +36,11 @@ pub const EXTRA_SKIP_DIR_NAMES: &[&str] = &[
     ".cache",
     ".venv",
     "venv",
+    ".tox",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".gradle",
     ".git",
 ];
 /// Directory names that are skipped as generated output.
@@ -68,6 +81,11 @@ pub fn is_generated_file_name(name: &str) -> Option<&'static str> {
     {
         return Some("minified file");
     }
+    // Generated Python/Python-stub and Java build output are covered by the
+    // directory policy above (`__pycache__`, `build`, ...).
+    if lower.ends_with("_pb2.py") || lower.ends_with("_pb2_grpc.py") {
+        return Some("generated protobuf module");
+    }
     if matches!(
         lower.as_str(),
         "package-lock.json" | "yarn.lock" | "pnpm-lock.yaml" | "npm-shrinkwrap.json"
@@ -99,7 +117,17 @@ pub fn is_relevant_file(rel: &str) -> bool {
     let lower = name.to_ascii_lowercase();
     if matches!(
         lower.as_str(),
-        "cargo.toml"
+        "go.mod"
+            | "go.sum"
+            | "pyproject.toml"
+            | "setup.py"
+            | "setup.cfg"
+            | "pom.xml"
+            | "build.gradle"
+            | "build.gradle.kts"
+            | "settings.gradle"
+            | "settings.gradle.kts"
+            | "cargo.toml"
             | "package.json"
             | "tsconfig.json"
             | "tsconfig.base.json"
@@ -134,7 +162,18 @@ pub fn is_relevant_file(rel: &str) -> bool {
     let ext = lower.rsplit('.').next().unwrap_or("");
     matches!(
         ext,
-        "rs" | "js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts"
+        "rs" | "js"
+            | "jsx"
+            | "mjs"
+            | "cjs"
+            | "ts"
+            | "tsx"
+            | "mts"
+            | "cts"
+            | "py"
+            | "pyi"
+            | "go"
+            | "java"
     )
 }
 
@@ -148,6 +187,9 @@ pub fn discover(root: &Path, settings: &Settings, git_repo: Option<&Path>) -> Di
     candidates.sort_by(|a, b| a.0.cmp(&b.0));
     candidates.dedup_by(|a, b| a.0 == b.0);
     for (rel, path) in candidates {
+        if crate::cancel::requested() {
+            break;
+        }
         read_candidate(rel, path, settings, &mut out);
     }
     out.coverage.unsupported.sort_by(|a, b| a.path.cmp(&b.path));
@@ -187,6 +229,9 @@ fn walk_candidates(
     {
         let mut walker = builder.build();
         for result in walker.by_ref() {
+            if crate::cancel::requested() {
+                break;
+            }
             let entry = match result {
                 Ok(e) => e,
                 Err(err) => {
@@ -251,9 +296,8 @@ fn collect_candidate(
     }
 }
 
-fn record_skips(root: &Path, out: &mut Discovered) {
-    // Default-skipped directories are not visited by the walker: count their
-    // files (top-level and one level down, e.g. a workspace member's target/).
+/// Default-skipped directories under `root` (top-level and one level down),
+pub fn skipped_dirs_under(root: &Path) -> Vec<(String, PathBuf)> {
     let mut skip_dirs: Vec<(String, PathBuf)> = DEFAULT_SKIP_DIRS
         .iter()
         .map(|d| (d.to_string(), root.join(d)))
@@ -265,6 +309,9 @@ fn record_skips(root: &Path, out: &mut Discovered) {
         .collect();
     if let Ok(rd) = std::fs::read_dir(root) {
         for ent in rd.flatten() {
+            if crate::cancel::requested() {
+                break;
+            }
             let name = ent.file_name().to_string_lossy().to_string();
             if name.starts_with('.') {
                 continue;
@@ -282,6 +329,13 @@ fn record_skips(root: &Path, out: &mut Discovered) {
             }
         }
     }
+    skip_dirs
+}
+
+fn record_skips(root: &Path, out: &mut Discovered) {
+    // Default-skipped directories are not visited by the walker: count their
+    // files (top-level and one level down, e.g. a workspace member's target/).
+    let skip_dirs = skipped_dirs_under(root);
     for (label, p) in &skip_dirs {
         let n = count_files_limited(p, 50_000);
         out.coverage.excluded += n;
@@ -442,6 +496,9 @@ fn count_files_limited(dir: &Path, limit: u32) -> u32 {
             continue;
         };
         for e in rd.flatten() {
+            if crate::cancel::requested() {
+                break;
+            }
             let Ok(ft) = e.file_type() else { continue };
             if ft.is_symlink() {
                 continue;

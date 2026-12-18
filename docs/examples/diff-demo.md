@@ -2,7 +2,7 @@
 
 - **Mode:** diff
 - **Base revision:** `HEAD`
-- **Tool:** VibeLint 0.1.0
+- **Tool:** VibeLint 0.2.0
 - **Coverage:** 4 analyzed, 0 failed, 30 excluded
 - **Summary:** 2 visible, 2 total, 2 introduced, 0 existing, 0 resolved, 0 unknown
 

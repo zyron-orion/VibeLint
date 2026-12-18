@@ -1,0 +1,1170 @@
+{
+  "schema_version": 1,
+  "dataset": "corpus",
+  "description": "Synthetic accuracy corpus with reviewed labels; functions have unique names per language project. Complexity labels list every function and mark the threshold decision at max_complexity=10 (strictly greater is a finding). Clone labels use function pairs; all pairs among clone candidates not listed as positive are negative. Dead labels cover eligible internal symbols only; public/exported symbols are out of scope and recorded as non-comparable when a tool reports them.",
+  "thresholds": {
+    "max_complexity": 10,
+    "min_clone_tokens": 20
+  },
+  "languages": {
+    "python": {
+      "project": "python",
+      "config": "vibelint.toml",
+      "raw_config": "vibelint.max1.toml",
+      "complexity": [
+        {
+          "file": "src/benchpy/complexity.py",
+          "function": "simple_bool",
+          "over_threshold": false,
+          "note": "boolean operators (and/or); Radon counts them, Ruff does not"
+        },
+        {
+          "file": "src/benchpy/complexity.py",
+          "function": "cond_ternary",
+          "over_threshold": false,
+          "note": "conditional expression; Radon counts it, Ruff does not"
+        },
+        {
+          "file": "src/benchpy/complexity.py",
+          "function": "loop_points",
+          "over_threshold": false,
+          "note": "for/while/if"
+        },
+        {
+          "file": "src/benchpy/complexity.py",
+          "function": "except_handlers",
+          "over_threshold": false,
+          "note": "two except handlers"
+        },
+        {
+          "file": "src/benchpy/complexity.py",
+          "function": "match_cases",
+          "over_threshold": false,
+          "note": "two non-wildcard case clauses"
+        },
+        {
+          "file": "src/benchpy/complexity.py",
+          "function": "outer_with_nested",
+          "over_threshold": false,
+          "note": "outer function only"
+        },
+        {
+          "file": "src/benchpy/complexity.py",
+          "function": "inner_branch",
+          "over_threshold": false,
+          "note": "loop plus branch"
+        },
+        {
+          "file": "src/benchpy/complexity.py",
+          "function": "comprehension_filter",
+          "over_threshold": false,
+          "note": "comprehension for/if; Radon counts the if, Ruff counts neither, VibeLint counts the for"
+        },
+        {
+          "file": "src/benchpy/complexity.py",
+          "function": "with_assert_for",
+          "over_threshold": false,
+          "note": "with/assert/for; with and assert are not decision points in most definitions"
+        },
+        {
+          "file": "src/benchpy/complexity.py",
+          "function": "lambda_factory",
+          "over_threshold": false,
+          "note": "lambda with ternary is not a separate function"
+        },
+        {
+          "file": "src/benchpy/complexity.py",
+          "function": "at_limit",
+          "over_threshold": false,
+          "note": "9 if statements => 10, boundary is not reported"
+        },
+        {
+          "file": "src/benchpy/complexity.py",
+          "function": "over_limit",
+          "over_threshold": true,
+          "note": "10 if statements => 11, reported"
+        },
+        {
+          "file": "src/benchpy/clones.py",
+          "function": "clone_alpha",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/clones.py",
+          "function": "clone_beta",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/clones.py",
+          "function": "clone_gamma",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/clones.py",
+          "function": "clone_delta",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/clones.py",
+          "function": "clone_epsilon",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/clones.py",
+          "function": "clone_changed_constant",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/clones.py",
+          "function": "tiny_pair_a",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/clones.py",
+          "function": "tiny_pair_b",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/clone_other.py",
+          "function": "clone_zeta",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/dead.py",
+          "function": "_unused_private",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/dead.py",
+          "function": "_used_helper",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/dead.py",
+          "function": "public_uses_helper",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/dead.py",
+          "function": "_callback_target",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/dead.py",
+          "function": "use_callback",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/dead.py",
+          "function": "_self_recursive",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/dead.py",
+          "function": "__init__",
+          "over_threshold": false,
+          "note": "Worker.__init__"
+        },
+        {
+          "file": "src/benchpy/dead.py",
+          "function": "__hidden",
+          "over_threshold": false,
+          "note": "Worker.__hidden"
+        },
+        {
+          "file": "src/benchpy/dead.py",
+          "function": "public_method",
+          "over_threshold": false,
+          "note": "Worker.public_method"
+        },
+        {
+          "file": "src/benchpy/dead.py",
+          "function": "_exported_by_all",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/dynamic_cases.py",
+          "function": "register",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/dynamic_cases.py",
+          "function": "_registered_handler",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/dynamic_cases.py",
+          "function": "dynamic_dispatch",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/dynamic_cases.py",
+          "function": "_dynamic_target",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/clones.py",
+          "function": "clone_exact_one",
+          "over_threshold": false
+        },
+        {
+          "file": "src/benchpy/clones.py",
+          "function": "clone_exact_two",
+          "over_threshold": false
+        }
+      ],
+      "clones": {
+        "candidates": [
+          "clones.py::clone_alpha",
+          "clones.py::clone_beta",
+          "clones.py::clone_gamma",
+          "clones.py::clone_delta",
+          "clones.py::clone_epsilon",
+          "clones.py::clone_changed_constant",
+          "clones.py::tiny_pair_a",
+          "clones.py::tiny_pair_b",
+          "clone_other.py::clone_zeta",
+          "clones.py::clone_exact_one",
+          "clones.py::clone_exact_two"
+        ],
+        "candidate_prefix": "src/benchpy/",
+        "positive_pairs": [
+          [
+            "clones.py::clone_alpha",
+            "clones.py::clone_beta"
+          ],
+          [
+            "clones.py::clone_alpha",
+            "clone_other.py::clone_zeta"
+          ],
+          [
+            "clones.py::clone_beta",
+            "clone_other.py::clone_zeta"
+          ],
+          [
+            "clones.py::clone_delta",
+            "clones.py::clone_epsilon"
+          ],
+          [
+            "clones.py::clone_exact_one",
+            "clones.py::clone_exact_two"
+          ]
+        ],
+        "negative_notes": {
+          "clone_gamma": "copy of clone_beta with > changed to >=",
+          "clone_changed_constant": "copy of clone_epsilon with threshold 3 changed to 4",
+          "tiny_pair_a/b": "below 20 significant tokens",
+          "clone_alpha/beta/zeta": "renamed parameters/locals and cross-file member"
+        },
+        "non_normalized_positive_pairs": [
+          [
+            "clones.py::clone_alpha",
+            "clones.py::clone_beta"
+          ],
+          [
+            "clones.py::clone_alpha",
+            "clone_other.py::clone_zeta"
+          ],
+          [
+            "clones.py::clone_beta",
+            "clone_other.py::clone_zeta"
+          ],
+          [
+            "clones.py::clone_delta",
+            "clones.py::clone_epsilon"
+          ]
+        ]
+      },
+      "dead_functions": [
+        {
+          "file": "src/benchpy/dead.py",
+          "function": "_unused_private",
+          "dead": true
+        },
+        {
+          "file": "src/benchpy/dead.py",
+          "function": "_used_helper",
+          "dead": false
+        },
+        {
+          "file": "src/benchpy/dead.py",
+          "function": "_callback_target",
+          "dead": false
+        },
+        {
+          "file": "src/benchpy/dead.py",
+          "function": "_self_recursive",
+          "dead": true
+        },
+        {
+          "file": "src/benchpy/dead.py",
+          "function": "_exported_by_all",
+          "dead": false
+        },
+        {
+          "file": "src/benchpy/dead.py",
+          "function": "__hidden",
+          "dead": true
+        },
+        {
+          "file": "src/benchpy/dynamic_cases.py",
+          "function": "_registered_handler",
+          "dead": false
+        },
+        {
+          "file": "src/benchpy/dynamic_cases.py",
+          "function": "_dynamic_target",
+          "dead": false
+        }
+      ],
+      "dead_files": [],
+      "out_of_scope_examples": [
+        "Python public functions and public methods (e.g. Worker.public_method)"
+      ]
+    },
+    "go": {
+      "project": "go",
+      "config": "vibelint.toml",
+      "raw_config": "vibelint.max1.toml",
+      "complexity": [
+        {
+          "file": "main.go",
+          "function": "main",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/complexity.go",
+          "function": "SimpleBool",
+          "over_threshold": false,
+          "note": "&&/|| counted"
+        },
+        {
+          "file": "internal/bench/complexity.go",
+          "function": "SwitchCommand",
+          "over_threshold": false,
+          "note": "two expression cases, default excluded"
+        },
+        {
+          "file": "internal/bench/complexity.go",
+          "function": "TypeSwitchValue",
+          "over_threshold": false,
+          "note": "two type cases"
+        },
+        {
+          "file": "internal/bench/complexity.go",
+          "function": "SelectChannel",
+          "over_threshold": false,
+          "note": "two communication cases"
+        },
+        {
+          "file": "internal/bench/complexity.go",
+          "function": "LoopsRange",
+          "over_threshold": false,
+          "note": "classic for, range for, if"
+        },
+        {
+          "file": "internal/bench/complexity.go",
+          "function": "ClosureOuter",
+          "over_threshold": false,
+          "note": "nested function literal excluded; gocyclo counts it"
+        },
+        {
+          "file": "internal/bench/complexity.go",
+          "function": "DeferClosure",
+          "over_threshold": false,
+          "note": "defer is not a decision point"
+        },
+        {
+          "file": "internal/bench/complexity.go",
+          "function": "AndOrChain",
+          "over_threshold": false,
+          "note": "three &&/|| operators"
+        },
+        {
+          "file": "internal/bench/complexity.go",
+          "function": "NestedSwitch",
+          "over_threshold": false,
+          "note": "switch case plus nested if"
+        },
+        {
+          "file": "internal/bench/complexity.go",
+          "function": "AtLimit",
+          "over_threshold": false,
+          "note": "9 if statements => 10, boundary is not reported"
+        },
+        {
+          "file": "internal/bench/complexity.go",
+          "function": "OverLimit",
+          "over_threshold": true,
+          "note": "10 if statements => 11, reported"
+        },
+        {
+          "file": "internal/bench/clones.go",
+          "function": "CloneAlpha",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/clones.go",
+          "function": "CloneBeta",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/clones.go",
+          "function": "CloneGamma",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/clones.go",
+          "function": "CloneDelta",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/clones.go",
+          "function": "CloneEpsilon",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/clones.go",
+          "function": "CloneChangedConstant",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/clones.go",
+          "function": "TinyPairA",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/clones.go",
+          "function": "TinyPairB",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/clone_other.go",
+          "function": "CloneZeta",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "unusedHelper",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "usedHelper",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "callbackTarget",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "apply",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "callbackUse",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "selfOnly",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "deferredTarget",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "deferUse",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "unusedMethod",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "ExportedMethod",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "RunDeadCases",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/run.go",
+          "function": "RunAll",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/clones.go",
+          "function": "CloneExactOne",
+          "over_threshold": false
+        },
+        {
+          "file": "internal/bench/clones.go",
+          "function": "CloneExactTwo",
+          "over_threshold": false
+        }
+      ],
+      "clones": {
+        "candidates": [
+          "clones.go::CloneAlpha",
+          "clones.go::CloneBeta",
+          "clones.go::CloneGamma",
+          "clones.go::CloneDelta",
+          "clones.go::CloneEpsilon",
+          "clones.go::CloneChangedConstant",
+          "clones.go::TinyPairA",
+          "clones.go::TinyPairB",
+          "clone_other.go::CloneZeta",
+          "clones.go::CloneExactOne",
+          "clones.go::CloneExactTwo"
+        ],
+        "candidate_prefix": "internal/bench/",
+        "positive_pairs": [
+          [
+            "clones.go::CloneAlpha",
+            "clones.go::CloneBeta"
+          ],
+          [
+            "clones.go::CloneAlpha",
+            "clone_other.go::CloneZeta"
+          ],
+          [
+            "clones.go::CloneBeta",
+            "clone_other.go::CloneZeta"
+          ],
+          [
+            "clones.go::CloneDelta",
+            "clones.go::CloneEpsilon"
+          ],
+          [
+            "clones.go::CloneExactOne",
+            "clones.go::CloneExactTwo"
+          ]
+        ],
+        "negative_notes": {
+          "CloneGamma": "operator > changed to >=",
+          "CloneChangedConstant": "threshold 3 changed to 4",
+          "TinyPairA/B": "below 20 significant tokens"
+        },
+        "non_normalized_positive_pairs": [
+          [
+            "clones.go::CloneAlpha",
+            "clones.go::CloneBeta"
+          ],
+          [
+            "clones.go::CloneAlpha",
+            "clone_other.go::CloneZeta"
+          ],
+          [
+            "clones.go::CloneBeta",
+            "clone_other.go::CloneZeta"
+          ],
+          [
+            "clones.go::CloneDelta",
+            "clones.go::CloneEpsilon"
+          ]
+        ]
+      },
+      "dead_functions": [
+        {
+          "file": "internal/bench/dead.go",
+          "function": "unusedHelper",
+          "dead": true
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "usedHelper",
+          "dead": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "callbackTarget",
+          "dead": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "apply",
+          "dead": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "callbackUse",
+          "dead": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "selfOnly",
+          "dead": true
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "deferredTarget",
+          "dead": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "deferUse",
+          "dead": false
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "unusedMethod",
+          "dead": true
+        },
+        {
+          "file": "internal/bench/dead.go",
+          "function": "RunDeadCases",
+          "dead": false
+        }
+      ],
+      "dead_files": [],
+      "out_of_scope_examples": [
+        "Exported Go functions/methods and types (only unexported functions/methods are eligible)"
+      ]
+    },
+    "java": {
+      "project": "java",
+      "config": "vibelint.toml",
+      "raw_config": "vibelint.max1.toml",
+      "complexity": [
+        {
+          "file": "src/main/java/bench/Complexity.java",
+          "function": "oneIf",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/Complexity.java",
+          "function": "switchCases",
+          "over_threshold": false,
+          "note": "two non-default labels"
+        },
+        {
+          "file": "src/main/java/bench/Complexity.java",
+          "function": "switchNestedIf",
+          "over_threshold": false,
+          "note": "switch label plus nested if"
+        },
+        {
+          "file": "src/main/java/bench/Complexity.java",
+          "function": "switchArrow",
+          "over_threshold": false,
+          "note": "if plus arrow cases; PMD counts constants in multi-constant label separately"
+        },
+        {
+          "file": "src/main/java/bench/Complexity.java",
+          "function": "switchExprAssign",
+          "over_threshold": false,
+          "note": "switch label plus ternary"
+        },
+        {
+          "file": "src/main/java/bench/Complexity.java",
+          "function": "loops",
+          "over_threshold": false,
+          "note": "for, enhanced for, while, do"
+        },
+        {
+          "file": "src/main/java/bench/Complexity.java",
+          "function": "boolOps",
+          "over_threshold": false,
+          "note": "PMD does not count &&/||; VibeLint does"
+        },
+        {
+          "file": "src/main/java/bench/Complexity.java",
+          "function": "ternary",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/Complexity.java",
+          "function": "tryCatch",
+          "over_threshold": false,
+          "note": "two catch clauses"
+        },
+        {
+          "file": "src/main/java/bench/Complexity.java",
+          "function": "lambdaInside",
+          "over_threshold": false,
+          "note": "lambda body excluded"
+        },
+        {
+          "file": "src/main/java/bench/Complexity.java",
+          "function": "anonymousClass",
+          "over_threshold": false,
+          "note": "anonymous class method body excluded from outer method"
+        },
+        {
+          "file": "src/main/java/bench/Complexity.java",
+          "function": "apply",
+          "over_threshold": false,
+          "note": "method of anonymous class; PMD reports it separately, VibeLint does not extract anonymous class methods"
+        },
+        {
+          "file": "src/main/java/bench/Complexity.java",
+          "function": "nestedSwitch",
+          "over_threshold": false,
+          "note": "nested switch labels"
+        },
+        {
+          "file": "src/main/java/bench/Complexity.java",
+          "function": "atLimit",
+          "over_threshold": false,
+          "note": "9 if statements => 10, boundary is not reported"
+        },
+        {
+          "file": "src/main/java/bench/Complexity.java",
+          "function": "overLimit",
+          "over_threshold": true,
+          "note": "10 if statements => 11, reported"
+        },
+        {
+          "file": "src/main/java/bench/Clones.java",
+          "function": "cloneAlpha",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/Clones.java",
+          "function": "cloneBeta",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/Clones.java",
+          "function": "cloneGamma",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/Clones.java",
+          "function": "cloneDelta",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/Clones.java",
+          "function": "cloneEpsilon",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/Clones.java",
+          "function": "cloneChangedConstant",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/Clones.java",
+          "function": "tinyPairA",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/Clones.java",
+          "function": "tinyPairB",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/CloneOther.java",
+          "function": "cloneZeta",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/DeadCases.java",
+          "function": "unusedPrivate",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/DeadCases.java",
+          "function": "usedPrivate",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/DeadCases.java",
+          "function": "callbackPrivate",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/DeadCases.java",
+          "function": "selfRecursive",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/DeadCases.java",
+          "function": "publicUnused",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/DeadCases.java",
+          "function": "run",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/Main.java",
+          "function": "main",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/Clones.java",
+          "function": "cloneExactOne",
+          "over_threshold": false
+        },
+        {
+          "file": "src/main/java/bench/Clones.java",
+          "function": "cloneExactTwo",
+          "over_threshold": false
+        }
+      ],
+      "clones": {
+        "candidates": [
+          "Clones.java::cloneAlpha",
+          "Clones.java::cloneBeta",
+          "Clones.java::cloneGamma",
+          "Clones.java::cloneDelta",
+          "Clones.java::cloneEpsilon",
+          "Clones.java::cloneChangedConstant",
+          "Clones.java::tinyPairA",
+          "Clones.java::tinyPairB",
+          "CloneOther.java::cloneZeta",
+          "Clones.java::cloneExactOne",
+          "Clones.java::cloneExactTwo"
+        ],
+        "candidate_prefix": "src/main/java/bench/",
+        "positive_pairs": [
+          [
+            "Clones.java::cloneAlpha",
+            "Clones.java::cloneBeta"
+          ],
+          [
+            "Clones.java::cloneAlpha",
+            "CloneOther.java::cloneZeta"
+          ],
+          [
+            "Clones.java::cloneBeta",
+            "CloneOther.java::cloneZeta"
+          ],
+          [
+            "Clones.java::cloneDelta",
+            "Clones.java::cloneEpsilon"
+          ],
+          [
+            "Clones.java::cloneExactOne",
+            "Clones.java::cloneExactTwo"
+          ]
+        ],
+        "negative_notes": {
+          "cloneGamma": "operator > changed to >=",
+          "cloneChangedConstant": "threshold 3 changed to 4",
+          "tinyPairA/B": "below 20 significant tokens"
+        },
+        "non_normalized_positive_pairs": [
+          [
+            "Clones.java::cloneAlpha",
+            "Clones.java::cloneBeta"
+          ],
+          [
+            "Clones.java::cloneAlpha",
+            "CloneOther.java::cloneZeta"
+          ],
+          [
+            "Clones.java::cloneBeta",
+            "CloneOther.java::cloneZeta"
+          ],
+          [
+            "Clones.java::cloneDelta",
+            "Clones.java::cloneEpsilon"
+          ]
+        ]
+      },
+      "dead_functions": [
+        {
+          "file": "src/main/java/bench/DeadCases.java",
+          "function": "unusedPrivate",
+          "dead": true
+        },
+        {
+          "file": "src/main/java/bench/DeadCases.java",
+          "function": "usedPrivate",
+          "dead": false
+        },
+        {
+          "file": "src/main/java/bench/DeadCases.java",
+          "function": "callbackPrivate",
+          "dead": false
+        },
+        {
+          "file": "src/main/java/bench/DeadCases.java",
+          "function": "selfRecursive",
+          "dead": true
+        }
+      ],
+      "dead_files": [],
+      "out_of_scope_examples": [
+        "public/package-private methods and constructors (e.g. publicUnused, run)"
+      ]
+    },
+    "javascript": {
+      "project": "js",
+      "config": "vibelint.toml",
+      "raw_config": "vibelint.max1.toml",
+      "complexity": [
+        {
+          "file": "src/complexity.ts",
+          "function": "simpleBool",
+          "over_threshold": false,
+          "note": "&&/||"
+        },
+        {
+          "file": "src/complexity.ts",
+          "function": "condTernary",
+          "over_threshold": false,
+          "note": "ternary"
+        },
+        {
+          "file": "src/complexity.ts",
+          "function": "switchCases",
+          "over_threshold": false,
+          "note": "two non-default cases"
+        },
+        {
+          "file": "src/complexity.ts",
+          "function": "loopPoints",
+          "over_threshold": false,
+          "note": "for, for-of, while, do-while"
+        },
+        {
+          "file": "src/complexity.ts",
+          "function": "tryCatchPoints",
+          "over_threshold": false,
+          "note": "if plus catch"
+        },
+        {
+          "file": "src/complexity.ts",
+          "function": "nestedHelperOuter",
+          "over_threshold": false,
+          "note": "nested function body excluded"
+        },
+        {
+          "file": "src/complexity.ts",
+          "function": "nestedHelper",
+          "over_threshold": false,
+          "note": "nested function body"
+        },
+        {
+          "file": "src/complexity.ts",
+          "function": "atLimit",
+          "over_threshold": false,
+          "note": "9 if statements => 10, boundary is not reported"
+        },
+        {
+          "file": "src/complexity.ts",
+          "function": "overLimit",
+          "over_threshold": true,
+          "note": "10 if statements => 11, reported"
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "cloneAlpha",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "cloneBeta",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "cloneGamma",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "cloneDelta",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "cloneEpsilon",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "cloneChangedConstant",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "tinyPairA",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "tinyPairB",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clone-other.ts",
+          "function": "cloneZeta",
+          "over_threshold": false
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "unusedLocal",
+          "over_threshold": false
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "usedLocal",
+          "over_threshold": false
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "callbackLocal",
+          "over_threshold": false
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "apply",
+          "over_threshold": false
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "selfLocal",
+          "over_threshold": false
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "runDeadCases",
+          "over_threshold": false
+        },
+        {
+          "file": "src/orphan.js",
+          "function": "orphanEntry",
+          "over_threshold": false
+        },
+        {
+          "file": "src/orphan-child.js",
+          "function": "helper",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "cloneExactOne",
+          "over_threshold": false
+        },
+        {
+          "file": "src/clones.ts",
+          "function": "cloneExactTwo",
+          "over_threshold": false
+        }
+      ],
+      "clones": {
+        "candidates": [
+          "clones.ts::cloneAlpha",
+          "clones.ts::cloneBeta",
+          "clones.ts::cloneGamma",
+          "clones.ts::cloneDelta",
+          "clones.ts::cloneEpsilon",
+          "clones.ts::cloneChangedConstant",
+          "clones.ts::tinyPairA",
+          "clones.ts::tinyPairB",
+          "clone-other.ts::cloneZeta",
+          "clones.ts::cloneExactOne",
+          "clones.ts::cloneExactTwo"
+        ],
+        "candidate_prefix": "src/",
+        "positive_pairs": [
+          [
+            "clones.ts::cloneAlpha",
+            "clones.ts::cloneBeta"
+          ],
+          [
+            "clones.ts::cloneAlpha",
+            "clone-other.ts::cloneZeta"
+          ],
+          [
+            "clones.ts::cloneBeta",
+            "clone-other.ts::cloneZeta"
+          ],
+          [
+            "clones.ts::cloneDelta",
+            "clones.ts::cloneEpsilon"
+          ],
+          [
+            "clones.ts::cloneExactOne",
+            "clones.ts::cloneExactTwo"
+          ]
+        ],
+        "negative_notes": {
+          "cloneGamma": "operator > changed to >=",
+          "cloneChangedConstant": "threshold 3 changed to 4",
+          "tinyPairA/B": "below 20 significant tokens"
+        },
+        "non_normalized_positive_pairs": [
+          [
+            "clones.ts::cloneAlpha",
+            "clones.ts::cloneBeta"
+          ],
+          [
+            "clones.ts::cloneAlpha",
+            "clone-other.ts::cloneZeta"
+          ],
+          [
+            "clones.ts::cloneBeta",
+            "clone-other.ts::cloneZeta"
+          ],
+          [
+            "clones.ts::cloneDelta",
+            "clones.ts::cloneEpsilon"
+          ]
+        ]
+      },
+      "dead_functions": [
+        {
+          "file": "src/dead.ts",
+          "function": "unusedLocal",
+          "dead": true
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "usedLocal",
+          "dead": false
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "callbackLocal",
+          "dead": false
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "apply",
+          "dead": false
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "selfLocal",
+          "dead": true
+        },
+        {
+          "file": "src/dead.ts",
+          "function": "runDeadCases",
+          "dead": false
+        }
+      ],
+      "dead_files": [
+        {
+          "file": "src/orphan.js",
+          "dead": true
+        },
+        {
+          "file": "src/orphan-child.js",
+          "dead": true
+        }
+      ],
+      "out_of_scope_examples": [
+        "exported symbols (Knip dead-file check is the only aligned reference for JavaScript dead code)"
+      ]
+    }
+  }
+}

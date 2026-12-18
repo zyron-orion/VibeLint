@@ -1,4 +1,4 @@
-//! Dependency rules: DEP001 (local runtime import cycles via strongly
+﻿//! Dependency rules: DEP001 (local runtime import cycles via strongly
 //! connected components) and DEP002 (potentially unused direct runtime
 //! packages in package.json).
 //!
@@ -195,6 +195,9 @@ pub fn rule_dep001(side: &SideAnalysis) -> Vec<Finding> {
             suggestion: "break the cycle by moving shared values into a third module that neither side imports back, or invert one dependency via dependency injection; then re-run to confirm the component is gone".to_string(),
         });
     }
+    findings.extend(crate::rules::langs_rules::dep001_python(side));
+    findings.extend(crate::rules::langs_rules::dep001_go(side));
+    findings.extend(crate::rules::langs_rules::dep001_java(side));
     findings
 }
 

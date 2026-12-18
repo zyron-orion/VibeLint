@@ -1,0 +1,4 @@
+internal/hold/dead.go:5:6: func unusedSpare is unused (U1000)
+internal/hold/dead.go:25:6: func selfCallLoop is unused (U1000)
+internal/hold/dead.go:41:6: type hiddenCounter is unused (U1000)
+internal/hold/dead.go:43:22: func hiddenCounter.spareMethod is unused (U1000)

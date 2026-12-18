@@ -1,0 +1,255 @@
+{
+  "formatVersion": 0,
+  "pmdVersion": "7.9.0",
+  "timestamp": "2026-12-18T22:44:35.924+03:30",
+  "files": [
+    {
+      "filename": "<PROJECT>/src/main/java/hold/HoldoutClones.java",
+      "violations": [
+        {
+          "beginline": 5,
+          "begincolumn": 23,
+          "endline": 5,
+          "endcolumn": 32,
+          "description": "The method \u0027pathAlpha(int[], int)\u0027 has a cyclomatic complexity of 4.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        },
+        {
+          "beginline": 20,
+          "begincolumn": 23,
+          "endline": 20,
+          "endcolumn": 31,
+          "description": "The method \u0027pathBeta(int[], int)\u0027 has a cyclomatic complexity of 4.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        },
+        {
+          "beginline": 35,
+          "begincolumn": 23,
+          "endline": 35,
+          "endcolumn": 32,
+          "description": "The method \u0027pathGamma(int[], int)\u0027 has a cyclomatic complexity of 4.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        },
+        {
+          "beginline": 50,
+          "begincolumn": 23,
+          "endline": 50,
+          "endcolumn": 41,
+          "description": "The method \u0027pathChangedLiteral(int[], int)\u0027 has a cyclomatic complexity of 4.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        },
+        {
+          "beginline": 65,
+          "begincolumn": 23,
+          "endline": 65,
+          "endcolumn": 32,
+          "description": "The method \u0027exactLeft(int[], int)\u0027 has a cyclomatic complexity of 4.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        },
+        {
+          "beginline": 83,
+          "begincolumn": 23,
+          "endline": 83,
+          "endcolumn": 33,
+          "description": "The method \u0027exactRight(int[], int)\u0027 has a cyclomatic complexity of 4.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        }
+      ]
+    },
+    {
+      "filename": "<PROJECT>/src/main/java/hold/HoldoutClonesOther.java",
+      "violations": [
+        {
+          "beginline": 4,
+          "begincolumn": 23,
+          "endline": 4,
+          "endcolumn": 31,
+          "description": "The method \u0027pathZeta(int[], int)\u0027 has a cyclomatic complexity of 4.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        }
+      ]
+    },
+    {
+      "filename": "<PROJECT>/src/main/java/hold/HoldoutComplexity.java",
+      "violations": [
+        {
+          "beginline": 5,
+          "begincolumn": 23,
+          "endline": 5,
+          "endcolumn": 36,
+          "description": "The method \u0027ternaryChoice(boolean)\u0027 has a cyclomatic complexity of 2.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        },
+        {
+          "beginline": 9,
+          "begincolumn": 23,
+          "endline": 9,
+          "endcolumn": 36,
+          "description": "The method \u0027loopAndBranch(int)\u0027 has a cyclomatic complexity of 4.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        },
+        {
+          "beginline": 22,
+          "begincolumn": 23,
+          "endline": 22,
+          "endcolumn": 38,
+          "description": "The method \u0027boundaryAtLimit(int)\u0027 has a cyclomatic complexity of 10.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        },
+        {
+          "beginline": 36,
+          "begincolumn": 23,
+          "endline": 36,
+          "endcolumn": 40,
+          "description": "The method \u0027boundaryOverLimit(int)\u0027 has a cyclomatic complexity of 11.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        }
+      ]
+    },
+    {
+      "filename": "<PROJECT>/src/main/java/hold/HoldoutDead.java",
+      "violations": [
+        {
+          "beginline": 6,
+          "begincolumn": 24,
+          "endline": 6,
+          "endcolumn": 37,
+          "description": "Avoid unused private methods such as \u0027unusedPrivate(int)\u0027.",
+          "rule": "UnusedPrivateMethod",
+          "ruleset": "Best Practices",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_bestpractices.html#unusedprivatemethod"
+        },
+        {
+          "beginline": 6,
+          "begincolumn": 24,
+          "endline": 6,
+          "endcolumn": 37,
+          "description": "The method \u0027unusedPrivate(int)\u0027 has a cyclomatic complexity of 1.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        },
+        {
+          "beginline": 10,
+          "begincolumn": 24,
+          "endline": 10,
+          "endcolumn": 35,
+          "description": "The method \u0027usedPrivate(int)\u0027 has a cyclomatic complexity of 1.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        },
+        {
+          "beginline": 14,
+          "begincolumn": 24,
+          "endline": 14,
+          "endcolumn": 39,
+          "description": "The method \u0027callbackPrivate(int)\u0027 has a cyclomatic complexity of 1.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        },
+        {
+          "beginline": 18,
+          "begincolumn": 24,
+          "endline": 18,
+          "endcolumn": 37,
+          "description": "Avoid unused private methods such as \u0027selfRecursive(int)\u0027.",
+          "rule": "UnusedPrivateMethod",
+          "ruleset": "Best Practices",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_bestpractices.html#unusedprivatemethod"
+        },
+        {
+          "beginline": 18,
+          "begincolumn": 24,
+          "endline": 18,
+          "endcolumn": 37,
+          "description": "The method \u0027selfRecursive(int)\u0027 has a cyclomatic complexity of 2.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        },
+        {
+          "beginline": 25,
+          "begincolumn": 23,
+          "endline": 25,
+          "endcolumn": 35,
+          "description": "The method \u0027publicUnused()\u0027 has a cyclomatic complexity of 1.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        },
+        {
+          "beginline": 29,
+          "begincolumn": 23,
+          "endline": 29,
+          "endcolumn": 30,
+          "description": "The method \u0027deadRun()\u0027 has a cyclomatic complexity of 1.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        }
+      ]
+    },
+    {
+      "filename": "<PROJECT>/src/main/java/hold/Main.java",
+      "violations": [
+        {
+          "beginline": 4,
+          "begincolumn": 24,
+          "endline": 4,
+          "endcolumn": 28,
+          "description": "The method \u0027main(String[])\u0027 has a cyclomatic complexity of 1.",
+          "rule": "CyclomaticComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.9.0/pmd_rules_java_design.html#cyclomaticcomplexity"
+        }
+      ]
+    }
+  ],
+  "suppressedViolations": [],
+  "processingErrors": [],
+  "configurationErrors": []
+}

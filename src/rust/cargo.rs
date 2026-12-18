@@ -83,7 +83,7 @@ pub struct CargoPackage {
     pub dir: String,
     pub name: String,
     pub targets: Vec<TargetRoot>,
-    /// Runtime dependency package names â†’ normalized crate identifiers.
+    /// Runtime dependency package names → normalized crate identifiers.
     pub dependency_names: BTreeMap<String, String>,
     pub dev_dependency_names: BTreeMap<String, String>,
     /// True when the manifest lists at least one `[[bin]]` or has a src/main.rs.

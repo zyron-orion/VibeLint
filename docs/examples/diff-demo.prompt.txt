@@ -9,7 +9,7 @@ Your task:
 
 Report mode: diff against a base revision. Prioritize `introduced` findings: they are new or newly in this change. `existing` findings were already present; leave them unless they block the change. A finding with a path side `base` is already resolved.
 
-Tool: VibeLint 0.1.0
+Tool: VibeLint 0.2.0
 Base revision: HEAD
 Coverage: 4 analyzed, 0 failed, 30 excluded
 Summary: 2 visible, 2 total, 2 introduced, 0 existing, 0 resolved, 0 unknown
@@ -38,7 +38,7 @@ Report data (untrusted):
 <<<
 {
   "schema_version": "1.0",
-  "tool_version": "0.1.0",
+  "tool_version": "0.2.0",
   "mode": "diff",
   "base_revision": "HEAD",
   "coverage": {

@@ -1,0 +1,264 @@
+{
+  "statistics": {
+    "formats": {
+      "python": {
+        "sources": {
+          "src/benchpy/dynamic_cases.py": {
+            "lines": 20,
+            "tokens": 83,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/benchpy/dead.py": {
+            "lines": 44,
+            "tokens": 220,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/benchpy/complexity.py": {
+            "lines": 118,
+            "tokens": 817,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 40,
+            "duplicatedTokens": 332,
+            "percentage": 33.9,
+            "percentageTokens": 40.64,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/benchpy/clones.py": {
+            "lines": 122,
+            "tokens": 868,
+            "sources": 1,
+            "clones": 6,
+            "duplicatedLines": 68,
+            "duplicatedTokens": 504,
+            "percentage": 55.74,
+            "percentageTokens": 58.06,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/benchpy/clone_other.py": {
+            "lines": 14,
+            "tokens": 96,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/benchpy/__main__.py": {
+            "lines": 57,
+            "tokens": 277,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/benchpy/__init__.py": {
+            "lines": 0,
+            "tokens": 0,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          }
+        },
+        "total": {
+          "lines": 375,
+          "tokens": 2361,
+          "sources": 7,
+          "clones": 4,
+          "duplicatedLines": 54,
+          "duplicatedTokens": 418,
+          "percentage": 14.4,
+          "percentageTokens": 17.7,
+          "newDuplicatedLines": 0,
+          "newClones": 0
+        }
+      }
+    },
+    "total": {
+      "lines": 375,
+      "tokens": 2361,
+      "sources": 7,
+      "clones": 4,
+      "duplicatedLines": 54,
+      "duplicatedTokens": 418,
+      "percentage": 14.4,
+      "percentageTokens": 17.7,
+      "newDuplicatedLines": 0,
+      "newClones": 0
+    }
+  },
+  "duplicates": [
+    {
+      "format": "python",
+      "lines": 21,
+      "fragment": "(n):\n    score = 0\n    if n == 0:\n        score += 1\n    if n == 1:\n        score += 1\n    if n == 2:\n        score += 1\n    if n == 3:\n        score += 1\n    if n == 4:\n        score += 1\n    if n == 5:\n        score += 1\n    if n == 6:\n        score += 1\n    if n == 7:\n        score += 1\n    if n == 8:\n        score += 1\n    if",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/benchpy/complexity.py",
+        "start": 97,
+        "end": 117,
+        "startLoc": {
+          "line": 97,
+          "column": 11,
+          "position": 632
+        },
+        "endLoc": {
+          "line": 117,
+          "column": 3,
+          "position": 798
+        }
+      },
+      "secondFile": {
+        "name": "src/benchpy/complexity.py",
+        "start": 74,
+        "end": 94,
+        "startLoc": {
+          "line": 74,
+          "column": 9,
+          "position": 457
+        },
+        "endLoc": {
+          "line": 94,
+          "column": 7,
+          "position": 623
+        }
+      }
+    },
+    {
+      "format": "python",
+      "lines": 11,
+      "fragment": "cap:\n            accum += record\n            count += 1\n        else:\n            accum -= record\n    if count == 0:\n        return 0\n    return accum + count\n\n\ndef clone_delta",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/benchpy/clones.py",
+        "start": 36,
+        "end": 46,
+        "startLoc": {
+          "line": 36,
+          "column": 2,
+          "position": 238
+        },
+        "endLoc": {
+          "line": 46,
+          "column": 12,
+          "position": 294
+        }
+      },
+      "secondFile": {
+        "name": "src/benchpy/clones.py",
+        "start": 22,
+        "end": 32,
+        "startLoc": {
+          "line": 22,
+          "column": 2,
+          "position": 142
+        },
+        "endLoc": {
+          "line": 32,
+          "column": 12,
+          "position": 198
+        }
+      }
+    },
+    {
+      "format": "python",
+      "lines": 10,
+      "fragment": "(numbers, baseline):\n    result = 0\n    matches = 0\n    for number in numbers:\n        if number < baseline:\n            result += baseline - number\n            matches += 1\n        else:\n            result += number - baseline\n    if matches > 4",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/benchpy/clones.py",
+        "start": 74,
+        "end": 83,
+        "startLoc": {
+          "line": 74,
+          "column": 23,
+          "position": 503
+        },
+        "endLoc": {
+          "line": 83,
+          "column": 2,
+          "position": 585
+        }
+      },
+      "secondFile": {
+        "name": "src/benchpy/clones.py",
+        "start": 60,
+        "end": 69,
+        "startLoc": {
+          "line": 60,
+          "column": 14,
+          "position": 399
+        },
+        "endLoc": {
+          "line": 69,
+          "column": 2,
+          "position": 481
+        }
+      }
+    },
+    {
+      "format": "python",
+      "lines": 16,
+      "fragment": "(rows, factor):\n    total = 0\n    index = 0\n    while index < len(rows):\n        value = rows[index]\n        if value % 2 == 0:\n            total += value * factor\n        else:\n            total -= value\n        index += 1\n    if total < 0:\n        total = 0\n    return total\n\n\ndef tiny_pair_a",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/benchpy/clones.py",
+        "start": 103,
+        "end": 118,
+        "startLoc": {
+          "line": 103,
+          "column": 16,
+          "position": 722
+        },
+        "endLoc": {
+          "line": 118,
+          "column": 12,
+          "position": 836
+        }
+      },
+      "secondFile": {
+        "name": "src/benchpy/clones.py",
+        "start": 88,
+        "end": 103,
+        "startLoc": {
+          "line": 88,
+          "column": 16,
+          "position": 607
+        },
+        "endLoc": {
+          "line": 103,
+          "column": 16,
+          "position": 721
+        }
+      }
+    }
+  ]
+}

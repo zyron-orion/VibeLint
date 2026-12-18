@@ -1,0 +1,1207 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.2.0",
+  "mode": "scan",
+  "base_revision": null,
+  "coverage": {
+    "analyzed": 7,
+    "excluded": 0,
+    "failed": 0,
+    "languages": {
+      "go": 6
+    },
+    "unsupported": [
+      {
+        "path": "go.mod",
+        "reason": "supported-for-evidence file (manifest or framework config); no source rules apply"
+      },
+      {
+        "path": "vibelint.max1.toml",
+        "reason": "not a supported source or manifest file"
+      },
+      {
+        "path": "vibelint.toml",
+        "reason": "not a supported source or manifest file"
+      }
+    ]
+  },
+  "summary": {
+    "total": 28,
+    "visible": 28,
+    "introduced": 0,
+    "existing": 0,
+    "resolved": 0,
+    "unknown": 0,
+    "by_rule": {
+      "CPLX001": 22,
+      "DEAD002": 3,
+      "DUP001": 3
+    },
+    "by_severity": {
+      "low": 25,
+      "medium": 3
+    }
+  },
+  "findings": [
+    {
+      "id": "VL-7535c0ced1ef",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `CloneZeta` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "internal/bench/clone_other.go",
+        "side": "current",
+        "line": 5,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`CloneZeta` in scope `bench.bench.CloneZeta`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "CloneZeta@bench.bench.CloneZeta"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-32cd35118047",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `CloneAlpha` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "internal/bench/clones.go",
+        "side": "current",
+        "line": 5,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`CloneAlpha` in scope `bench.bench.CloneAlpha`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "CloneAlpha@bench.bench.CloneAlpha"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-8829d1005f05",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `CloneBeta` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "internal/bench/clones.go",
+        "side": "current",
+        "line": 22,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`CloneBeta` in scope `bench.bench.CloneBeta`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "CloneBeta@bench.bench.CloneBeta"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-077a214cf3d3",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `CloneGamma` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "internal/bench/clones.go",
+        "side": "current",
+        "line": 39,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`CloneGamma` in scope `bench.bench.CloneGamma`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "CloneGamma@bench.bench.CloneGamma"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-5481eebc7523",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `CloneDelta` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "internal/bench/clones.go",
+        "side": "current",
+        "line": 56,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`CloneDelta` in scope `bench.bench.CloneDelta`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "CloneDelta@bench.bench.CloneDelta"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-37a3152c8695",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `CloneEpsilon` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "internal/bench/clones.go",
+        "side": "current",
+        "line": 73,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`CloneEpsilon` in scope `bench.bench.CloneEpsilon`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "CloneEpsilon@bench.bench.CloneEpsilon"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-5d0c4e2216bb",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `CloneChangedConstant` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "internal/bench/clones.go",
+        "side": "current",
+        "line": 90,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`CloneChangedConstant` in scope `bench.bench.CloneChangedConstant`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "CloneChangedConstant@bench.bench.CloneChangedConstant"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-25dbad042ef0",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `CloneExactOne` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "internal/bench/clones.go",
+        "side": "current",
+        "line": 107,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`CloneExactOne` in scope `bench.bench.CloneExactOne`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "CloneExactOne@bench.bench.CloneExactOne"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-99438a52d83c",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `CloneExactTwo` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "internal/bench/clones.go",
+        "side": "current",
+        "line": 125,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`CloneExactTwo` in scope `bench.bench.CloneExactTwo`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "CloneExactTwo@bench.bench.CloneExactTwo"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-559da2d8928f",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `SimpleBool` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "internal/bench/complexity.go",
+        "side": "current",
+        "line": 5,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`SimpleBool` in scope `bench.bench.SimpleBool`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "SimpleBool@bench.bench.SimpleBool"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-7dabd8c082fe",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `SwitchCommand` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "internal/bench/complexity.go",
+        "side": "current",
+        "line": 9,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`SwitchCommand` in scope `bench.bench.SwitchCommand`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "SwitchCommand@bench.bench.SwitchCommand"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-b9ce5272d8b2",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `TypeSwitchValue` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "internal/bench/complexity.go",
+        "side": "current",
+        "line": 20,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`TypeSwitchValue` in scope `bench.bench.TypeSwitchValue`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "TypeSwitchValue@bench.bench.TypeSwitchValue"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-890ea347c73a",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `SelectChannel` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "internal/bench/complexity.go",
+        "side": "current",
+        "line": 30,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`SelectChannel` in scope `bench.bench.SelectChannel`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "SelectChannel@bench.bench.SelectChannel"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-7dc8a036d09c",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `LoopsRange` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "internal/bench/complexity.go",
+        "side": "current",
+        "line": 41,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`LoopsRange` in scope `bench.bench.LoopsRange`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "LoopsRange@bench.bench.LoopsRange"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-50a4da6b0f69",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `ClosureOuter` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "internal/bench/complexity.go",
+        "side": "current",
+        "line": 54,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`ClosureOuter` in scope `bench.bench.ClosureOuter`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "ClosureOuter@bench.bench.ClosureOuter"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-fe96c90775d9",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `DeferClosure` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "internal/bench/complexity.go",
+        "side": "current",
+        "line": 67,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`DeferClosure` in scope `bench.bench.DeferClosure`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "DeferClosure@bench.bench.DeferClosure"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-faafcc635483",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `AndOrChain` has cyclomatic complexity 4 (limit 1)",
+      "location": {
+        "path": "internal/bench/complexity.go",
+        "side": "current",
+        "line": 75,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 4 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`AndOrChain` in scope `bench.bench.AndOrChain`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "AndOrChain@bench.bench.AndOrChain"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-6a17dd07503d",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `NestedSwitch` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "internal/bench/complexity.go",
+        "side": "current",
+        "line": 79,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`NestedSwitch` in scope `bench.bench.NestedSwitch`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "NestedSwitch@bench.bench.NestedSwitch"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-32f62a4c51c8",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `AtLimit` has cyclomatic complexity 10 (limit 1)",
+      "location": {
+        "path": "internal/bench/complexity.go",
+        "side": "current",
+        "line": 91,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 10 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`AtLimit` in scope `bench.bench.AtLimit`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "AtLimit@bench.bench.AtLimit"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-93c906e7e3ca",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `OverLimit` has cyclomatic complexity 11 (limit 1)",
+      "location": {
+        "path": "internal/bench/complexity.go",
+        "side": "current",
+        "line": 123,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 11 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`OverLimit` in scope `bench.bench.OverLimit`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "OverLimit@bench.bench.OverLimit"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-a28173c4b79f",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `selfOnly` has cyclomatic complexity 2 (limit 1)",
+      "location": {
+        "path": "internal/bench/dead.go",
+        "side": "current",
+        "line": 25,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 2 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`selfOnly` in scope `bench.bench.selfOnly`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "selfOnly@bench.bench.selfOnly"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-a5bd9122f601",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `RunAll` has cyclomatic complexity 3 (limit 1)",
+      "location": {
+        "path": "internal/bench/run.go",
+        "side": "current",
+        "line": 6,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 3 (threshold: strictly above 1 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "function",
+          "detail": "`RunAll` in scope `bench.bench.RunAll`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "RunAll@bench.bench.RunAll"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-987d264f4217",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "unexported Go function `unusedHelper` in `internal/bench/dead.go` has no references in package `example.com/benchgo/internal/bench`",
+      "location": {
+        "path": "internal/bench/dead.go",
+        "side": "current",
+        "line": 5,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "package-level function `unusedHelper` is unexported (lowercase)"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in package `example.com/benchgo/internal/bench` (5 file(s))"
+        },
+        {
+          "kind": "scope",
+          "detail": "package `example.com/benchgo/internal/bench` incl. `_test.go` files; interface satisfaction and exported API protect names"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "method values, deferred/go calls and selectors count as uses; self-recursion does not count"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "symbol",
+          "detail": "bench.unusedHelper"
+        }
+      ],
+      "suggestion": "search for `unusedHelper` across the package including test files and build-tagged files; if nothing calls it, delete it"
+    },
+    {
+      "id": "VL-ac8e16e5d6ae",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "unexported Go function `selfOnly` in `internal/bench/dead.go` has no references in package `example.com/benchgo/internal/bench`",
+      "location": {
+        "path": "internal/bench/dead.go",
+        "side": "current",
+        "line": 25,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "package-level function `selfOnly` is unexported (lowercase)"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in package `example.com/benchgo/internal/bench` (5 file(s))"
+        },
+        {
+          "kind": "scope",
+          "detail": "package `example.com/benchgo/internal/bench` incl. `_test.go` files; interface satisfaction and exported API protect names"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "method values, deferred/go calls and selectors count as uses; self-recursion does not count"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "symbol",
+          "detail": "bench.selfOnly"
+        }
+      ],
+      "suggestion": "search for `selfOnly` across the package including test files and build-tagged files; if nothing calls it, delete it"
+    },
+    {
+      "id": "VL-0b11b578c62e",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "unexported Go method `unusedMethod` in `internal/bench/dead.go` has no references in package `example.com/benchgo/internal/bench`",
+      "location": {
+        "path": "internal/bench/dead.go",
+        "side": "current",
+        "line": 43,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "method `unusedMethod` on `hiddenWorker` is unexported (lowercase) and not part of any interface found in the scan"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in package `example.com/benchgo/internal/bench` (5 file(s))"
+        },
+        {
+          "kind": "scope",
+          "detail": "package `example.com/benchgo/internal/bench` incl. `_test.go` files; interface satisfaction and exported API protect names"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "method values, deferred/go calls and selectors count as uses; self-recursion does not count"
+        },
+        {
+          "kind": "language",
+          "detail": "go"
+        },
+        {
+          "kind": "symbol",
+          "detail": "(hiddenWorker).unusedMethod"
+        }
+      ],
+      "suggestion": "search for `unusedMethod` across the package including test files and build-tagged files; if nothing calls it, delete it"
+    },
+    {
+      "id": "VL-989d91d83bc5",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "3 functions share a structural match: `CloneZeta` (internal/bench/clone_other.go), `CloneAlpha` (internal/bench/clones.go), `CloneBeta` (internal/bench/clones.go)",
+      "location": {
+        "path": "internal/bench/clone_other.go",
+        "side": "current",
+        "line": 5,
+        "column": 1
+      },
+      "related_locations": [
+        {
+          "path": "internal/bench/clones.go",
+          "side": "current",
+          "line": 5,
+          "column": 1
+        },
+        {
+          "path": "internal/bench/clones.go",
+          "side": "current",
+          "line": 22,
+          "column": 1
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "3 functions share the same canonical token sequence (hash a863af17187b, 3 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "35 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "go"
+        },
+        {
+          "kind": "members",
+          "detail": "internal/bench/clone_other.go:5:1, internal/bench/clones.go:5:1, internal/bench/clones.go:22:1"
+        },
+        {
+          "kind": "group-key",
+          "detail": "go:b834725cc5e0f1778ec33d2fec0faa43579d1551df9bdfe884a8dab9ce7d0085"
+        },
+        {
+          "kind": "symbol",
+          "detail": "CloneZeta"
+        },
+        {
+          "kind": "symbol",
+          "detail": "CloneAlpha"
+        },
+        {
+          "kind": "symbol",
+          "detail": "CloneBeta"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    },
+    {
+      "id": "VL-bbf7c530f12e",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "2 functions share a structural match: `CloneDelta` (internal/bench/clones.go), `CloneEpsilon` (internal/bench/clones.go)",
+      "location": {
+        "path": "internal/bench/clones.go",
+        "side": "current",
+        "line": 56,
+        "column": 1
+      },
+      "related_locations": [
+        {
+          "path": "internal/bench/clones.go",
+          "side": "current",
+          "line": 73,
+          "column": 1
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "2 functions share the same canonical token sequence (hash b0d50f36e434, 2 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "39 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "go"
+        },
+        {
+          "kind": "members",
+          "detail": "internal/bench/clones.go:56:1, internal/bench/clones.go:73:1"
+        },
+        {
+          "kind": "group-key",
+          "detail": "go:c0fffc4a2227be1337c21d4644145b3ffd4601ddeddfa51345812912bdc44628"
+        },
+        {
+          "kind": "symbol",
+          "detail": "CloneDelta"
+        },
+        {
+          "kind": "symbol",
+          "detail": "CloneEpsilon"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    },
+    {
+      "id": "VL-813a35664cf2",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "2 functions share a structural match: `CloneExactOne` (internal/bench/clones.go), `CloneExactTwo` (internal/bench/clones.go)",
+      "location": {
+        "path": "internal/bench/clones.go",
+        "side": "current",
+        "line": 107,
+        "column": 1
+      },
+      "related_locations": [
+        {
+          "path": "internal/bench/clones.go",
+          "side": "current",
+          "line": 125,
+          "column": 1
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "2 functions share the same canonical token sequence (hash ef2bcf16fdb2, 2 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "43 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "go"
+        },
+        {
+          "kind": "members",
+          "detail": "internal/bench/clones.go:107:1, internal/bench/clones.go:125:1"
+        },
+        {
+          "kind": "group-key",
+          "detail": "go:3a8b774e57c7edf64ca3966e3f72df669b73a42264ee5b764d1fc87768acf45f"
+        },
+        {
+          "kind": "symbol",
+          "detail": "CloneExactOne"
+        },
+        {
+          "kind": "symbol",
+          "detail": "CloneExactTwo"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    }
+  ],
+  "diagnostics": []
+}

@@ -1,0 +1,334 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.2.0",
+  "mode": "scan",
+  "base_revision": null,
+  "coverage": {
+    "analyzed": 8,
+    "excluded": 0,
+    "failed": 0,
+    "languages": {
+      "python": 7
+    },
+    "unsupported": [
+      {
+        "path": "pyproject.toml",
+        "reason": "supported-for-evidence file (manifest or framework config); no source rules apply"
+      },
+      {
+        "path": "vibelint.max1.toml",
+        "reason": "not a supported source or manifest file"
+      },
+      {
+        "path": "vibelint.toml",
+        "reason": "not a supported source or manifest file"
+      }
+    ]
+  },
+  "summary": {
+    "total": 6,
+    "visible": 6,
+    "introduced": 0,
+    "existing": 0,
+    "resolved": 0,
+    "unknown": 0,
+    "by_rule": {
+      "CPLX001": 1,
+      "DEAD002": 3,
+      "DUP001": 2
+    },
+    "by_severity": {
+      "low": 4,
+      "medium": 2
+    }
+  },
+  "findings": [
+    {
+      "id": "VL-8266efed8f08",
+      "rule_id": "CPLX001",
+      "category": "complexity",
+      "severity": "low",
+      "confidence": "high",
+      "status": "current",
+      "message": "function `boundary_over_limit` has cyclomatic complexity 11 (limit 10)",
+      "location": {
+        "path": "src/holdpy/complexity.py",
+        "side": "current",
+        "line": 41,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "complexity",
+          "detail": "cyclomatic score 11 (threshold: strictly above 10 is reported)"
+        },
+        {
+          "kind": "counting",
+          "detail": "1 + if + loops + catch + conditional expressions + non-default switch cases + non-fallback match arms + short-circuit && / ||; nested function bodies excluded"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "function",
+          "detail": "`boundary_over_limit` in scope `holdpy.complexity.boundary_over_limit`"
+        },
+        {
+          "kind": "symbol",
+          "detail": "boundary_over_limit@holdpy.complexity.boundary_over_limit"
+        }
+      ],
+      "suggestion": "extract well-named branches into small helper functions or replace nested conditionals with early returns; then re-run the scan to confirm the score is at or below the limit"
+    },
+    {
+      "id": "VL-a6657ccccca8",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private Python function `_rounds_up` in `src/holdpy/dead.py` has no references in its package",
+      "location": {
+        "path": "src/holdpy/dead.py",
+        "side": "current",
+        "line": 4,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "module-level function with a leading underscore (internal by convention)"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in module `src/holdpy/dead.py` and package `src/holdpy`"
+        },
+        {
+          "kind": "scope",
+          "detail": "reachable files of package `src/holdpy`; dynamic lookups (getattr/globals/importlib) taint the package and suppress claims"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "direct calls, attribute calls, function values and imports of the name count as uses; decorators that register handlers protect the function; self-recursion does not count"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "symbol",
+          "detail": "holdpy.dead._rounds_up"
+        }
+      ],
+      "suggestion": "search for `_rounds_up` in strings, decorators and getattr calls across the package; if nothing uses it, delete it"
+    },
+    {
+      "id": "VL-c20096f0d6cd",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private Python function `_tail_helper` in `src/holdpy/dead.py` has no references in its package",
+      "location": {
+        "path": "src/holdpy/dead.py",
+        "side": "current",
+        "line": 37,
+        "column": 1
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "module-level function with a leading underscore (internal by convention)"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in module `src/holdpy/dead.py` and package `src/holdpy`"
+        },
+        {
+          "kind": "scope",
+          "detail": "reachable files of package `src/holdpy`; dynamic lookups (getattr/globals/importlib) taint the package and suppress claims"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "direct calls, attribute calls, function values and imports of the name count as uses; decorators that register handlers protect the function; self-recursion does not count"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "symbol",
+          "detail": "holdpy.dead._tail_helper"
+        }
+      ],
+      "suggestion": "search for `_tail_helper` in strings, decorators and getattr calls across the package; if nothing uses it, delete it"
+    },
+    {
+      "id": "VL-cf6c771ad1e4",
+      "rule_id": "DEAD002",
+      "category": "dead",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "current",
+      "message": "private Python method `__hidden` in `src/holdpy/dead.py` has no references in its package",
+      "location": {
+        "path": "src/holdpy/dead.py",
+        "side": "current",
+        "line": 51,
+        "column": 5
+      },
+      "related_locations": [],
+      "evidence": [
+        {
+          "kind": "visibility",
+          "detail": "name-mangled private method (`__name`, not dunder)"
+        },
+        {
+          "kind": "references",
+          "detail": "0 resolved references in class `Counter` and its module"
+        },
+        {
+          "kind": "scope",
+          "detail": "reachable files of package `src/holdpy`; dynamic lookups (getattr/globals/importlib) taint the package and suppress claims"
+        },
+        {
+          "kind": "excluded-evidence",
+          "detail": "direct calls, attribute calls, function values and imports of the name count as uses; decorators that register handlers protect the function; self-recursion does not count"
+        },
+        {
+          "kind": "language",
+          "detail": "python"
+        },
+        {
+          "kind": "symbol",
+          "detail": "holdpy.dead.Counter.__hidden"
+        }
+      ],
+      "suggestion": "search for `__hidden` in strings, decorators and getattr calls across the package; if nothing uses it, delete it"
+    },
+    {
+      "id": "VL-8c3b982efdbf",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "3 functions share a structural match: `path_zeta` (src/holdpy/clone_other.py), `path_alpha` (src/holdpy/clones.py), `path_beta` (src/holdpy/clones.py)",
+      "location": {
+        "path": "src/holdpy/clone_other.py",
+        "side": "current",
+        "line": 4,
+        "column": 1
+      },
+      "related_locations": [
+        {
+          "path": "src/holdpy/clones.py",
+          "side": "current",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "path": "src/holdpy/clones.py",
+          "side": "current",
+          "line": 16,
+          "column": 1
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "3 functions share the same canonical token sequence (hash a719cbfb58c9, 3 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "29 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "python"
+        },
+        {
+          "kind": "members",
+          "detail": "src/holdpy/clone_other.py:4:1, src/holdpy/clones.py:4:1, src/holdpy/clones.py:16:1"
+        },
+        {
+          "kind": "group-key",
+          "detail": "python:9fbca45a56c152f2f6a133d26f3d306a1525344bceadd8eb5e6bab0231a2a9b1"
+        },
+        {
+          "kind": "symbol",
+          "detail": "path_zeta"
+        },
+        {
+          "kind": "symbol",
+          "detail": "path_alpha"
+        },
+        {
+          "kind": "symbol",
+          "detail": "path_beta"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    },
+    {
+      "id": "VL-b475d88d233a",
+      "rule_id": "DUP001",
+      "category": "duplicates",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "current",
+      "message": "2 functions share a structural match: `exact_left` (src/holdpy/clones.py), `exact_right` (src/holdpy/clones.py)",
+      "location": {
+        "path": "src/holdpy/clones.py",
+        "side": "current",
+        "line": 52,
+        "column": 1
+      },
+      "related_locations": [
+        {
+          "path": "src/holdpy/clones.py",
+          "side": "current",
+          "line": 67,
+          "column": 1
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "structural match",
+          "detail": "2 functions share the same canonical token sequence (hash 844a8e51cc93, 2 verified members); behavior may differ: this is a structural match, not proof of identical behavior"
+        },
+        {
+          "kind": "tokens",
+          "detail": "44 significant body tokens (minimum 20); bound names, formatting and comments are normalized away"
+        },
+        {
+          "kind": "language-family",
+          "detail": "python"
+        },
+        {
+          "kind": "members",
+          "detail": "src/holdpy/clones.py:52:1, src/holdpy/clones.py:67:1"
+        },
+        {
+          "kind": "group-key",
+          "detail": "python:90b08cc3b657f4a1e9d60ba3942d47e8743c2a33b3bde1fa11f7b28a77998d4b"
+        },
+        {
+          "kind": "symbol",
+          "detail": "exact_left"
+        },
+        {
+          "kind": "symbol",
+          "detail": "exact_right"
+        }
+      ],
+      "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
+    }
+  ],
+  "diagnostics": []
+}
