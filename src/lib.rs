@@ -1,5 +1,6 @@
 //! VibeLint — a local, offline reviewer for codebases after a coding session.
 
+mod ai;
 pub mod api;
 pub mod badge;
 mod cancel;

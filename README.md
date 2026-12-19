@@ -11,7 +11,7 @@
   <a href="https://github.com/zyron-orion/VibeLint/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/zyron-orion/VibeLint/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <img alt="Platforms: Linux, macOS, Windows" src="https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-241B16">
   <img alt="Rust 1.97 or newer" src="https://img.shields.io/badge/Rust-1.97%2B-FF7A21?logo=rust&logoColor=white">
-  <img alt="100% offline" src="https://img.shields.io/badge/network-none-241B16">
+  <img alt="Offline by default" src="https://img.shields.io/badge/default-offline-241B16">
 </p>
 
 **Review what changed before you commit.** VibeLint is an offline Rust CLI that flags unused code, duplicate logic, complex functions and dependency issues. Check your edits against Git, inspect the evidence, then pass the findings to a coding agent. Your code stays on your machine during analysis.
@@ -209,10 +209,14 @@ All seven builds ran a sample scan. [Main checks](https://github.com/zyron-orion
 
 See [docs/installation.md](docs/installation.md) for options (`--version`, `--dir`, `-InstallDir`, `-AddToPath`), checksum verification, manual download steps, uninstall commands and the exact support status of every target.
 
+## Optional AI review
+
+Run `vibelint scan . --ai` or open **VibeLint AI** in the dashboard. After confirmation, the optional online service uses counts to suggest what to check first. It requires an active gateway. [Privacy, limits and setup](docs/ai.md)
+
 ## Privacy
 
 - Local analysis only: parsing, rules, scoring, cards and dashboards run inside the VibeLint process.
-- No telemetry, analytics, accounts, API keys or model calls. No source code is uploaded anywhere.
+- No model calls by default. Optional AI review shares only language, mode and rule counts through Cloudflare with an external provider and possibly a backup. No source code or paths are sent.
 - Read-only: repository files are data; project code is never executed and source is never edited.
 - The only normal writes are the outputs you explicitly request with `-o`, `--card` and `--badge`.
 - The landing page in `site/` is static, has no cookies or trackers and serves its fonts from its own directory.
@@ -385,10 +389,14 @@ vibelint diff . --base origin/main --fail-on medium --format json
 
 هر هفت خروجی نسخهٔ ۰.۳.۰ یک پروژهٔ نمونه را اسکن کردند. [نتایج اصلی](https://github.com/zyron-orion/VibeLint/actions/runs/50488462488) · [آزمایش معماری‌های دیگر](https://github.com/zyron-orion/VibeLint/actions/runs/50488935854) · [راهنمای نصب](docs/installation.md)
 
+### بررسی اختیاری با هوش مصنوعی
+
+با دستور `vibelint scan . --ai --lang fa` یا از پنل هوش مصنوعی داشبورد، خلاصه را پیش از ارسال بررسی کنید. سرویس آنلاین در صورت فعال بودن، بر اساس تعداد موارد پیشنهاد می‌دهد از کجا شروع کنید. [راهنمای سرویس و محدودیت‌ها](docs/ai.md)
+
 ### حریم خصوصی
 
 - تحلیل کاملاً محلی است: پارس، قوانین، امتیاز، کارت‌ها و داشبوردها همه داخل پروسهٔ وایب‌لینت اجرا می‌شوند.
-- بدون تله‌متری، آنالیتیکس، حساب کاربری، کلید API یا فراخوانی مدل. هیچ کد سورسی جایی آپلود نمی‌شود.
+- تحلیل عادی آفلاین است. با تأیید شما فقط زبان، نوع تحلیل و تعداد یافته‌های هر قانون از طریق کلادفلر به سرویس خارجی و در صورت نیاز به سرویس پشتیبان فرستاده می‌شود. کد و مسیر فایل‌ها ارسال نمی‌شوند.
 - فقط‌خواندنی: فایل‌های مخزن داده هستند؛ کد پروژه هرگز اجرا و سورس هرگز ویرایش نمی‌شود.
 - تنها نوشتن‌های معمول، خروجی‌هایی هستند که خودتان با `-o`، `--card` و `--badge` درخواست می‌کنید.
 - صفحهٔ معرفی در `site/` ایستا است، کوکی و ردیاب ندارد و فونت‌ها را از همان دامنه سرو می‌کند.

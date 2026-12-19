@@ -23,3 +23,8 @@ web-test-results/
 *.tmp
 .vibelint-*.tmp
 
+.wrangler/
+.dev.vars*
+.env
+.env.*
+gateway/node_modules/

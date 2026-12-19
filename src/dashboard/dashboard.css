@@ -1973,3 +1973,12 @@ kbd {
   }
 }
 @media screen and (max-width:780px) { .scoreCenter strong {font-size:34px} .hero h1:lang(fa) {font-size:clamp(18px,5.1vw,30px)} }
+.aiPanel,.aiAnswer{margin:16px auto;padding:20px 24px;background:#fff8ef;border-radius:18px;border:1px solid #efcfa9;max-width:1240px}
+.aiPanel summary{cursor:pointer;color:#973800;font-weight:750;font-size:16px}
+.aiPanel p{max-width:85ch;margin-block:14px}
+.aiPanel pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#2b2323;color:#fff1de;padding:14px;border-radius:10px;font:13px/1.7 monospace;text-align:left}
+.aiPanel .action{background:#bb440a;color:white;padding:12px 18px}
+.aiPanel .action:disabled{opacity:.6}
+.aiResult,.aiAnswer{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
+.aiResult:not(:empty){margin-top:16px}
+@media print{.aiPanel{display:none}}

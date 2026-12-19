@@ -152,7 +152,13 @@ pub struct CommonArgs {
     /// Add an offline "Roast My Code" line (deterministic; never mocks incomplete or empty scans).
     #[arg(long)]
     pub roast: bool,
-    /// Language for --roast and --card: en or fa (default en).
+    /// Preview aggregate rule counts and ask before sending to VibeLint AI.
+    #[arg(long)]
+    pub ai: bool,
+    /// Consent to send counts without an interactive prompt. Requires --ai.
+    #[arg(long, requires = "ai")]
+    pub ai_confirm: bool,
+    /// Language for --ai, --roast and --card: en or fa (default en).
     #[arg(long, value_enum, default_value = "en")]
     pub lang: Lang,
     /// Seed for reproducible roast variation (default 0).
@@ -694,7 +700,25 @@ fn emit_report(
     let style = Style {
         color: color_enabled(common, format),
     };
-    let rendered = render::render(&report, format_name(format), style);
+    let mut rendered = render::render(&report, format_name(format), style);
+    if common.ai {
+        if let Some(text) = crate::ai::review(&report, common.lang == Lang::Fa, common.ai_confirm) {
+            match format {
+                Format::Text | Format::Compact => {
+                    rendered.push_str(&format!("\nVibeLint AI\n{text}\n"));
+                }
+                Format::Html => {
+                    let safe = crate::html::escape_html(&text);
+                    let review = format!(
+                        r#"<body><aside class="aiAnswer" dir="auto"><b>VibeLint AI</b>
+{safe}</aside>"#
+                    );
+                    rendered = rendered.replacen("<body>", &review, 1);
+                }
+                _ => eprintln!("VibeLint AI\n{text}"),
+            }
+        }
+    }
     if let Err(code) = write_output(root, &common.output, &rendered) {
         return code;
     }

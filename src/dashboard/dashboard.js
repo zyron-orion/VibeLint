@@ -2112,6 +2112,50 @@
     if (diff) meta.append(code(data.base_revision));
     return meta;
   }
+  function aiSection() {
+    const rules = ["DEAD001","DEAD002","DUP001","CPLX001","DEP001","DEP002"];
+    const counts = rules.map(rule => {
+      const items = all.filter(f => f.rule_id === rule && !["resolved","unknown"].includes(f.status));
+      return [items.length, items.filter(f => f.status === "introduced").length];
+    });
+    const wrap = el("details","aiPanel",el("summary","","✦  "+t("VibeLint AI · Optional online review","وایب‌لینت AI · بررسی آنلاین اختیاری")));
+    if (!counts.some(([n])=>n)) {
+      wrap.append(el("p","",t("No active findings to review.","یافتهٔ فعالی برای بررسی وجود ندارد.")));
+      return wrap;
+    }
+    const body = JSON.stringify({mode:diff?"diff":"scan",lang:fa?"fa":"en",counts});
+    const preview = el("pre","",rules.join("  ")+"\n"+body);
+    preview.dir="ltr";
+    const result=box("aiResult");
+    result.setAttribute("role","status");
+    const send=btn("action", async () => {
+      send.disabled=true;
+      result.textContent=t("Reviewing…","در حال بررسی…");
+      try {
+        const response=await fetch("https://vibelint.zyrondev.ir/v1/review",{
+          method:"POST", headers:{"Content-Type":"application/json"}, body,
+          credentials:"omit", redirect:"error", referrerPolicy:"no-referrer",
+          signal:AbortSignal.timeout(35000)
+        });
+        if (response.status===429) {
+          result.textContent=t("Request limit reached. Try later.","سهمیه تمام شده است. بعداً دوباره امتحان کنید.");
+          return;
+        }
+        if (!response.ok) throw Error();
+        const data=await response.json();
+        if (typeof data.text !== "string" || !data.text.trim()) throw Error();
+        result.textContent=data.text.slice(0,5000);
+      } catch {
+        result.textContent=t("Online review unavailable. Your local report is unchanged.","بررسی آنلاین در دسترس نیست. گزارش محلی شما تغییری نکرد.");
+      } finally {send.disabled=false;}
+    },t("Send summary for AI review","ارسال خلاصه برای تحلیل هوشمند"));
+    send.id="ai-submit";
+    wrap.append(el("p","",t(
+      "Get suggested checks based on counts alone. Sending shares the summary below with Cloudflare and an external AI service (possibly a backup). Each pair is active and new findings. No code, paths or file names. Verify suggestions before editing.",
+      "برای دریافت پیشنهاد، خلاصهٔ زیر از طریق کلادفلر به سرویس هوش مصنوعی خارجی و در صورت نیاز سرویس پشتیبان ارسال می‌شود. هر جفت عدد، تعداد موارد فعال و جدید است. کد، مسیر و نام فایل‌ها ارسال نمی‌شوند. قبل از تغییر کد، پیشنهادها را بررسی کنید."
+    )),preview,send,result);
+    return wrap;
+  }
   function buildHero(title) {
     const eyebrow = box(
       "eyebrow",
@@ -2247,7 +2291,7 @@
       if (c.failed) main.append(warn);
       else hero.after(warn);
     }
-    main.append(healthSection(), studioSection(), roastSection());
+    main.append(healthSection(), aiSection(), studioSection(), roastSection());
     if (all.length && health && health.status !== "insufficient") main.append(charts());
     const notice = main.querySelector(".warn:not(.failure)");
     if (notice) main.append(notice);

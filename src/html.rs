@@ -16,7 +16,7 @@ use std::fmt::Write as _;
 
 /// Content Security Policy for the report: no network access at all. Inline
 /// style/script are required because the file must be self-contained.
-pub const CSP: &str = "default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
+pub const CSP: &str = "default-src 'none'; connect-src https://vibelint.zyrondev.ir/v1/review; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
 
 /// Escape a string for HTML text content.
 pub fn escape_html(s: &str) -> String {

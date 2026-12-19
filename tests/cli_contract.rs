@@ -1,4 +1,4 @@
-﻿//! CLI contract: commands, flags, formats, colors, redirection, exit codes,
+//! CLI contract: commands, flags, formats, colors, redirection, exit codes,
 //! error messages and determinism.
 
 mod common;
@@ -890,4 +890,19 @@ fn sibling_with_same_prefix_is_outside_the_scan_root() {
     let o = run_in(&t.path, &["scan", "app", "-o", "app-other/report.txt"], &[]);
     assert_eq!(code(&o), 2);
     assert!(!t.path.join("app-other/report.txt").exists());
+}
+
+#[test]
+fn ai_needs_explicit_noninteractive_consent() {
+    let t = dead_fixture("ai-consent");
+    let local = run_in(&t.path, &["scan", ".", "--format", "json"], &[]);
+    let preview = run_in(&t.path, &["scan", ".", "--format", "json", "--ai"], &[]);
+    assert_eq!(code(&preview), code(&local));
+    assert_eq!(stdout(&preview), stdout(&local));
+    assert!(stderr(&preview).contains("No data sent"));
+    assert!(!stderr(&preview).contains("src/"));
+    assert_eq!(
+        code(&run_in(&t.path, &["scan", ".", "--ai-confirm"], &[])),
+        2
+    );
 }
