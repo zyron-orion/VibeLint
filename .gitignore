@@ -10,3 +10,16 @@ Thumbs.db
 
 .ruff_cache/
 __pycache__/
+
+# Local web test dependencies and caches
+scripts/web-tests/node_modules/
+scripts/web-tests/package-lock.json
+.playwright/
+test-results/
+web-test-results/
+
+# Files produced by running the GitHub Action locally
+.vibelint-action/
+*.tmp
+.vibelint-*.tmp
+

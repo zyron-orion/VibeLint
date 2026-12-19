@@ -84,7 +84,20 @@ pub fn finish_scan(
             ))
     });
     diagnostics.dedup_by(|a, b| a.code == b.code && a.message == b.message && a.path == b.path);
-    report::build_scan_report(findings.findings, only, side.coverage.clone(), diagnostics)
+    let health = crate::health::score_health(
+        &side.health_metrics,
+        &side.coverage,
+        &findings.findings,
+        only,
+        0,
+    );
+    report::build_scan_report(
+        findings.findings,
+        only,
+        side.coverage.clone(),
+        diagnostics,
+        Some(health),
+    )
 }
 
 // ---------------------------------------------------------------------------
