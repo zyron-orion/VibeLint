@@ -75,24 +75,18 @@ Use a local HTTP server rather than `file://` if you want to verify the self-hos
 
 ## GitHub Pages deployment
 
-`.github/workflows/pages.yml` deploys `site/` with `actions/configure-pages`, `actions/upload-pages-artifact` and `actions/deploy-pages`, pinned to immutable commit SHAs.
+The [live site](https://zyron-orion.github.io/VibeLint/) is served from the root of the `gh-pages` branch. Its tree is the contents of `site/`, including `.nojekyll`. Pushing to `main` alone does not change the public site.
 
-- Trigger: **`workflow_dispatch` only**. It does not run on push or pull request, so normal development never publishes the site.
-- Permissions: `contents: read` at workflow level; the deploy job requests only `pages: write` and `id-token: write`, with the `github-pages` environment.
-- The build job verifies the required files exist and that no root-absolute `href="/` or `src="/` appears in `index.html`.
-- Target URL once enabled: `https://zyron-orion.github.io/VibeLint/`.
+To update the site after reviewing a committed build on main, use a separate worktree and a normal fast-forward push. Check the diff before committing.
 
-**Not done by this release work:** GitHub Pages was not enabled, the workflow was not executed and nothing was deployed. To publish, the maintainer must enable Pages (Source: GitHub Actions), merge the workflow to the default branch, confirm the repository allows the `github-pages` environment, and run the workflow manually.
+```sh
+git fetch origin gh-pages
+git worktree add --detach ../vibelint-pages origin/gh-pages
+git -C ../vibelint-pages read-tree --reset -u "$(git rev-parse HEAD:site)"
+git -C ../vibelint-pages diff --cached --stat
+git -C ../vibelint-pages commit -m "Refresh VibeLint website"
+git -C ../vibelint-pages push origin HEAD:gh-pages
+git worktree remove ../vibelint-pages
+```
 
-## Verification
-
-Frontend checks were run with Playwright driving the locally installed Google Chrome against a local HTTP server (see `scripts/web-tests/run.mjs` and the results in `REVIEW.md`):
-
-- viewports 360, 390, 768, 1024, 1440 and 1920 px;
-- English and Persian (RTL), light and dark themes;
-- project switching, finding filters, expandable rows, roast toggle and "another roast", card theme switch and real PNG downloads;
-- install and terminal tabs, copy feedback, mobile menu open/Escape close;
-- zero console errors, zero page errors, zero failed requests, zero horizontal overflow at every width;
-- real dashboard checks: language and theme switch, search, filter, details, roast, PNG/SVG downloads, offline `file://` loading.
-
-Screenshots are stored in `docs/assets/screenshots/`.
+Check the Pages deployment in Actions and open both [Persian](https://zyron-orion.github.io/VibeLint/?lang=fa) and [English](https://zyron-orion.github.io/VibeLint/?lang=en). The manual Pages workflow is an alternative only if the source is switched to GitHub Actions.

@@ -1,10 +1,9 @@
-<p align="center">
-  <img src="docs/assets/social-preview.png" alt="VibeLint: Your AI writes code. Who cleans up the mess?" width="100%">
-</p>
+<a name="english"></a>
+<p align="center" dir="ltr"><a href="#persian"><b>فارسی</b></a> &nbsp; · &nbsp; <a href="#english"><b>English</b></a></p>
 
 <h1 align="center">VibeLint</h1>
-
 <p align="center"><strong>Your AI writes code. Who cleans up the mess?</strong></p>
+<p align="center"><a href="https://zyron-orion.github.io/VibeLint/?lang=en">Website</a> · <a href="https://zyron-orion.github.io/VibeLint/?lang=en#demo">Try five sample projects</a> · <a href="https://github.com/zyron-orion/VibeLint/releases/latest">Download</a> · <a href="docs/">Docs</a></p>
 
 <p align="center">
   <a href="https://github.com/zyron-orion/VibeLint/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/zyron-orion/VibeLint?color=FF7A21&label=release"></a>
@@ -15,39 +14,33 @@
   <img alt="100% offline" src="https://img.shields.io/badge/network-none-241B16">
 </p>
 
-<p align="center"><strong>English</strong> &nbsp;|&nbsp; <a href="#فارسی">فارسی</a> &nbsp;·&nbsp; <a href="README.fa.md">README.fa.md</a> &nbsp;·&nbsp; <a href="docs/">Documentation</a></p>
-
----
-
-**VibeLint** is a fast, offline reviewer for codebases after a coding session. It finds dead code, structural duplicates, excessive complexity, runtime dependency cycles and unused direct dependencies across eight languages, scores the project's health, compares the working tree with a Git revision, and renders reports, shareable cards and badges entirely on your machine.
-
-- **No network, no execution.** Repository files are read as data. VibeLint never runs project scripts, `build.rs`, macros, Cargo, npm or repository tools, and it never checks out, resets or commits anything.
-- **Deterministic by construction.** Output is sorted and independent of traversal order and thread count. JSON has no timestamps, durations or absolute host paths.
-- **One typed model, six formats.** `text`, `compact`, `json`, `markdown`, `html` and `prompt` render the same report. Every report also carries the project health score (`health-v1.0`).
+**Review what changed before you commit.** VibeLint is an offline Rust CLI that flags unused code, duplicate logic, complex functions and dependency issues. Check your edits against Git, inspect the evidence, then pass the findings to a coding agent. Your code stays on your machine during analysis.
 
 ```sh
-# Try it from a local checkout (Rust 1.97+ and a C compiler):
-cargo install --path . --locked
-vibelint scan . --format compact
-vibelint scan . --format html -o report.html
+vibelint diff . --base HEAD --format html -o changes.html
+vibelint diff . --base HEAD --format prompt
 ```
 
-<p align="center">
-  <img src="docs/dashboard.png" alt="VibeLint 0.3.0 offline HTML dashboard showing the health score panel, category breakdown, share-card studio and findings" width="100%">
-</p>
+Open `changes.html` locally. Use a fresh filename inside the project. Outside a Git repository, start with `vibelint scan .`.
 
-<p align="center">
-  <img src="docs/assets/demo-terminal.gif" alt="Animated terminal recording of vibelint scan . --format compact on the polyglot fixture" width="720">
-  <br><sub>Recorded from the real 0.3.0 binary on the bundled polyglot fixture.</sub>
-</p>
+> This README previews 0.3.0. The [stable download](https://github.com/zyron-orion/VibeLint/releases/latest) is 0.2.0. Scores, cards, badges and roast mode are available in the [interactive demo](https://zyron-orion.github.io/VibeLint/?lang=en#demo) and the source build.
+
+[![English dashboard showing the health score and category breakdown](docs/dashboard.png)](https://zyron-orion.github.io/VibeLint/?lang=en#demo)
+
+<details><summary>Watch a terminal scan</summary>
+
+![Recorded scan of the multilingual sample](docs/assets/demo-terminal.gif)
+
+</details>
 
 ## Quick start
 
 | I want to... | Command |
 | --- | --- |
 | Scan the current directory | `vibelint scan . --format compact` |
-| Open the offline dashboard | `vibelint scan . --format html -o report.html` |
+| Generate an offline dashboard | `vibelint scan . --format html -o report.html` |
 | Review changes before committing | `vibelint diff . --base HEAD --format html -o changes.html` |
+| Prepare a prompt for a coding agent | `vibelint diff . --base HEAD --format prompt` |
 | Gate CI on new issues | `vibelint diff . --base origin/main --fail-on medium --format json` |
 | Get a roast in Persian | `vibelint scan . --roast --lang fa` |
 | Export a share card | `vibelint scan . --card report.png --card-theme dark` |
@@ -86,7 +79,7 @@ Read the full model, formulas, worked examples and limitations in [docs/health-s
 
 **Share cards** (`--card FILE.png|FILE.svg`) are rendered locally with bundled OFL fonts (Vazirmatn and JetBrains Mono), with no image API and no network. Two themes (warm cream, deep chocolate), two sizes (1200×630 social, 1080×1080 square), English and Persian RTL, optional `--project-name` (empty by default) and optional `--roast`. Cards never include source code, paths or usernames.
 
-![Sample VibeLint share cards](docs/assets/cards/polyglot-en-dark.png)
+![Light share card with the sample project score and four categories](docs/assets/cards/polyglot-en-light.png)
 
 More real samples, including Persian and square cards, live in [docs/assets/cards/](docs/assets/cards/). See [docs/share-cards.md](docs/share-cards.md).
 
@@ -167,6 +160,8 @@ Exit codes, in precedence order: **0** completed and no gate reached, **1** a fi
 
 ## GitHub Action
 
+> This example requires the 0.3.0 release tag and binaries.
+
 A composite action at the repository root runs VibeLint on pushes and pull requests, uploads an HTML report artifact, writes a job summary and exposes `health-score`, `grade`, `total-findings`, `introduced-findings`, `dead-code-count`, `duplicate-count`, `complexity-count`, `analysis-status` and `report-path` outputs.
 
 ```yaml
@@ -200,29 +195,17 @@ Least privilege by default (`contents: read`), checksum-verified release binarie
 
 ## Installation
 
-The one-line installers verify SHA-256 checksums, need no administrator rights and never edit your shell configuration:
+[Download the latest stable release](https://github.com/zyron-orion/VibeLint/releases/latest) and verify the file against `SHA256SUMS`. For the 0.3.0 preview, build from a checkout with Rust 1.97+ and a C compiler using `cargo install --path . --locked`.
 
-```sh
-# Linux and macOS
-curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.sh | sh
+### Tested 0.3.0 release candidates
 
-# Windows PowerShell
-irm https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.ps1 | iex
-```
-
-> The one-line commands require the `v0.3.0` tag and its published release assets. If that release is not available yet, build from source with Cargo: `cargo install --git https://github.com/zyron-orion/VibeLint --tag v0.3.0 --locked` or `cargo install --path . --locked` from a checkout.
-
-Platform support for the release assets:
-
-| Asset | Platform | Status |
+| Platform | x64 | ARM64 |
 | --- | --- | --- |
-| `vibelint-Windows-X64.exe` | Windows x86_64 | Built and tested locally; CI `windows-latest` |
-| `vibelint-Linux-X64` | Linux x86_64 (glibc) | Existing target; CI `ubuntu-latest` |
-| `vibelint-macOS-ARM64` | macOS Apple Silicon | Existing target; CI `macos-latest` |
-| `vibelint-Linux-X64-MUSL` | Linux x86_64 static musl | New; built and smoke-tested in CI, not built here |
-| `vibelint-Linux-ARM64-MUSL` | Linux ARM64 static musl | New, experimental; cross-built in CI |
-| `vibelint-macOS-X64` | macOS Intel | New; cross-built in CI |
-| `vibelint-Windows-ARM64.exe` | Windows ARM64 | New, experimental; optional CI job |
+| Linux | glibc and musl | musl |
+| macOS | Intel | Apple Silicon |
+| Windows | x64 | ARM64 (experimental) |
+
+All seven builds ran a sample scan. [Main checks](https://github.com/zyron-orion/VibeLint/actions/runs/50488462488) · [Additional hardware tests](https://github.com/zyron-orion/VibeLint/actions/runs/50488935854)
 
 See [docs/installation.md](docs/installation.md) for options (`--version`, `--dir`, `-InstallDir`, `-AddToPath`), checksum verification, manual download steps, uninstall commands and the exact support status of every target.
 
@@ -290,30 +273,44 @@ MIT licensed. See [LICENSE](LICENSE). Third-party fonts in `src/assets/fonts/` a
 
 ---
 
-## فارسی
+<a name="persian"></a>
+<p align="center" dir="ltr"><a href="#persian"><b>فارسی</b></a> &nbsp; · &nbsp; <a href="#english"><b>English</b></a></p>
 
-<p align="center">
-  <img src="docs/dashboard-fa.png" alt="داشبورد آفلاین وایب‌لینت نسخهٔ ۰٫۳٫۰ با پنل امتیاز سلامت، تفکیک دسته‌ها، استودیوی کارت اشتراکی و فهرست یافته‌ها" width="100%">
-</p>
+<div dir="rtl">
 
-<p align="center">
-  <img src="docs/assets/demo-terminal.gif" alt="ضبط متحرک ترمینال از اجرای vibelint scan . --format compact روی پروژهٔ نمونهٔ چندزبانه" width="720">
-  <br><sub>ضبط‌شده از باینری واقعی ۰٫۳٫۰ روی پروژهٔ نمونهٔ چندزبانه.</sub>
-</p>
+## وایب‌لینت | راهنمای فارسی
 
-**وایب‌لینت (VibeLint)** یک بازبین سریع و کاملاً آفلاین برای کدبیس بعد از یک جلسه کدنویسی است. این ابزار کد مرده، کد تکراری ساختاری، پیچیدگی بیش از حد، چرخه‌های وابستگی زمان اجرا و وابستگی‌های مستقیم بلااستفاده را در هشت زبان پیدا می‌کند، به سلامت پروژه امتیاز می‌دهد، درخت کاری را با یک مرجع گیت مقایسه می‌کند و گزارش‌ها، کارت‌های اشتراکی و بج‌ها را کاملاً روی دستگاه شما می‌سازد.
+[وب‌سایت فارسی](https://zyron-orion.github.io/VibeLint/?lang=fa) · [دموی تعاملی](https://zyron-orion.github.io/VibeLint/?lang=fa#demo) · [دانلود نسخهٔ پایدار](https://github.com/zyron-orion/VibeLint/releases/latest)
 
-**شعار:** «هوش مصنوعی کد می‌نویسد. کی خرابکاری را جمع می‌کند؟»
+**قبل از کامیت ببینید با تغییرات اخیر چه مشکلاتی وارد پروژه شده‌اند.** وایب‌لینت ابزاری متن‌باز است که با Rust نوشته شده و کد را روی دستگاه خودتان تحلیل می‌کند. کدهای احتمالاً بلااستفاده، منطق تکراری، توابع پیچیده و مشکلات وابستگی‌ها را پیدا می‌کند. برای تحلیل به اینترنت یا کلید API نیاز ندارید.
 
-- **بدون شبکه، بدون اجرای کد شما.** فایل‌های مخزن فقط به‌عنوان داده خوانده می‌شوند. وایب‌لینت هیچ اسکریپت پروژه، `build.rs`، ماکرو، Cargo، npm یا ابزار مخزن را اجرا نمی‌کند و هیچ‌وقت چیزی را checkout، reset یا commit نمی‌کند.
-- **قطعی بودن ذاتی.** خروجی مرتب است و به ترتیب پیمایش و تعداد رشته‌ها وابسته نیست. JSON هیچ زمان، مدت یا مسیر مطلق میزبان ندارد.
-- **یک مدل داده، شش قالب خروجی.** `text`، `compact`، `json`، `markdown`، `html` و `prompt` همه از یک گزارش می‌آیند و همه امتیاز سلامت پروژه (`health-v1.0`) را همراه دارند.
+### بررسی تغییرات ایجنت
+
+بعد از پایان کار ایجنت، دستور اول را در پوشهٔ پروژه اجرا کنید تا تغییرات با آخرین کامیت مقایسه شوند. با دستور دوم می‌توانید گزارش را به شکل پرامپت به همان ایجنت بدهید.
+
+</div>
 
 ```sh
-cargo install --path . --locked
-vibelint scan . --format compact
-vibelint scan . --format html -o report.html
+vibelint diff . --base HEAD --format html -o changes.html
+vibelint diff . --base HEAD --format prompt
 ```
+
+<div dir="rtl">
+
+فایل `changes.html` را در مرورگر باز کنید. اگر فایل هم‌نام دارید، نام تازه‌ای انتخاب کنید. اگر پروژه مخزن گیت ندارد، از `vibelint scan .` استفاده کنید.
+
+> این راهنما پیش‌نمایش نسخهٔ ۰.۳.۰ است. نسخهٔ پایدار فعلی ۰.۲.۰ است. برای امتحان امتیاز سلامت، کارت گزارش، نشان‌ها و نقد طنزآمیز، [دمو](https://zyron-orion.github.io/VibeLint/?lang=fa#demo) را باز کنید یا برنامه را از سورس بسازید.
+
+[![داشبورد فارسی با امتیاز سلامت و جزئیات چهار دسته](docs/dashboard-fa.png)](https://zyron-orion.github.io/VibeLint/?lang=fa#demo)
+
+### شروع سریع
+
+| کاربرد | دستور |
+| --- | --- |
+| اسکن کامل | `vibelint scan . --format compact` |
+| ساخت گزارش آفلاین | `vibelint scan . --format html -o report.html` |
+| کارت فارسی تیره | `vibelint scan . --card report.png --lang fa --card-theme dark` |
+| نقد طنزآمیز | `vibelint scan . --roast --lang fa` |
 
 ### امتیاز سلامت پروژه
 
@@ -328,7 +325,9 @@ vibelint scan . --format html -o report.html
 
 مدل کامل، فرمول‌ها، مثال‌های عددی و محدودیت‌ها در [docs/health-score.md](docs/health-score.md) آمده است. امتیاز فقط نشان‌دهندهٔ مشکلاتی است که وایب‌لینت می‌تواند تشخیص دهد و تضمینی برای درستی، امنیت، عملکرد یا کیفیت کلی نرم‌افزار نیست.
 
-### کارت اشتراکی، بج و رست کد
+### کارت گزارش، نشان سلامت و نقد طنزآمیز
+
+![کارت فارسی با تم تیره و امتیاز پروژهٔ نمونه](docs/assets/cards/polyglot-fa-dark.png)
 
 - **کارت اشتراکی:** `vibelint scan . --card report.png` یا `report.svg`؛ ساخت محلی با فونت‌های همراه Vazirmatn و JetBrains Mono، دو تم (کرم روشن و شکلاتی تیره)، دو اندازه (۱۲۰۰×۶۳۰ و ۱۰۸۰×۱۰۸۰)، انگلیسی و فارسی راست‌به‌چپ، `--project-name` اختیاری (پیش‌فرض خالی) و `--roast` اختیاری. کارت هیچ کد سورس، مسیر یا نام کاربری ندارد. نمونه‌ها در [docs/assets/cards/](docs/assets/cards/) و راهنما در [docs/share-cards.md](docs/share-cards.md).
 - **بج:** `vibelint scan . --badge health.svg --badge grade=grade.svg`؛ SVG محلی، قطعی، دسترس‌پذیر با `<title>`، رنگ‌بندی دقیق نمره، حالت صریح «دادهٔ ناکافی»، بدون جاوااسکریپت و بدون ارجاع خارجی. راهنما: [docs/badges.md](docs/badges.md).
@@ -357,10 +356,14 @@ vibelint scan . --format html -o report.html
 
 ### مقایسه با گیت
 
+</div>
+
 ```sh
 vibelint diff . --base HEAD --format html -o changes.html
 vibelint diff . --base origin/main --fail-on medium --format json
 ```
+
+<div dir="rtl">
 
 `diff` درخت کامیت پایه را (بدون checkout، با `gix`) با درخت کاری (فایل‌های stage شده، تغییرات stage نشده و فایل‌های untracked مجاز) مقایسه می‌کند. یافته‌ها با هویت‌های مستقل از شماره خط به چهار وضعیت `introduced`، `existing`، `resolved` و `unknown` تقسیم می‌شوند و تغییر نام فایل‌های هم‌محتوا با هش محتوا تشخیص داده می‌شود. اگر آخرین import یک فایل قدیمی را حذف کنید، ماژول مرده در همان فایلی که تغییری نکرده گزارش می‌شود. اگر فایلی تحلیل نشود، مقایسه‌های متأثر `unknown` می‌شوند و کد خروج ۳ است.
 
@@ -370,19 +373,17 @@ vibelint diff . --base origin/main --fail-on medium --format json
 
 `vibelint mcp --stdio --root /absolute/path/to/project` یک سرور محلی و فقط‌خواندنی MCP روی stdio با چهار ابزار `vibelint_scan`، `vibelint_diff`، `vibelint_explain_rule` و `vibelint_get_finding` راه می‌اندازد. نمونهٔ تنظیمات در [docs/mcp/README.md](docs/mcp/README.md).
 
-### نصب
+### نصب و سازگاری
 
-```sh
-# لینوکس و مک
-curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.sh | sh
+[نسخهٔ پایدار](https://github.com/zyron-orion/VibeLint/releases/latest) را برای سیستم‌عامل خود دانلود کنید و هش آن را با `SHA256SUMS` بسنجید. برای ساخت نسخهٔ آزمایشی ۰.۳.۰، به Rust نسخهٔ ۱.۹۷ یا بالاتر و کامپایلر C نیاز دارید. در پوشهٔ اصلی سورس دستور `cargo install --path . --locked` را اجرا کنید.
 
-# ویندوز (PowerShell)
-irm https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.ps1 | iex
-```
+| سیستم‌عامل | x64 | ARM64 |
+| --- | --- | --- |
+| لینوکس | glibc و musl | musl |
+| مک | اینتل | اپل سیلیکون |
+| ویندوز | x64 | آزمایشی |
 
-> این دستورهای تک‌خطی وقتی کار می‌کنند که تگ `v0.3.0` و فایل‌های انتشار آن منتشر شده باشند. اگر هنوز منتشر نشده، از سورس بسازید: `cargo install --git https://github.com/zyron-orion/VibeLint --tag v0.3.0 --locked` یا از کپی محلی `cargo install --path . --locked`.
-
-نصب‌کننده‌ها سیستم‌عامل و پردازنده را تشخیص می‌دهند، SHA-256 را بررسی می‌کنند، بدون sudo یا دسترسی مدیر نصب می‌کنند، نصب را اتمیک انجام می‌دهند و در صورت خطا نصب قبلی را حفظ می‌کنند. فایل‌های شل را تغییر نمی‌دهند و فقط خط PATH را چاپ می‌کنند. گزینه‌ها، بررسی دستی، حذف نصب و وضعیت دقیق پلتفرم‌ها در [docs/installation.md](docs/installation.md).
+هر هفت خروجی نسخهٔ ۰.۳.۰ یک پروژهٔ نمونه را اسکن کردند. [نتایج اصلی](https://github.com/zyron-orion/VibeLint/actions/runs/50488462488) · [آزمایش معماری‌های دیگر](https://github.com/zyron-orion/VibeLint/actions/runs/50488935854) · [راهنمای نصب](docs/installation.md)
 
 ### حریم خصوصی
 
@@ -407,6 +408,8 @@ irm https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.ps1 | 
 
 ### توسعه، مستندات و مجوز
 
+</div>
+
 ```sh
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
@@ -415,8 +418,10 @@ cargo build --release --locked
 cargo run --locked -- --help
 ```
 
+<div dir="rtl">
+
 مستندات: [امتیاز سلامت](docs/health-score.md) · [کارت‌ها](docs/share-cards.md) · [رست](docs/roast-mode.md) · [اکشن گیت‌هاب](docs/github-action.md) · [نصب و پلتفرم‌ها](docs/installation.md) · [بج‌ها](docs/badges.md) · [وب‌سایت](docs/website.md) · [یادداشت انتشار ۰٫۳٫۰](docs/release-v0.3.0.md) · [پوشش قوانین](docs/rules-coverage.md) · [دقت](docs/accuracy.md) · [MCP](docs/mcp/README.md) · [اسکیمای JSON](docs/schema/vibelint-report-v1.0.schema.json) · [تاریخچهٔ تغییرات](CHANGELOG.md) · [مشارکت](CONTRIBUTING.md) · [گزارش راستی‌آزمایی](REVIEW.md).
 
 مشارکت شما خوش‌آمد است؛ اول [CONTRIBUTING.md](CONTRIBUTING.md) را بخوانید. مجوز پروژه MIT است ([LICENSE](LICENSE)) و فونت‌های همراه در `src/assets/fonts/` تحت مجوز SIL Open Font License 1.1 هستند.
 
-[بازگشت به بالا](#vibelint) · [English](#vibelint)
+</div>

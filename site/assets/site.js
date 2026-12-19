@@ -320,11 +320,11 @@
         note: "Detects Apple Silicon (ARM64) and Intel (x86_64), verifies SHA-256 and installs to ~/.local/bin without touching your shell configuration.",
       },
       cargo: {
-        command: "cargo install --git https://github.com/zyron-orion/VibeLint --tag v0.3.0 --locked",
+        command: "cargo install --git https://github.com/zyron-orion/VibeLint --rev a72ecfc7f12298160fe2577df0de8941d09ed116 --locked",
         note: "Needs stable Rust 1.97 or newer and a C compiler for the bundled grammars. Building a local checkout instead: cargo install --path . --locked",
       },
       manual: {
-        command: "# Pick the asset for your platform from the release page, then verify it\ncurl -fLO https://github.com/zyron-orion/VibeLint/releases/download/v0.3.0/vibelint-Linux-X64\ncurl -fLO https://github.com/zyron-orion/VibeLint/releases/download/v0.3.0/SHA256SUMS\nsha256sum -c --ignore-missing SHA256SUMS\nchmod +x vibelint-Linux-X64 && mv vibelint-Linux-X64 vibelint\n./vibelint --version",
+        command: "# Pick the asset for your platform from the release page, then verify it\ncurl -fLO https://github.com/zyron-orion/VibeLint/releases/latest/download/vibelint-Linux-X64\ncurl -fLO https://github.com/zyron-orion/VibeLint/releases/latest/download/SHA256SUMS\nsha256sum -c --ignore-missing SHA256SUMS\nchmod +x vibelint-Linux-X64 && mv vibelint-Linux-X64 vibelint\n./vibelint --version",
         note: "Assets: vibelint-Windows-X64.exe, vibelint-Windows-ARM64.exe (experimental), vibelint-Linux-X64, vibelint-Linux-X64-MUSL, vibelint-Linux-ARM64-MUSL, vibelint-macOS-ARM64, vibelint-macOS-X64. Every release ships SHA256SUMS; verify before running.",
       },
     },
@@ -342,11 +342,11 @@
         note: "اپل سیلیکون (ARM64) و اینتل (x86_64) را تشخیص می‌دهد، هش SHA-256 را بررسی می‌کند و بدون دست زدن به تنظیمات شل در ~/.local/bin نصب می‌کند.",
       },
       cargo: {
-        command: "cargo install --git https://github.com/zyron-orion/VibeLint --tag v0.3.0 --locked",
+        command: "cargo install --git https://github.com/zyron-orion/VibeLint --rev a72ecfc7f12298160fe2577df0de8941d09ed116 --locked",
         note: "به Rust پایدار ۱٫۹۷ یا جدیدتر و یک کامپایلر C برای گرامرهای همراه نیاز دارد. برای ساخت از کپی محلی: cargo install --path . --locked",
       },
       manual: {
-        command: "# فایل مناسب پلتفرم خود را از صفحهٔ انتشار بردارید و بررسی کنید\ncurl -fLO https://github.com/zyron-orion/VibeLint/releases/download/v0.3.0/vibelint-Linux-X64\ncurl -fLO https://github.com/zyron-orion/VibeLint/releases/download/v0.3.0/SHA256SUMS\nsha256sum -c --ignore-missing SHA256SUMS\nchmod +x vibelint-Linux-X64 && mv vibelint-Linux-X64 vibelint\n./vibelint --version",
+        command: "# فایل مناسب پلتفرم خود را از صفحهٔ انتشار بردارید و بررسی کنید\ncurl -fLO https://github.com/zyron-orion/VibeLint/releases/latest/download/vibelint-Linux-X64\ncurl -fLO https://github.com/zyron-orion/VibeLint/releases/latest/download/SHA256SUMS\nsha256sum -c --ignore-missing SHA256SUMS\nchmod +x vibelint-Linux-X64 && mv vibelint-Linux-X64 vibelint\n./vibelint --version",
         note: "فایل‌ها: vibelint-Windows-X64.exe، vibelint-Windows-ARM64.exe (آزمایشی)، vibelint-Linux-X64، vibelint-Linux-X64-MUSL، vibelint-Linux-ARM64-MUSL، vibelint-macOS-ARM64، vibelint-macOS-X64. هر انتشار SHA256SUMS دارد؛ قبل از اجرا بررسی کنید.",
       },
     },
