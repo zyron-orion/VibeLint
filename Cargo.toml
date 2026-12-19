@@ -1,10 +1,10 @@
 [package]
 exclude = ["tests/fixtures/rust-acceptance", "tests/fixtures/demo"]
 name = "vibelint"
-version = "0.3.0"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.97"
-description = "Local, offline reviewer for codebases after a coding session: dead code, structural duplicates, complexity, dependency cycles, unused packages, project health score, share cards, offline HTML dashboard and a local MCP server."
+description = "Local, offline reviewer for codebases after a coding session: dead code, structural duplicates, complexity, dependency cycles, unused packages, offline HTML dashboard and a local MCP server."
 license = "MIT"
 publish = false
 
@@ -39,8 +39,6 @@ tree-sitter-python = "0.25.0"
 rmcp = { version = "3.16.0", default-features = false, features = ["base64", "server", "transport-io"] }
 tokio = { version = "1", features = ["io-std", "io-util", "macros", "rt-multi-thread", "sync", "time"] }
 tokio-util = "0.7"
-resvg = { version = "0.51", default-features = false, features = ["text", "fontdb"] }
-png = "0.18"
 
 [dev-dependencies]
 tempfile = "3"

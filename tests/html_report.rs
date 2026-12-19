@@ -83,8 +83,6 @@ fn sample_diff_report() -> Report {
             "parse-failed",
             "src/app.js could not be parsed",
         )],
-        health: None,
-        roast: None,
     }
 }
 
@@ -269,8 +267,6 @@ fn html_empty_report_is_a_genuine_empty_state() {
         summary: Summary::default(),
         findings: vec![],
         diagnostics: vec![],
-        health: None,
-        roast: None,
     };
     let html = html::render_html(&r);
     let (payload, _) = split_payload(&html);

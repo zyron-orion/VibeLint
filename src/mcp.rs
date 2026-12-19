@@ -1940,15 +1940,13 @@ mod tests {
         let mut c = Cache::default();
         let report = Arc::new(Report {
             schema_version: "1.0".into(),
-            tool_version: "0.3.0".into(),
+            tool_version: "0.2.0".into(),
             mode: Mode::Scan,
             base_revision: None,
             coverage: Coverage::default(),
             summary: Summary::default(),
             findings: vec![],
             diagnostics: vec![],
-            health: None,
-            roast: None,
         });
         for i in 0..6 {
             let id = format!("RPT-{i:016x}");

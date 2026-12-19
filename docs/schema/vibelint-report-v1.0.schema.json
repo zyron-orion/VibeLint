@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://vibelint.invalid/schema/report-v1.0.schema.json",
   "title": "VibeLint report",
-  "description": "Versioned JSON report contract for VibeLint (schema_version 1.0). v0.3.0 adds two optional additive properties: `health` (project health score, algorithm health-v1.0) and `roast` (present only when roast mode was requested). Existing consumers that ignore unknown optional properties remain compatible. Paths are root-relative and slash-separated; line and column numbers are one-based; the column unit is Unicode scalar values (code points), so a tab counts as one column. File-level findings use line 1, column 1.",
+  "description": "Versioned JSON report contract for VibeLint (schema_version 1.0). Paths are root-relative and slash-separated; line and column numbers are one-based; the column unit is Unicode scalar values (code points), so a tab counts as one column. File-level findings use line 1, column 1.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "tool_version", "mode", "base_revision", "coverage", "summary", "findings", "diagnostics"],
@@ -23,9 +23,7 @@
     "diagnostics": {
       "type": "array",
       "items": { "$ref": "#/$defs/diagnostic" }
-    },
-    "health": { "$ref": "#/$defs/health" },
-    "roast": { "$ref": "#/$defs/roast" }
+    }
   },
   "$defs": {
     "level": { "enum": ["low", "medium", "high"] },
@@ -128,108 +126,6 @@
         "code": { "type": "string", "minLength": 1 },
         "message": { "type": "string" },
         "path": { "type": "string" }
-      }
-    },
-    "health_grade": { "enum": ["A+", "A", "B", "C", "D", "F"] },
-    "health": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Deterministic project health score. algorithm_version identifies the scoring model; see docs/health-score.md.",
-      "required": ["algorithm_version", "status", "score", "grade", "provisional", "categories", "inputs", "notes", "disclaimer"],
-      "properties": {
-        "algorithm_version": { "type": "string", "minLength": 1 },
-        "status": { "enum": ["scored", "partial", "insufficient"] },
-        "score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
-        "grade": {
-          "oneOf": [
-            { "$ref": "#/$defs/health_grade" },
-            { "type": "null" }
-          ]
-        },
-        "grade_label": { "type": "string" },
-        "provisional": { "type": "boolean" },
-        "categories": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/health_category" }
-        },
-        "inputs": { "$ref": "#/$defs/health_inputs" },
-        "notes": { "type": "array", "items": { "type": "string" } },
-        "disclaimer": { "type": "string" }
-      }
-    },
-    "health_category": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["category", "applicable", "score", "grade", "weight", "contribution", "findings", "rules", "explanation", "suggestions"],
-      "properties": {
-        "category": { "$ref": "#/$defs/category" },
-        "applicable": { "type": "boolean" },
-        "score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
-        "grade": {
-          "oneOf": [
-            { "$ref": "#/$defs/health_grade" },
-            { "type": "null" }
-          ]
-        },
-        "weight": { "type": "integer", "minimum": 0 },
-        "contribution": { "type": "integer", "minimum": 0 },
-        "findings": { "type": "integer", "minimum": 0 },
-        "rules": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/health_rule" }
-        },
-        "explanation": { "type": "string" },
-        "suggestions": { "type": "array", "items": { "type": "string" } }
-      }
-    },
-    "health_rule": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["rule_id", "applicable", "findings", "weighted_findings", "units", "unit_name", "smoothing", "density", "saturation", "score"],
-      "properties": {
-        "rule_id": { "$ref": "#/$defs/rule_id" },
-        "applicable": { "type": "boolean" },
-        "findings": { "type": "integer", "minimum": 0 },
-        "weighted_findings": { "type": "number", "minimum": 0 },
-        "units": { "type": "integer", "minimum": 0 },
-        "unit_name": { "type": "string" },
-        "smoothing": { "type": "number", "minimum": 0 },
-        "density": { "type": "number", "minimum": 0 },
-        "saturation": { "type": "number", "minimum": 0 },
-        "score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
-        "note": { "type": "string" }
-      }
-    },
-    "health_inputs": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["analyzed_files", "source_files", "excluded_files", "failed_files", "logical_lines", "functions", "clone_eligible_functions", "cycle_capable_modules", "measurable_dependencies", "unmeasurable_dep_packages", "languages"],
-      "properties": {
-        "analyzed_files": { "type": "integer", "minimum": 0 },
-        "source_files": { "type": "integer", "minimum": 0 },
-        "excluded_files": { "type": "integer", "minimum": 0 },
-        "failed_files": { "type": "integer", "minimum": 0 },
-        "logical_lines": { "type": "integer", "minimum": 0 },
-        "functions": { "type": "integer", "minimum": 0 },
-        "clone_eligible_functions": { "type": "integer", "minimum": 0 },
-        "cycle_capable_modules": { "type": "integer", "minimum": 0 },
-        "measurable_dependencies": { "type": "integer", "minimum": 0 },
-        "unmeasurable_dep_packages": { "type": "integer", "minimum": 0 },
-        "languages": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
-      }
-    },
-    "roast": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Offline Roast My Code message; present only when --roast was requested.",
-      "required": ["category", "language", "seed", "template_index", "message", "catalog_version"],
-      "properties": {
-        "category": { "type": "string", "minLength": 1 },
-        "language": { "enum": ["en", "fa"] },
-        "seed": { "type": "integer", "minimum": 0 },
-        "template_index": { "type": "integer", "minimum": 0 },
-        "message": { "type": "string", "minLength": 1 },
-        "catalog_version": { "type": "string", "minLength": 1 }
       }
     }
   }

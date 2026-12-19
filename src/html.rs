@@ -16,7 +16,7 @@ use std::fmt::Write as _;
 
 /// Content Security Policy for the report: no network access at all. Inline
 /// style/script are required because the file must be self-contained.
-pub const CSP: &str = "default-src 'none'; connect-src https://vibelint.zyrondev.ir/v1/review; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
+pub const CSP: &str = "default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
 
 /// Escape a string for HTML text content.
 pub fn escape_html(s: &str) -> String {
@@ -90,13 +90,6 @@ fn noscript_section(report: &Report) -> String {
 /// derived `language` field per finding (from the path extension) so table
 /// filters work without re-parsing paths in the browser.
 #[derive(Debug, serde::Serialize)]
-struct RoastCatalog {
-    version: &'static str,
-    en: &'static serde_json::Value,
-    fa: &'static serde_json::Value,
-}
-
-#[derive(Debug, serde::Serialize)]
 struct HtmlReport<'a> {
     schema_version: &'a str,
     tool_version: &'a str,
@@ -106,9 +99,6 @@ struct HtmlReport<'a> {
     summary: &'a Summary,
     diagnostics: &'a [Diagnostic],
     findings: Vec<HtmlFinding<'a>>,
-    health: Option<&'a crate::health::HealthReport>,
-    roast: Option<&'a crate::roast::RoastReport>,
-    roast_catalog: RoastCatalog,
 }
 
 #[derive(Debug, serde::Serialize)]
@@ -171,13 +161,6 @@ impl<'a> HtmlReport<'a> {
                     language: language_for_path(&f.location.path),
                 })
                 .collect(),
-            health: r.health.as_ref(),
-            roast: r.roast.as_ref(),
-            roast_catalog: RoastCatalog {
-                version: crate::roast::ROAST_CATALOG_VERSION,
-                en: crate::roast::catalog_json(crate::roast::RoastLanguage::En),
-                fa: crate::roast::catalog_json(crate::roast::RoastLanguage::Fa),
-            },
         }
     }
 }

@@ -201,29 +201,6 @@ pub fn rule_dep001(side: &SideAnalysis) -> Vec<Finding> {
     findings
 }
 
-/// Coverage of DEP002 for health scoring: (direct runtime dependencies in
-/// packages whose import evidence is complete, packages skipped because their
-/// evidence is incomplete or a file failed).
-pub fn dep002_coverage(side: &SideAnalysis) -> (u64, u64) {
-    let mut measured = 0u64;
-    let mut unmeasurable = 0u64;
-    for pkg in &side.js_packages {
-        if pkg.dependencies.is_empty() || pkg.files.is_empty() {
-            continue;
-        }
-        if pkg.files.iter().any(|p| side.has_failed_in_group(p)) {
-            unmeasurable += 1;
-            continue;
-        }
-        if used_dependencies(side, &pkg.files).is_none() {
-            unmeasurable += 1;
-            continue;
-        }
-        measured += pkg.dependencies.len() as u64;
-    }
-    (measured, unmeasurable)
-}
-
 /// DEP002: potentially unused direct runtime dependencies of package.json.
 ///
 /// Conditions for a claim: complete import evidence for every file of the

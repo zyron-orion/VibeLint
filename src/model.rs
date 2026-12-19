@@ -545,16 +545,9 @@ pub struct Report {
     pub summary: Summary,
     pub findings: Vec<Finding>,
     pub diagnostics: Vec<Diagnostic>,
-    /// Project health score (algorithm health-v1.0). Optional so reports built
-    /// by older library callers remain valid; CLI and MCP reports always set it.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub health: Option<crate::health::HealthReport>,
-    /// "Roast My Code" output; only present when roast mode was requested.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub roast: Option<crate::roast::RoastReport>,
 }
 
-/// Stable rule identifiers for v0.3.0.
+/// Stable rule identifiers for v0.2.0.
 pub struct RuleIds;
 
 impl RuleIds {

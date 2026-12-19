@@ -1,4 +1,4 @@
-//! CLI contract: commands, flags, formats, colors, redirection, exit codes,
+﻿//! CLI contract: commands, flags, formats, colors, redirection, exit codes,
 //! error messages and determinism.
 
 mod common;
@@ -45,7 +45,7 @@ fn help_and_version_exit_zero() {
 
     let o = run(&["--version"]);
     assert_eq!(code(&o), 0);
-    assert!(stdout(&o).contains("vibelint 0.3.0"), "{}", stdout(&o));
+    assert!(stdout(&o).contains("vibelint 0.2.0"), "{}", stdout(&o));
 
     // Subcommand help also works.
     let o = run(&["scan", "--help"]);
@@ -384,7 +384,7 @@ fn all_formats_render_one_consistent_model() {
         if fmt == "json" {
             let v = json(&o);
             assert_eq!(v["schema_version"], "1.0");
-            assert_eq!(v["tool_version"], "0.3.0");
+            assert_eq!(v["tool_version"], "0.2.0");
             assert_eq!(v["mode"], "scan");
             assert!(v["base_revision"].is_null());
             assert!(v["findings"].as_array().unwrap().len() == 1);
@@ -890,19 +890,4 @@ fn sibling_with_same_prefix_is_outside_the_scan_root() {
     let o = run_in(&t.path, &["scan", "app", "-o", "app-other/report.txt"], &[]);
     assert_eq!(code(&o), 2);
     assert!(!t.path.join("app-other/report.txt").exists());
-}
-
-#[test]
-fn ai_needs_explicit_noninteractive_consent() {
-    let t = dead_fixture("ai-consent");
-    let local = run_in(&t.path, &["scan", ".", "--format", "json"], &[]);
-    let preview = run_in(&t.path, &["scan", ".", "--format", "json", "--ai"], &[]);
-    assert_eq!(code(&preview), code(&local));
-    assert_eq!(stdout(&preview), stdout(&local));
-    assert!(stderr(&preview).contains("No data sent"));
-    assert!(!stderr(&preview).contains("src/"));
-    assert_eq!(
-        code(&run_in(&t.path, &["scan", ".", "--ai-confirm"], &[])),
-        2
-    );
 }

@@ -90,8 +90,6 @@ pub struct SideAnalysis {
     pub java_graph: crate::langs::resolve::JavaGraph,
     /// Parse failures of the v0.2 languages (file → reason).
     pub lang_failed: BTreeMap<String, String>,
-    /// Measured inputs for the health score (lines, functions, units).
-    pub health_metrics: crate::health::HealthMetrics,
 }
 
 impl SideAnalysis {
@@ -131,7 +129,6 @@ impl SideAnalysis {
             go_graph: crate::langs::resolve::GoGraph::empty(),
             java_graph: crate::langs::resolve::JavaGraph::empty(),
             lang_failed: BTreeMap::new(),
-            health_metrics: crate::health::HealthMetrics::default(),
         }
     }
 
@@ -366,16 +363,10 @@ fn classify(files: Vec<SourceFile>, out: &mut SideAnalysis, coverage: &mut Cover
         }
         let item = (f.path, text);
         if item.0.to_ascii_lowercase().ends_with(".rs") {
-            out.health_metrics.logical_lines +=
-                crate::health::count_logical_lines(&item.0, &item.1);
             rust_files.push(item);
         } else if crate::js::language_for_path(&item.0).is_some() {
-            out.health_metrics.logical_lines +=
-                crate::health::count_logical_lines(&item.0, &item.1);
             js_files.push(item);
         } else if let Some(lang) = crate::langs::language_for_extra_path(&item.0) {
-            out.health_metrics.logical_lines +=
-                crate::health::count_logical_lines(&item.0, &item.1);
             lang_files.entry(lang).or_default().push(item);
         } else {
             out.unsupported_analyzed.push(item.0);
@@ -765,36 +756,7 @@ pub fn analyze_sources(
     for (path, p) in lang_map {
         out.files.insert(path, FileFacts::Lang(Box::new(p)));
     }
-    compute_health_metrics(&mut out);
     out
-}
-
-/// Derive health-score denominators from the parsed facts and graphs.
-fn compute_health_metrics(out: &mut SideAnalysis) {
-    let min_tokens = out.settings.min_clone_tokens;
-    let mut m = crate::health::HealthMetrics {
-        logical_lines: out.health_metrics.logical_lines,
-        source_files: out.files.len() as u64,
-        ..Default::default()
-    };
-    for facts in out.files.values() {
-        let functions = facts.functions();
-        m.functions += functions.len() as u64;
-        m.clone_eligible_functions += functions
-            .iter()
-            .filter(|f| f.clone.as_ref().is_some_and(|c| c.eligible(min_tokens)))
-            .count() as u64;
-        if matches!(facts, FileFacts::Js(_)) {
-            m.cycle_capable_modules += 1;
-        }
-    }
-    m.cycle_capable_modules += out.py_graph.files.len() as u64
-        + out.go_graph.packages.len() as u64
-        + out.java_graph.packages.len() as u64;
-    let (measured, unmeasurable) = crate::rules::deps::dep002_coverage(out);
-    m.measurable_dependencies = measured;
-    m.unmeasurable_dep_packages = unmeasurable;
-    out.health_metrics = m;
 }
 
 /// Run `f` over `items` with at most `threads` workers; results keep input order.

@@ -54,16 +54,6 @@ jobs:
           "$bin" scan tests/fixtures/polyglot --format html > polyglot.html
           test -s polyglot.html
           "$bin" scan tests/fixtures/rust-acceptance --format text --no-color
-          tmp="$(mktemp -d)"
-          cp -r tests/fixtures/polyglot "$tmp/poly"
-          "$bin" scan "$tmp/poly" --format json --roast --lang fa > "$tmp/roast.json"
-          test -s "$tmp/roast.json"
-          "$bin" scan "$tmp/poly" --format compact --no-color --roast --card "$tmp/poly/card.png" --card-size square --badge "$tmp/poly/health.svg" --badge grade="$tmp/poly/grade.svg"
-          test -s "$tmp/poly/card.png"
-          test -s "$tmp/poly/health.svg"
-          test -s "$tmp/poly/grade.svg"
-          "$bin" scan "$tmp/poly" --format html -o "$tmp/poly/report.html"
-          test -s "$tmp/poly/report.html"
 
       - name: Package native binary and SHA-256 checksum (Unix)
         if: runner.os != 'Windows'
@@ -90,29 +80,6 @@ jobs:
           $hash = (Get-FileHash "dist/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $name" | Set-Content -Path "dist/checksums-Windows.txt" -Encoding ascii
 
-      - name: Install packaged release and scan a fixture (Unix)
-        if: runner.os != 'Windows'
-        shell: bash
-        run: |
-          set -euo pipefail
-          cp dist/checksums-*.txt dist/SHA256SUMS
-          dest="$RUNNER_TEMP/VibeLint test"
-          VIBELINT_RELEASE_BASE_URL="file://$PWD/dist" sh install.sh --dir "$dest"
-          "$dest/vibelint" scan tests/fixtures/polyglot --format compact
-          rm dist/SHA256SUMS
-
-      - name: Install packaged release and scan a fixture (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          Copy-Item dist/checksums-Windows.txt dist/SHA256SUMS
-          $env:VIBELINT_RELEASE_BASE_URL = ([uri](Resolve-Path dist).Path).AbsoluteUri
-          $dest = Join-Path $env:RUNNER_TEMP 'VibeLint test'
-          ./install.ps1 -InstallDir $dest
-          & "$dest/vibelint.exe" scan tests/fixtures/polyglot --format compact
-          if ($LASTEXITCODE -ne 0) { throw "Installed scan failed" }
-          Remove-Item dist/SHA256SUMS
-
       - name: Upload native release binary, checksum and self-scan report
         uses: actions/upload-artifact@v4
         with:
@@ -121,94 +88,4 @@ jobs:
             dist/*
             scan-report.json
             polyglot.html
-          if-no-files-found: error
-
-  targets:
-    name: target (${{ matrix.name }})
-    runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.experimental }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Linux-X64-MUSL
-            os: ubuntu-latest
-            target: x86_64-unknown-linux-musl
-            asset: vibelint-Linux-X64-MUSL
-            ext: ""
-            installer: cross
-            experimental: false
-          - name: Linux-ARM64-MUSL
-            os: ubuntu-latest
-            target: aarch64-unknown-linux-musl
-            asset: vibelint-Linux-ARM64-MUSL
-            ext: ""
-            installer: cross
-            experimental: false
-          - name: macOS-X64
-            os: macos-latest
-            target: x86_64-apple-darwin
-            asset: vibelint-macOS-X64
-            ext: ""
-            installer: rustup
-            experimental: false
-          - name: Windows-ARM64
-            os: windows-latest
-            target: aarch64-pc-windows-msvc
-            asset: vibelint-Windows-ARM64.exe
-            ext: ".exe"
-            installer: rustup
-            experimental: true
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Install stable Rust with the target
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
-
-      - name: Install cross for musl targets
-        if: matrix.installer == 'cross'
-        run: cargo install cross --locked
-
-      - name: Build release binary for the target
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ "${{ matrix.installer }}" = "cross" ]; then
-            cross build --release --locked --target "${{ matrix.target }}"
-          else
-            cargo build --release --locked --target "${{ matrix.target }}"
-          fi
-
-      - name: Smoke test x86_64 musl binary on the Linux runner
-        if: matrix.target == 'x86_64-unknown-linux-musl'
-        shell: bash
-        run: |
-          set -euo pipefail
-          bin="target/${{ matrix.target }}/release/vibelint${EXT}"
-          "$bin" --version
-          "$bin" scan tests/fixtures/polyglot --format compact --no-color > /dev/null
-        env:
-          EXT: ${{ matrix.ext }}
-
-      - name: Package target binary and checksum
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p dist
-          cp "target/${{ matrix.target }}/release/vibelint${{ matrix.ext }}" "dist/${{ matrix.asset }}"
-          cd dist
-          if [ "$RUNNER_OS" = macOS ]; then
-            shasum -a 256 "${{ matrix.asset }}" > "checksums-${{ matrix.name }}.txt"
-          else
-            sha256sum "${{ matrix.asset }}" > "checksums-${{ matrix.name }}.txt"
-          fi
-
-      - name: Upload target binary and checksum
-        uses: actions/upload-artifact@v4
-        with:
-          name: vibelint-target-${{ matrix.name }}
-          path: dist/*
           if-no-files-found: error
