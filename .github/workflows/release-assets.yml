@@ -41,9 +41,15 @@ jobs:
             gh run download "$RUN_ID" -n "$artifact" -D "$dir"
             local src="$dir/$prefix"
             test -s "$src/$file"
-            local actual
-            actual=$(cd "$src" && sha256sum "$file")
-            if [[ "$(tr -d '\r' < "$src/$sums")" != "$actual" ]]; then
+            # GNU sha256sum may mark binary files with '*' on Windows.
+            local actual expected
+            actual=$(sha256sum "$src/$file" | cut -d ' ' -f1)
+            expected=$(tr -d '\r' < "$src/$sums")
+            if [[ "$expected" == "$actual *$file" ]]; then
+              echo "Verified binary-mode SHA256 for $file"
+            elif [[ "$expected" == "$actual  $file" ]]; then
+              echo "Verified SHA256 for $file"
+            else
               echo "::error::Invalid checksum or filename for $file"
               exit 1
             fi
