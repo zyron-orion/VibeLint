@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VibeLint · Your AI writes code. Who cleans up the mess?</title>
-  <meta name="description" content="VibeLint is a fast, offline static analysis tool for codebases after an AI coding session: dead code, duplicates, complexity, dependency cycles, a project health score, diff awareness and shareable cards.">
+  <meta name="description" content="VibeLint is a fast, offline static analysis tool for codebases after an AI coding session: dead code, duplicates, complexity, dependency cycles, a project health score, diff awareness, shareable cards and optional opt-in AI review.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#FFF8EF">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -68,7 +68,7 @@ Who cleans up the mess?</h1>
             <a class="btn btn-ghost" href="#demo" data-i18n="hero.ctaSecondary">Try the Demo</a>
           </div>
           <ul class="hero-facts" role="list">
-            <li><span class="mono fact-key">01</span><span data-i18n="hero.fact1">Runs entirely on your machine. No API keys, no telemetry, no uploads.</span></li>
+            <li><span class="mono fact-key">01</span><span data-i18n="hero.fact1">Offline by default. No accounts, no telemetry. Optional AI review sends only the exact payload you approve.</span></li>
             <li><span class="mono fact-key">02</span><span data-i18n="hero.fact2">Eight languages, six rules, Git diff awareness, and one health score.</span></li>
             <li><span class="mono fact-key">03</span><span data-i18n="hero.fact3">MIT licensed. One binary. Works offline.</span></li>
           </ul>
@@ -233,14 +233,14 @@ Who cleans up the mess?</h1>
             <span class="rule-tag mono">DASHBOARD · CARDS · BADGES</span>
             <div>
               <h3 data-i18n="features.fShareTitle">Reports people actually open</h3>
-              <p data-i18n="features.fShareBody">A self-contained bilingual HTML report, 1200×630 and 1080×1080 PNG or SVG share cards with bundled fonts, and local SVG badges for your README. All generated offline, with no external requests.</p>
+              <p data-i18n="features.fShareBody">A self-contained bilingual HTML report, 1200×630 and 1080×1080 PNG or SVG share cards with bundled fonts, and local SVG badges for your README. All generated offline, with no external requests. Optional AI review is separate and opt-in.</p>
             </div>
           </div>
           <div class="feature-row" role="listitem">
             <span class="rule-tag mono">MCP · ACTION · ROAST</span>
             <div>
               <h3 data-i18n="features.fAutoTitle">Fits your workflow</h3>
-              <p data-i18n="features.fAutoBody">A read-only local MCP server exposes scan and diff to coding agents. A composite GitHub Action gates pull requests on findings or a minimum health score. And when you need a laugh, Roast My Code comments on the report, offline.</p>
+              <p data-i18n="features.fAutoBody">A read-only local MCP server exposes scan and diff to coding agents. A composite GitHub Action gates pull requests on findings or a minimum health score. And when you need a laugh, Roast My Code comments on the report, offline. Optional AI review is opt-in, sends only the previewed payload, and never runs without confirmation.</p>
             </div>
           </div>
         </div>
@@ -330,7 +330,9 @@ Who cleans up the mess?</h1>
             <p class="install-note" id="install-note"></p>
           </div>
           <div class="install-foot">
-            <p class="muted small" data-i18n="install.pending">The one-line commands activate when the v0.3.0 tag and its release assets are published. Until then, build from source with the Cargo tab.</p>
+            <div><p class="muted small" data-i18n="install.pending">Prefer a desktop app? Extract the archive, open VibeLint and drop your project folder into the window.</p>
+            <a class="small" href="https://github.com/zyron-orion/VibeLint/releases/download/v0.3.0/vibelint-desktop-Windows-X64.zip">Desktop · Windows x64</a> &nbsp; 
+            <a class="small" href="https://github.com/zyron-orion/VibeLint/releases/download/v0.3.0/vibelint-desktop-Linux-X64.tar.gz">Desktop · Linux x64</a></div>
             <a href="https://github.com/zyron-orion/VibeLint/blob/main/docs/installation.md" class="small" data-i18n="install.details">Platform matrix and uninstall instructions</a>
           </div>
         </div>
@@ -352,13 +354,13 @@ vibelint scan . --badge health.svg</code></pre>
       <div class="wrap privacy-grid">
         <div>
           <p class="section-tag mono">PRIVACY</p>
-          <h2 id="privacy-title" data-i18n="privacy.title">Your code stays on your machine. That is the whole architecture.</h2>
-          <p class="privacy-lede" data-i18n="privacy.lede">No account, no server and no model call sit between you and your report. The binary reads your files as data and writes only the outputs you ask for.</p>
+          <h2 id="privacy-title" data-i18n="privacy.title">Your code stays on your machine. Optional AI is opt-in.</h2>
+          <p class="privacy-lede" data-i18n="privacy.lede">Offline analysis needs no account, server or model call. Optional AI review is separate: choose a level, inspect the exact payload, and confirm before anything goes to the VibeLint gateway and an external provider.</p>
         </div>
         <ul class="privacy-list" role="list">
           <li><span class="mono">01</span><div><b data-i18n="privacy.p1Title">Local analysis</b><p data-i18n="privacy.p1Body">Parsing, rules, scoring, cards and dashboards all run inside the VibeLint process.</p></div></li>
-          <li><span class="mono">02</span><div><b data-i18n="privacy.p2Title">No uploads, no telemetry</b><p data-i18n="privacy.p2Body">The tool makes no network requests at analysis time, and this website has no analytics or trackers.</p></div></li>
-          <li><span class="mono">03</span><div><b data-i18n="privacy.p3Title">No API keys or accounts</b><p data-i18n="privacy.p3Body">Nothing to sign up for, nothing to revoke, no usage meter to watch.</p></div></li>
+          <li><span class="mono">02</span><div><b data-i18n="privacy.p2Title">No silent uploads, no telemetry</b><p data-i18n="privacy.p2Body">Analysis makes no network requests. The website has no analytics or trackers. Network access happens only when you run --ai or confirm a dashboard AI send; see docs/ai.md for exactly what is shared.</p></div></li>
+          <li><span class="mono">03</span><div><b data-i18n="privacy.p3Title">No API keys or accounts for users</b><p data-i18n="privacy.p3Body">You never enter provider keys, URLs or models. The gateway operator configures the provider; offline use needs no signup or key.</p></div></li>
           <li><span class="mono">04</span><div><b data-i18n="privacy.p4Title">Read-only by design</b><p data-i18n="privacy.p4Body">Repository scripts, build.rs, macros, Cargo and npm are never executed. Source files are never edited.</p></div></li>
           <li><span class="mono">05</span><div><b data-i18n="privacy.p5Title">Free and open source</b><p data-i18n="privacy.p5Body">MIT licensed. Read it, audit it, fork it, or run the whole verification suite yourself.</p></div></li>
         </ul>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; img-src data:; font-src data:; style-src &#39;unsafe-inline&#39;; script-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; connect-src https://vibelint.zyrondev.ir/v1/review; img-src data:; font-src data:; style-src &#39;unsafe-inline&#39;; script-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">
 <meta name="color-scheme" content="light">
 <title>VibeLint — Scan report</title>
 <style>
@@ -2079,6 +2079,62 @@ kbd {
   }
 }
 @media screen and (max-width:780px) { .scoreCenter strong {font-size:34px} .hero h1:lang(fa) {font-size:clamp(18px,5.1vw,30px)} }
+.aiPanel,.aiAnswer{margin:16px auto;padding:20px 24px;background:#fff8ef;border-radius:18px;border:1px solid #efcfa9;max-width:1240px}
+.aiPanel summary{cursor:pointer;color:#973800;font-weight:750;font-size:16px}
+.aiPanel p{max-width:85ch;margin-block:14px}
+.aiPanel pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#2b2323;color:#fff1de;padding:14px;border-radius:10px;font:13px/1.7 monospace;text-align:left}
+.aiPanel .action{background:#bb440a;color:white;padding:12px 18px}
+.aiPanel .action:disabled{opacity:.6}
+.aiResult,.aiAnswer{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
+.aiResult:not(:empty){margin-top:16px}
+.aiPanel[open] summary{margin-bottom:12px}
+.aiControls{margin-top:8px}
+.aiFields{display:grid;gap:12px}
+.aiField{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13.5px;font-weight:650;color:#5c4a3e}
+.aiField select,.aiField input[type="number"],.aiField textarea{width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:10px 12px;border:1px solid #d9b892;border-radius:10px;background:#fffdf9;color:#2b2323;font:inherit;font-weight:500}
+.aiField select:focus-visible,.aiField input:focus-visible,.aiField textarea:focus-visible,.aiConsent input:focus-visible,.aiPanel .action:focus-visible{outline:3px solid #bb440a;outline-offset:2px}
+.aiField textarea{font:13px/1.65 ui-monospace,Consolas,monospace;resize:vertical;text-align:left}
+.aiField select:disabled,.aiField input:disabled,.aiField textarea:disabled{opacity:.65;cursor:not-allowed}
+.aiContextFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;padding:14px;border:1px solid #f0d9c2;border-radius:14px;background:#fffdf9}
+.aiContextFields[hidden]{display:none}
+.aiContextFields .aiField:has(textarea),.aiLimitNote{grid-column:1/-1}
+.aiLimitNote{margin:0;font-size:12.5px;line-height:1.7;color:#6b625b;font-weight:500}
+.aiPreviewWrap{margin-top:14px}
+.aiPreviewWrap h3{margin:0;font-size:13.5px;color:#5c4a3e}
+.aiPanel .aiPreviewWrap pre{max-height:280px;overflow:auto;margin:8px 0 0;font-size:12.5px}
+.aiHint{margin-top:8px;max-width:90ch;font-size:13px;line-height:1.75;color:#6b625b}
+.aiHint.error{color:#9a2d12;font-weight:650}
+.aiConsent{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 0;margin:12px 0 4px;font-size:14px;line-height:1.65;color:#3d2f27;cursor:pointer;max-width:90ch}
+.aiConsent input{width:20px;height:20px;flex:none;margin:0;accent-color:#bb440a;cursor:pointer}
+.aiConsent input:disabled{cursor:not-allowed}
+.aiActions{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.aiPanel .action{min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #a53908;border-radius:10px;background:#bb440a;color:#fff;font:inherit;font-weight:700;font-size:13.5px;padding:10px 16px;cursor:pointer;line-height:1.4}
+.aiPanel .action:hover:not(:disabled){background:#a53908}
+.aiPanel .action:disabled{opacity:.55;cursor:not-allowed}
+.aiFindingActions{flex-wrap:wrap}
+.aiFindingActions .action{min-height:44px;box-sizing:border-box}
+.aiResult{white-space:normal;min-width:0}
+.aiResultInner{padding:16px 18px;border:1px solid #efcfa9;border-radius:14px;background:#fffdf9;max-width:100%;box-sizing:border-box}
+.aiAnswerHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;color:#973800}
+.aiTools{display:flex;flex-wrap:wrap;gap:8px}
+.aiPanel .aiTools .action{padding:8px 12px;font-size:12.5px;background:#fff4e7;color:#8a3206;border-color:#e1b88f}
+.aiPanel .aiTools .action:hover:not(:disabled){background:#ffe8d2}
+.aiAnswerBody{overflow-wrap:anywhere;line-height:1.85;font-size:14.5px;color:#2b2323;max-height:440px;overflow:auto}
+.aiAnswerBody p{margin:0 0 10px;max-width:none}
+.aiAnswerBody p:last-child{margin-bottom:0}
+.aiPoint{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px dashed #efdcc8}
+.aiPoint:first-child{border-top:0;padding-top:0}
+.aiPriority{flex:none;min-width:34px;text-align:center;padding:3px 8px;border-radius:999px;background:#bb440a;color:#fff;font:700 12px/1.5 ui-monospace,Consolas,monospace}
+.aiBullet{flex:none;color:#bb440a;font-weight:800}
+.aiPointText{flex:1;min-width:0;overflow-wrap:anywhere}
+.aiLoading,.aiFailure{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.aiFailure{justify-content:space-between}
+.aiFailure p{margin:0;max-width:75ch}
+.aiSpinner{width:18px;height:18px;flex:none;border:3px solid #f3c9a5;border-top-color:#bb440a;border-radius:50%;animation:aiSpin .8s linear infinite}
+@keyframes aiSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.aiSpinner{animation:none}}
+@media (max-width:600px){.aiPanel{padding:16px}.aiContextFields{padding:12px}.aiResultInner{padding:14px}.aiPanel .action{width:auto}}
+@media print{.aiPanel{display:none}}
 </style>
 </head>
 <body>
@@ -2265,7 +2321,37 @@ kbd {
     includeRoast: !!roast,
     roastSeed: roast ? roast.seed : 0,
     roastShown: !!roast,
+    aiMode: "summary",
+    aiFinding: "",
+    aiGoal: "explain",
   };
+  const aiState = {
+    loading: false,
+    controller: null,
+    cancelled: false,
+    seq: 0,
+    lastText: "",
+    lastContext: false,
+    lastGoal: "explain",
+  };
+  let aiControls = null;
+  function resetAiRequest() {
+    aiState.seq += 1;
+    if (aiState.controller) {
+      try {
+        aiState.controller.abort();
+      } catch {}
+    }
+    aiState.loading = false;
+    aiState.controller = null;
+    aiState.cancelled = false;
+    aiState.lastText = "";
+    aiState.lastContext = false;
+    aiState.lastGoal = "explain";
+    ui.aiMode = "summary";
+    ui.aiFinding = "";
+    ui.aiGoal = "explain";
+  }
   const path = (f) => f.location.path,
     loc = (l) => l.path + ":" + l.line + ":" + l.column;
 
@@ -2722,11 +2808,11 @@ kbd {
     }
     return h >>> 0;
   }
+  function isActiveFinding(f) {
+    return f.status !== "resolved" && f.status !== "unknown";
+  }
   function liveCount(rule) {
-    return all.filter(
-      (f) =>
-        f.rule_id === rule && f.status !== "resolved" && f.status !== "unknown",
-    ).length;
+    return all.filter((f) => f.rule_id === rule && isActiveFinding(f)).length;
   }
   function roastCounts() {
     return {
@@ -3966,6 +4052,16 @@ kbd {
         copy(t("Copy ID", "کپی شناسه"), f.id),
       ),
     );
+    if (aiActive(f)) {
+      d.append(
+        box(
+          "actions aiFindingActions",
+          btn("action", () => openAiContext(f.id, "explain"), t("Explain with AI", "توضیح با AI")),
+          btn("action", () => openAiContext(f.id, "fix"), t("Suggest a fix", "پیشنهاد اصلاح")),
+          btn("action", () => openAiContext(f.id, "prompt"), t("Generate AI repair prompt", "ساخت پرامپت تعمیر با AI")),
+        ),
+      );
+    }
     const td = el("td", "", d);
     td.colSpan = 5;
     return el("tr", "", td);
@@ -4223,6 +4319,802 @@ kbd {
     if (diff) meta.append(code(data.base_revision));
     return meta;
   }
+  // ---------- Optional online AI review ----------
+  const AI_RULES = ["DEAD001", "DEAD002", "DUP001", "CPLX001", "DEP001", "DEP002"];
+  const AI_SAFE_EVIDENCE = new Set([
+    "complexity",
+    "counting",
+    "language",
+    "language-family",
+    "visibility",
+    "references",
+    "reachable-path",
+    "structural match",
+    "tokens",
+    "excluded-evidence",
+    "coverage",
+    "imports",
+    "excluded",
+    "self-reference",
+    "uncertain",
+    "caveat",
+  ]);
+  const AI_MAX_FINDINGS = 15;
+  const AI_MAX_SNIPPET_CHARS = 4000;
+  const AI_MAX_SNIPPET_LINES = 60;
+  const AI_URL = "https://vibelint.zyrondev.ir/v1/review";
+  const AI_PATH_EXTS = [".rs", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".go", ".java", ".toml", ".json"];
+  const AI_REASONING_TAGS = ["think", "thinking", "thought", "reasoning", "analysis"];
+  const AI_SENSITIVE_WORDS = [
+    "password",
+    "passwd",
+    "pwd",
+    "secret",
+    "secrets",
+    "token",
+    "apikey",
+    "api_key",
+    "access_key",
+    "private_key",
+    "client_secret",
+    "authorization",
+    "bearer",
+    "credential",
+    "credentials",
+    "cookie",
+  ];
+  const AI_SENSITIVE_SUFFIXES = [
+    "token",
+    "secret",
+    "password",
+    "passwd",
+    "credential",
+    "credentials",
+    "apikey",
+    "accesskey",
+    "privatekey",
+    "cookie",
+  ];
+  const AI_SENSITIVE_CONTAINS = [
+    "apikey",
+    "accesskey",
+    "privatekey",
+    "clientsecret",
+    "secretkey",
+    "signingkey",
+    "encryptionkey",
+    "masterkey",
+    "authorization",
+  ];
+  const AI_SEV_RANK = { high: 3, medium: 2, low: 1 };
+  function aiActive(f) {
+    return AI_RULES.includes(f.rule_id) && isActiveFinding(f);
+  }
+  function aiRuleRank(rule) {
+    const index = AI_RULES.indexOf(rule);
+    return index < 0 ? 6 : index;
+  }
+  function aiTruncate(s, max) {
+    s = String(s);
+    if (s.length <= max) return s;
+    const budget = Math.max(0, max - 1);
+    let out = "";
+    for (const ch of s) {
+      if (out.length + ch.length > budget) break;
+      out += ch;
+    }
+    return out + "…";
+  }
+  function aiCounts(findings) {
+    return AI_RULES.map((rule) => {
+      let active = 0;
+      let introduced = 0;
+      for (const f of findings) {
+        if (f.rule_id !== rule || !isActiveFinding(f)) continue;
+        active += 1;
+        if (f.status === "introduced") introduced += 1;
+      }
+      return [active, introduced];
+    });
+  }
+  function aiSortedActive() {
+    return all
+      .filter(aiActive)
+      .slice()
+      .sort((a, b) => {
+        const intro = Number(b.status === "introduced") - Number(a.status === "introduced");
+        if (intro) return intro;
+        const sev = (AI_SEV_RANK[b.severity] || 0) - (AI_SEV_RANK[a.severity] || 0);
+        if (sev) return sev;
+        const conf = (AI_SEV_RANK[b.confidence] || 0) - (AI_SEV_RANK[a.confidence] || 0);
+        if (conf) return conf;
+        const rr = aiRuleRank(a.rule_id) - aiRuleRank(b.rule_id);
+        if (rr) return rr;
+        return String(a.id).localeCompare(String(b.id));
+      });
+  }
+  function aiSensitiveToken(token) {
+    const lower = token.toLowerCase();
+    if (AI_SENSITIVE_WORDS.includes(lower)) return true;
+    if (["_key", "-key", "_token", "-token", "_secret", "-secret", "_password", "-password"].some((s) => lower.endsWith(s))) {
+      return true;
+    }
+    const normalized = lower.replace(/[_-]/g, "");
+    if (AI_SENSITIVE_SUFFIXES.some((s) => normalized.endsWith(s))) return true;
+    return AI_SENSITIVE_CONTAINS.some((s) => normalized.includes(s));
+  }
+  function aiRedactTokens(line) {
+    return line
+      .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, "Bearer [REDACTED]")
+      .replace(/\b(?:cfut_[A-Za-z0-9_-]{6,}|sk[-_][A-Za-z0-9_-]{6,}|gh[pousr]_[A-Za-z0-9_]{6,}|github_pat_[A-Za-z0-9_]{6,}|xox[baprs]-[A-Za-z0-9-]{6,})(?![A-Za-z0-9_-])/gi, "[REDACTED]")
+      .replace(/\bAKIA[0-9A-Z]{16,}(?![0-9A-Z])/g, "[REDACTED]")
+      .replace(/\beyJ[A-Za-z0-9._-]{17,}(?![A-Za-z0-9._-])/gi, "[REDACTED]");
+  }
+  function aiRedactUrls(line) {
+    return line.replace(/([A-Za-z][A-Za-z0-9+.-]*:\/\/)([^/\s?#]+)@/g, "$1[REDACTED]@");
+  }
+  function aiRedactAssignments(line) {
+    const re = /[A-Za-z_][A-Za-z0-9_-]*/g;
+    let match;
+    while ((match = re.exec(line))) {
+      if (!aiSensitiveToken(match[0])) continue;
+      const after = match.index + match[0].length;
+      const tail = line.slice(after, after + 8);
+      const sep = tail.search(/[=:]/);
+      if (sep >= 0) return line.slice(0, after + sep + 1) + " [REDACTED]";
+    }
+    return line;
+  }
+  function aiRedactLine(line) {
+    return aiRedactAssignments(aiRedactUrls(aiRedactTokens(line)));
+  }
+  function aiRedact(text) {
+    const lines = String(text).split("\n");
+    let inPem = false;
+    return lines
+      .map((raw) => {
+        const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
+        if (inPem) {
+          if (line.includes("-----END")) inPem = false;
+          return "[REDACTED PRIVATE KEY]";
+        }
+        const begin = line.indexOf("-----BEGIN");
+        if (begin >= 0 && line.slice(begin).includes("PRIVATE KEY")) {
+          if (!line.slice(begin).includes("-----END")) inPem = true;
+          return "[REDACTED PRIVATE KEY]";
+        }
+        return aiRedactLine(line);
+      })
+      .join("\n");
+  }
+  function aiLooksLikePath(core) {
+    if (core.includes("/") || core.includes("\\")) return true;
+    const lower = core.toLowerCase().replace(/(?::\d+){1,2}$/, "");
+    return AI_PATH_EXTS.some((ext) => lower.endsWith(ext));
+  }
+  function aiStripPaths(text) {
+    return String(text)
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((token) => {
+        const core = token.replace(/^[`"'(),;:\[\]{}]+|[`"'(),;:\[\]{}]+$/g, "");
+        return aiLooksLikePath(core) ? "[path]" : token;
+      })
+      .join(" ");
+  }
+  function aiNumberAfter(text, marker) {
+    const index = text.indexOf(marker);
+    if (index < 0) return null;
+    const match = text.slice(index + marker.length).trimStart().match(/^(\d+)/);
+    if (!match) return null;
+    const value = Number(match[1]);
+    return Number.isSafeInteger(value) && value >= 1 && value <= 1000000 ? value : null;
+  }
+  function aiComplexityMeasurements(f) {
+    const out = {};
+    for (const item of f.evidence || []) {
+      if (item.kind !== "complexity") continue;
+      const detail = String(item.detail || "");
+      const cyclomatic = aiNumberAfter(detail, "cyclomatic score ");
+      if (cyclomatic != null) out.cyclomatic = cyclomatic;
+      const threshold = aiNumberAfter(detail, "strictly above ");
+      if (threshold != null) out.threshold = threshold;
+    }
+    return out;
+  }
+  function aiMeasurements(f) {
+    const out = aiComplexityMeasurements(f);
+    if (f.rule_id === "DUP001" && (f.related_locations || []).length) {
+      out.copies = Math.min(1000000, f.related_locations.length + 1);
+    }
+    return Object.keys(out).length ? out : null;
+  }
+  function aiFindingPayload(f) {
+    const evidence = [];
+    for (const item of f.evidence || []) {
+      if (!AI_SAFE_EVIDENCE.has(item.kind)) continue;
+      const line = `${item.kind}: ${item.detail ?? ""}`;
+      const clean = aiTruncate(aiStripPaths(aiRedact(line)).replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ""), 200);
+      if (clean.trim()) evidence.push(clean);
+      if (evidence.length === 3) break;
+    }
+    const out = {
+      rule: f.rule_id,
+      severity: f.severity,
+      confidence: f.confidence,
+      category: f.category || ruleCategoryForAi(f.rule_id),
+      status: f.status,
+      evidence,
+    };
+    const measurements = aiMeasurements(f);
+    if (measurements) out.measurements = measurements;
+    return out;
+  }
+  function ruleCategoryForAi(rule) {
+    if (rule === "DUP001") return "duplicates";
+    if (rule === "CPLX001") return "complexity";
+    if (rule === "DEP001" || rule === "DEP002") return "deps";
+    return "dead";
+  }
+  const AI_LANGUAGE_SUFFIXES = [
+    [".rs", "rust"],
+    [".tsx", "tsx"],
+    [".jsx", "jsx"],
+    [".ts", "typescript"],
+    [".mts", "typescript"],
+    [".cts", "typescript"],
+    [".js", "javascript"],
+    [".mjs", "javascript"],
+    [".cjs", "javascript"],
+    [".py", "python"],
+    [".go", "go"],
+    [".java", "java"],
+  ];
+  function aiLanguageFor(filePath) {
+    const lower = String(filePath || "").toLowerCase();
+    const found = AI_LANGUAGE_SUFFIXES.find(([suffix]) => lower.endsWith(suffix));
+    return found ? found[1] : "text";
+  }
+  function aiErrorMessage(code) {
+    const messages = {
+      "no-active": t("No active findings to review.", "یافتهٔ فعالی برای بررسی وجود ندارد."),
+      "pick-finding": t("Select an active finding for context review.", "برای بررسی زمینه، یک یافتهٔ فعال انتخاب کنید."),
+      "snippet-required": t(
+        "Paste a minimal source snippet for the selected finding.",
+        "قطعهٔ کد کوتاهی از یافتهٔ انتخاب‌شده را وارد کنید.",
+      ),
+      "snippet-lines": t(
+        `Snippet is longer than ${AI_MAX_SNIPPET_LINES} lines. Paste a smaller excerpt.`,
+        `قطعهٔ کد بیش از ${num(AI_MAX_SNIPPET_LINES)} خط است. بخش کوتاه‌تری وارد کنید.`,
+      ),
+      "snippet-size": t(
+        `Snippet is longer than ${AI_MAX_SNIPPET_CHARS} characters after redaction. Paste a smaller excerpt.`,
+        `قطعهٔ کد پس از پاک‌سازی بیش از ${num(AI_MAX_SNIPPET_CHARS)} نویسه است. بخش کوتاه‌تری وارد کنید.`,
+      ),
+      "too-large": t("Prepared request exceeds the size limit.", "حجم درخواست آماده‌شده از حد مجاز بیشتر است."),
+    };
+    return messages[code] || "";
+  }
+  function aiWrapPayload(obj, hint) {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json).length;
+    if (bytes > 30000) return { object: obj, json, error: "too-large", hint };
+    return { object: obj, json, error: "", hint };
+  }
+  function aiDefaultStartLine(finding) {
+    const line = Number(finding?.location?.line || 1);
+    const safe = Number.isSafeInteger(line) ? line : 1;
+    return Math.min(10000000, Math.max(1, safe - 12));
+  }
+  function aiError(code) {
+    return { object: null, json: "", error: code, hint: "" };
+  }
+  function aiSummaryPayload(lang, mode) {
+    const obj = { mode, lang, counts: aiCounts(all) };
+    return {
+      object: obj,
+      json: JSON.stringify(obj),
+      error: "",
+      hint: t(
+        "Level 1 sends only aggregate rule counts. No code, paths, file names or project names are included.",
+        "سطح ۱ فقط شمارش کلی قوانین را می‌فرستد. هیچ کد، مسیر، نام فایل یا نام پروژه‌ای ارسال نمی‌شود.",
+      ),
+    };
+  }
+  function aiFindingsHint(activeCount) {
+    if (activeCount > AI_MAX_FINDINGS) {
+      return t(
+        `Only the first ${AI_MAX_FINDINGS} of ${activeCount} active findings are included. Evidence is redacted and truncated; no paths or source code are sent.`,
+        `فقط ${num(AI_MAX_FINDINGS)} یافتهٔ فعال از ${num(activeCount)} یافته در payload قرار گرفته است. شواهد پاک‌سازی و کوتاه شده‌اند؛ مسیر و کد سورس ارسال نمی‌شود.`,
+      );
+    }
+    return t(
+      "Sensitive-looking values are redacted and evidence is truncated. No file paths or source code are sent.",
+      "مقادیر حساس پاک‌سازی و شواهد کوتاه می‌شوند. مسیر فایل و کد سورس ارسال نمی‌شود.",
+    );
+  }
+  function aiFindingsPayload(active, lang, mode) {
+    const obj = {
+      level: "findings",
+      lang,
+      mode,
+      counts: aiCounts(all),
+      findings: active.slice(0, AI_MAX_FINDINGS).map(aiFindingPayload),
+    };
+    return aiWrapPayload(obj, aiFindingsHint(active.length));
+  }
+  function aiNormalizeSnippet(raw) {
+    const text = String(raw || "");
+    if (text.length > 20000) return { error: "snippet-size" };
+    const normalized = text.replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+    const lines = normalized.split("\n");
+    if (lines.length > AI_MAX_SNIPPET_LINES) return { error: "snippet-lines" };
+    const code = aiRedact(normalized).replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "");
+    if (code.length > AI_MAX_SNIPPET_CHARS) return { error: "snippet-size" };
+    return { code };
+  }
+  function aiStartLine(startText, finding) {
+    const parsed = Number(String(startText || "").trim());
+    return Number.isInteger(parsed) && parsed >= 1 && parsed <= 10000000 ? parsed : aiDefaultStartLine(finding);
+  }
+  function aiContextPayload(active, lang, mode, findingId, goal, snippetText, startText) {
+    const finding = active.find((f) => f.id === findingId);
+    if (!finding) return aiError("pick-finding");
+    const raw = String(snippetText || "");
+    if (!raw.trim()) return aiError("snippet-required");
+    const normalized = aiNormalizeSnippet(raw);
+    if (normalized.error) return aiError(normalized.error);
+    const obj = {
+      level: "context",
+      lang,
+      mode,
+      goal: goal || "explain",
+      finding: aiFindingPayload(finding),
+      snippet: {
+        language: aiLanguageFor(finding.location?.path || ""),
+        start_line: aiStartLine(startText, finding),
+        code: normalized.code,
+      },
+    };
+    return aiWrapPayload(
+      obj,
+      t(
+        "Common secret shapes and sensitive assignments are redacted below. Review the exact payload; the snippet leaves your machine only after you confirm.",
+        "الگوهای رایج اطلاعات حساس و انتساب‌های حساس در پایین پاک‌سازی شده‌اند. بدنهٔ دقیق را بررسی کنید؛ قطعهٔ کد فقط پس از تأیید شما از دستگاه خارج می‌شود.",
+      ),
+    );
+  }
+  function aiBuildPayload(findingId, goal, snippetText, startText) {
+    const active = aiSortedActive();
+    if (!active.length) return aiError("no-active");
+    const lang = fa ? "fa" : "en";
+    const mode = diff ? "diff" : "scan";
+    if (ui.aiMode === "summary") return aiSummaryPayload(lang, mode);
+    if (ui.aiMode === "findings") return aiFindingsPayload(active, lang, mode);
+    return aiContextPayload(active, lang, mode, findingId, goal, snippetText, startText);
+  }
+  function aiReasoningTagAt(source, start) {
+    const match = /^(\/?)([A-Za-z]+)(?=$|[^A-Za-z0-9_])/.exec(source.slice(start + 1, start + 12));
+    if (!match || !AI_REASONING_TAGS.includes(match[2].toLowerCase())) return null;
+    const afterName = start + 1 + match[0].length;
+    const gt = source.indexOf(">", afterName);
+    if (gt < 0) return null;
+    return {
+      closing: match[1] === "/",
+      selfClosing: source.slice(afterName, gt).trimEnd().endsWith("/"),
+      end: gt + 1,
+    };
+  }
+  function aiStripReasoning(text) {
+    const source = String(text);
+    const lastGt = source.lastIndexOf(">");
+    let out = "";
+    let depth = 0;
+    let last = 0;
+    let index = source.indexOf("<");
+    while (index >= 0 && index < lastGt) {
+      const tag = aiReasoningTagAt(source, index);
+      if (tag) {
+        if (depth === 0) out += source.slice(last, index);
+        if (tag.closing) depth = Math.max(0, depth - 1);
+        else if (!tag.selfClosing) depth += 1;
+        last = tag.end;
+        index = source.indexOf("<", tag.end);
+      } else {
+        index = source.indexOf("<", index + 1);
+      }
+    }
+    if (depth === 0) out += source.slice(last);
+    return out;
+  }
+  function aiCleanText(text) {
+    return aiStripReasoning(text)
+      .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "")
+      .trim();
+  }
+  function aiCopyButton(label, getText) {
+    const button = btn(
+      "action aiCopy",
+      async () => {
+        try {
+          await navigator.clipboard.writeText(getText());
+          button.textContent = t("Copied", "کپی شد");
+          setTimeout(() => button.replaceChildren(icon("copy"), label), 1600);
+        } catch {
+          window.prompt(t("Copy this text", "این متن را کپی کنید"), getText());
+        }
+      },
+      icon("copy"),
+      label,
+    );
+    return button;
+  }
+  function aiAnswerBody(text) {
+    const body = box("aiAnswerBody");
+    body.dir = "auto";
+    for (const raw of String(text).split(/\r?\n/)) {
+      const line = raw.trimEnd();
+      if (!line.trim()) continue;
+      const match = line.match(/^\s*(?:priority\s*#?(\d+)\s*[:.)-]?|(\d{1,2})[.)]|[-*•])\s+(.*)$/i);
+      if (match) {
+        const label = match[1] || match[2];
+        const content = match[3] || line.trim();
+        const row = box("aiPoint");
+        if (label) {
+          row.append(el("span", "aiPriority", "P" + label));
+        } else {
+          row.append(el("span", "aiBullet", "•"));
+        }
+        row.append(el("span", "aiPointText", content));
+        body.append(row);
+      } else {
+        body.append(el("p", "", line));
+      }
+    }
+    if (!body.childNodes.length) body.append(el("p", "", text));
+    return body;
+  }
+  function openAiContext(id, goal) {
+    if (!aiControls) return;
+    aiControls.setContext(id, goal);
+    const panel = $("ai-panel");
+    if (panel) {
+      panel.open = true;
+      panel.scrollIntoView({ block: "start" });
+    }
+    setTimeout(() => $("ai-snippet")?.focus({ preventScroll: true }), 60);
+  }
+  function aiSection() {
+    const active = aiSortedActive();
+    const wrap = identified(el("details", "aiPanel"), "ai-panel");
+    wrap.append(el("summary", "", "✦  " + t("VibeLint AI · Optional online review", "وایب‌لینت AI · بررسی آنلاین اختیاری")));
+    if (!active.length) {
+      wrap.append(el("p", "", t("No active findings to review.", "یافتهٔ فعالی برای بررسی وجود ندارد.")));
+      aiControls = null;
+      return wrap;
+    }
+    if (!ui.aiFinding || !active.some((f) => f.id === ui.aiFinding)) ui.aiFinding = active[0].id;
+    const intro = el(
+      "p",
+      "",
+      t(
+        "Offline analysis is always the default. Choose a review level, inspect the exact payload below, and confirm before anything leaves this device. The gateway forwards only that payload to an external AI provider and may use a backup provider. Never paste secrets; common secret shapes are redacted, but you are responsible for what you send.",
+        "تحلیل آفلاین همیشه پیش‌فرض است. سطح بررسی را انتخاب کنید، بدنهٔ دقیق زیر را ببینید و پیش از خروج هر داده از این دستگاه تأیید کنید. دروازه فقط همین داده را به سرویس هوش مصنوعی خارجی و در صورت نیاز سرویس پشتیبان می‌فرستد. هرگز اطلاعات حساس وارد نکنید؛ الگوهای رایج پاک‌سازی می‌شوند اما مسئولیت دادهٔ ارسالی با شماست.",
+      ),
+    );
+    const controls = box("aiControls");
+    const fields = box("aiFields");
+    const modeSel = identified(el("select"), "ai-mode");
+    modeSel.setAttribute("aria-label", t("AI review level", "سطح بررسی هوش مصنوعی"));
+    for (const [value, label] of [
+      ["summary", t("Summary · counts only", "خلاصه · فقط شمارش")],
+      ["findings", t("Findings · sanitized summaries", "یافته‌ها · خلاصه‌های پاک‌سازی‌شده")],
+      ["context", t("Context · one finding + snippet", "زمینه · یک یافته + قطعهٔ کد")],
+    ]) {
+      modeSel.add(new Option(label, value, false, ui.aiMode === value));
+    }
+    const findingSel = identified(el("select"), "ai-finding");
+    findingSel.setAttribute("aria-label", t("Finding for context review", "یافته برای بررسی زمینه"));
+    for (const f of active) {
+      const label = `${f.rule_id} · ${loc(f.location)} · ${aiTruncate(describe(f), 70)}`;
+      findingSel.add(new Option(label, f.id, false, ui.aiFinding === f.id));
+    }
+    findingSel.value = ui.aiFinding;
+    const goalSel = identified(el("select"), "ai-goal");
+    goalSel.setAttribute("aria-label", t("Context review goal", "هدف بررسی زمینه"));
+    for (const [value, label] of [
+      ["explain", t("Explain the finding", "توضیح یافته")],
+      ["fix", t("Suggest a fix", "پیشنهاد اصلاح")],
+      ["prompt", t("Generate a repair prompt", "ساخت پرامپت تعمیر")],
+    ]) {
+      goalSel.add(new Option(label, value, false, ui.aiGoal === value));
+    }
+    const startInput = identified(el("input"), "ai-start-line");
+    startInput.type = "number";
+    startInput.min = "1";
+    startInput.max = "10000000";
+    startInput.value = String(aiDefaultStartLine(active.find((f) => f.id === ui.aiFinding)));
+    startInput.setAttribute("aria-label", t("Snippet start line", "شمارهٔ خط شروع قطعه"));
+    const snippetInput = identified(el("textarea"), "ai-snippet");
+    snippetInput.rows = 6;
+    snippetInput.spellcheck = false;
+    snippetInput.dir = "ltr";
+    snippetInput.placeholder = t(
+      "Paste only the few lines needed to understand this finding. Do not paste .env files or credentials.",
+      "فقط چند خط لازم برای درک این یافته را وارد کنید. فایل‌های .env یا اعتبارنامه‌ها را وارد نکنید.",
+    );
+    snippetInput.setAttribute("aria-label", t("Source snippet for context review", "قطعهٔ کد برای بررسی زمینه"));
+    const field = (label, control) => el("label", "aiField", el("span", "", label), control);
+    const contextFields = identified(box("aiContextFields"), "ai-context-fields");
+    contextFields.append(
+      field(t("Finding", "یافته"), findingSel),
+      field(t("Goal", "هدف"), goalSel),
+      field(t("Start line", "خط شروع"), startInput),
+      field(t("Minimal source snippet", "قطعهٔ کد کوتاه"), snippetInput),
+      el(
+        "p",
+        "aiLimitNote",
+        t(
+          `Limits: ${AI_MAX_SNIPPET_LINES} lines and ${AI_MAX_SNIPPET_CHARS} characters after redaction.`,
+          `محدودیت: ${num(AI_MAX_SNIPPET_LINES)} خط و ${num(AI_MAX_SNIPPET_CHARS)} نویسه پس از پاک‌سازی.`,
+        ),
+      ),
+    );
+    fields.append(field(t("Review level", "سطح بررسی"), modeSel), contextFields);
+    const preview = identified(el("pre"), "ai-preview");
+    preview.dir = "ltr";
+    const hint = identified(box("aiHint"), "ai-hint");
+    const previewWrap = box(
+      "aiPreviewWrap",
+      el("h3", "", t("Exact data to send", "دادهٔ دقیق برای ارسال")),
+      preview,
+      hint,
+    );
+    const consent = identified(el("input"), "ai-consent");
+    consent.type = "checkbox";
+    const consentLabel = identified(el("span"), "ai-consent-label");
+    const consentWrap = el("label", "aiConsent", consent, consentLabel);
+    const send = identified(
+      btn("action primary", () => submit(), t("Send for AI review", "ارسال برای بررسی AI")),
+      "ai-submit",
+    );
+    const result = identified(box("aiResult"), "ai-result");
+    result.setAttribute("role", "status");
+    result.setAttribute("aria-live", "polite");
+    const lockable = [modeSel, findingSel, goalSel, startInput, snippetInput];
+    let built = { object: null, json: "", error: "", hint: "" };
+
+    function clearResult() {
+      result.replaceChildren();
+      result.removeAttribute("aria-busy");
+    }
+    function setBusy(busy) {
+      for (const control of lockable) control.disabled = busy;
+      consent.disabled = busy || !!built.error;
+      send.disabled = busy || !!built.error || !consent.checked;
+      result.setAttribute("aria-busy", String(busy));
+    }
+    function refresh() {
+      contextFields.hidden = ui.aiMode !== "context";
+      built = aiBuildPayload(ui.aiFinding, ui.aiGoal, snippetInput.value, startInput.value);
+      const errorText = built.error ? aiErrorMessage(built.error) : "";
+      preview.textContent = built.json || "";
+      hint.textContent = errorText || built.hint || "";
+      hint.className = "aiHint" + (errorText ? " error" : "");
+      const labels = {
+        summary: t("Send summary for AI review", "ارسال خلاصه برای بررسی AI"),
+        findings: t("Send findings for AI review", "ارسال یافته‌ها برای بررسی AI"),
+        context: t("Send snippet for AI review", "ارسال قطعهٔ کد برای بررسی AI"),
+      };
+      send.textContent = labels[ui.aiMode];
+      const consentTexts = {
+        summary: t("I reviewed the exact aggregate counts above and consent to sending them.", "دادهٔ دقیق بالا را دیدم و با ارسال آن موافقم."),
+        findings: t("I reviewed the exact sanitized findings above and consent to sending them.", "یافته‌های پاک‌سازی‌شدهٔ بالا را دیدم و با ارسال آن‌ها موافقم."),
+        context: t("I reviewed the exact finding and redacted snippet above and consent to sending them.", "یافته و قطعهٔ کد پاک‌سازی‌شدهٔ بالا را دیدم و با ارسال آن‌ها موافقم."),
+      };
+      consentLabel.textContent = consentTexts[ui.aiMode];
+      if (built.error) consent.checked = false;
+      setBusy(aiState.loading);
+    }
+    function payloadChanged(resetFindingLine) {
+      if (resetFindingLine) startInput.value = String(aiDefaultStartLine(active.find((f) => f.id === ui.aiFinding)));
+      consent.checked = false;
+      clearResult();
+      refresh();
+    }
+    function failure(message, retry) {
+      const inner = box("aiResultInner aiFailure", el("p", "", message));
+      if (retry) inner.append(btn("action", () => submit(), icon("refresh"), t("Retry", "تلاش دوباره")));
+      result.replaceChildren(inner);
+      result.removeAttribute("aria-busy");
+    }
+    function renderLoading() {
+      const spinner = el("span", "aiSpinner");
+      spinner.setAttribute("aria-hidden", "true");
+      const cancel = btn(
+        "action aiCancel",
+        () => {
+          aiState.cancelled = true;
+          aiState.controller?.abort();
+        },
+        t("Cancel", "لغو"),
+      );
+      result.replaceChildren(
+        box("aiResultInner aiLoading", spinner, el("span", "", t("Reviewing…", "در حال بررسی…")), cancel),
+      );
+      result.setAttribute("aria-busy", "true");
+    }
+    function renderAnswer(text) {
+      const tools = box("aiTools");
+      const copy = aiCopyButton(t("Copy AI response", "کپی پاسخ AI"), () => aiState.lastText);
+      copy.id = "ai-copy";
+      tools.append(copy);
+      if (aiState.lastContext && aiState.lastGoal === "prompt") {
+        const promptCopy = aiCopyButton(t("Copy repair prompt", "کپی پرامپت تعمیر"), () => aiState.lastText);
+        promptCopy.id = "ai-copy-prompt";
+        tools.append(promptCopy);
+      }
+      const inner = box(
+        "aiResultInner",
+        box("aiAnswerHead", el("b", "", "VibeLint AI"), tools),
+        aiAnswerBody(text),
+      );
+      result.replaceChildren(inner);
+      result.removeAttribute("aria-busy");
+    }
+    function aiHttpError(status) {
+      if (status === 200) return null;
+      if (status === 502) {
+        return {
+          retry: true,
+          message: t(
+            "The AI response was incomplete. Try a smaller request. Your local report is unchanged.",
+            "پاسخ هوش مصنوعی ناقص بود. درخواست کوتاه‌تری بفرستید. گزارش محلی تغییری نکرد.",
+          ),
+        };
+      }
+      if (status === 429) {
+        return {
+          retry: true,
+          message: t(
+            "AI request limit reached. Try again later. Your local report is unchanged.",
+            "سهمیه یا محدودیت درخواست هوش مصنوعی پر شده است. بعداً دوباره امتحان کنید. گزارش محلی شما تغییری نکرد.",
+          ),
+        };
+      }
+      if (status === 400) {
+        return {
+          retry: false,
+          message: t(
+            "The AI gateway rejected this request. Your local report is unchanged.",
+            "دروازهٔ هوش مصنوعی این درخواست را نپذیرفت. گزارش محلی شما تغییری نکرد.",
+          ),
+        };
+      }
+      return {
+        retry: true,
+        message: t(
+          "VibeLint AI is unavailable right now. Your local report is unchanged.",
+          "سرویس وایب‌لینت AI در حال حاضر در دسترس نیست. گزارش محلی شما تغییری نکرد.",
+        ),
+      };
+    }
+    function aiExtractText(data) {
+      return data && typeof data.text === "string" ? aiCleanText(data.text) : "";
+    }
+    function aiAbortFailure() {
+      if (aiState.cancelled) {
+        return {
+          message: t("Request cancelled. Your local report is unchanged.", "درخواست لغو شد. گزارش محلی شما تغییری نکرد."),
+        };
+      }
+      return {
+        message: t(
+          "VibeLint AI is unavailable right now. Your local report is unchanged.",
+          "سرویس وایب‌لینت AI در حال حاضر در دسترس نیست. گزارش محلی شما تغییری نکرد.",
+        ),
+      };
+    }
+    async function runAiRequest(requestId, body, sentContext, sentGoal, signal) {
+      try {
+        const response = await fetch(AI_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body,
+          credentials: "omit",
+          redirect: "error",
+          referrerPolicy: "no-referrer",
+          signal,
+        });
+        if (aiState.seq !== requestId) return;
+        const httpError = aiHttpError(response.status);
+        if (httpError) {
+          failure(httpError.message, httpError.retry);
+          return;
+        }
+        const data = await response.json().catch(() => null);
+        if (aiState.seq !== requestId) return;
+        if (signal.aborted) throw new DOMException("Cancelled", "AbortError");
+        const text = aiExtractText(data);
+        if (!text) {
+          failure(
+            t(
+              "VibeLint AI returned an empty response. Your local report is unchanged.",
+              "وایب‌لینت AI پاسخ خالی برگرداند. گزارش محلی شما تغییری نکرد.",
+            ),
+            true,
+          );
+          return;
+        }
+        aiState.lastText = text;
+        aiState.lastContext = sentContext;
+        aiState.lastGoal = sentGoal;
+        renderAnswer(text);
+      } catch {
+        if (aiState.seq !== requestId) return;
+        failure(aiAbortFailure().message, true);
+      }
+    }
+    async function submit() {
+      if (aiState.loading) return;
+      refresh();
+      if (built.error || !consent.checked) return;
+      const requestId = ++aiState.seq;
+      const body = built.json;
+      const sentContext = ui.aiMode === "context";
+      const sentGoal = ui.aiGoal;
+      aiState.loading = true;
+      aiState.cancelled = false;
+      aiState.lastText = "";
+      const controller = new AbortController();
+      aiState.controller = controller;
+      clearResult();
+      setBusy(true);
+      renderLoading();
+      try {
+        await runAiRequest(requestId, body, sentContext, sentGoal, controller.signal);
+      } finally {
+        if (aiState.seq === requestId) {
+          aiState.loading = false;
+          aiState.controller = null;
+          setBusy(false);
+        }
+      }
+    }
+    modeSel.onchange = () => {
+      ui.aiMode = modeSel.value;
+      if (ui.aiMode === "context" && !active.some((f) => f.id === ui.aiFinding)) ui.aiFinding = active[0].id;
+      findingSel.value = ui.aiFinding;
+      payloadChanged(false);
+    };
+    findingSel.onchange = () => {
+      ui.aiFinding = findingSel.value;
+      payloadChanged(true);
+    };
+    goalSel.onchange = () => {
+      ui.aiGoal = goalSel.value;
+      payloadChanged(false);
+    };
+    startInput.oninput = () => payloadChanged(false);
+    snippetInput.oninput = () => payloadChanged(false);
+    consent.onchange = () => setBusy(aiState.loading);
+    aiControls = {
+      setContext(id, goal) {
+        if (aiState.loading) return;
+        ui.aiMode = "context";
+        ui.aiFinding = id;
+        ui.aiGoal = goal;
+        modeSel.value = "context";
+        findingSel.value = id;
+        goalSel.value = goal;
+        payloadChanged(true);
+      },
+    };
+    controls.append(fields, previewWrap, consentWrap, box("aiActions", send));
+    wrap.append(intro, controls, result);
+    refresh();
+    return wrap;
+  }
   function buildHero(title) {
     const eyebrow = box(
       "eyebrow",
@@ -4342,6 +5234,7 @@ kbd {
     );
   }
   function render() {
+    resetAiRequest();
     const doc = document.documentElement;
     doc.lang = t("en", "fa");
     doc.dir = t("ltr", "rtl");
@@ -4358,7 +5251,7 @@ kbd {
       if (c.failed) main.append(warn);
       else hero.after(warn);
     }
-    main.append(healthSection(), studioSection(), roastSection());
+    main.append(healthSection(), aiSection(), studioSection(), roastSection());
     if (all.length && health && health.status !== "insufficient") main.append(charts());
     const notice = main.querySelector(".warn:not(.failure)");
     if (notice) main.append(notice);
