@@ -1,0 +1,15 @@
+{
+  "productName": "VibeLint",
+  "version": "0.3.0",
+  "identifier": "ir.zyrondev.vibelint",
+  "build": {"frontendDist":"ui"},
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{"label":"main","title":"VibeLint","width":880,"height":680,"minWidth":480,"minHeight":560,"devtools":false,"center":true,"dragDropEnabled":true}],
+    "security": {
+      "capabilities":[{"identifier":"local","windows":["main"],"permissions":["core:event:allow-listen","core:event:allow-unlisten"]}],
+      "csp":"default-src 'self'; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'"
+    }
+  },
+  "bundle":{"active":true,"icon":["icons/icon.ico","icons/icon.png"]}
+}

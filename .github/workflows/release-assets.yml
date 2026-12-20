@@ -34,12 +34,39 @@ jobs:
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
           test "$(gh release view "$TAG" --json isDraft,targetCommitish --jq 'select(.isDraft) | .targetCommitish')" = "$sha"
           mkdir assets
-          for os in ubuntu windows macos; do
-            gh run download "$RUN_ID" -n "vibelint-$os-latest" -D "$os"
-            (cd "$os/dist" && sha256sum -c checksums-*.txt)
-            cp "$os"/dist/vibelint-* assets/
+          # Native bundles include dist/ alongside reports. Single-glob
+          # cross builds upload the contents of dist/ at the artifact root.
+          collect() {
+            local artifact=$1 dir=$2 prefix=$3 file=$4 sums=$5
+            gh run download "$RUN_ID" -n "$artifact" -D "$dir"
+            local src="$dir/$prefix"
+            test -s "$src/$file"
+            local actual
+            actual=$(cd "$src" && sha256sum "$file")
+            if [[ "$(tr -d '\r' < "$src/$sums")" != "$actual" ]]; then
+              echo "::error::Invalid checksum or filename for $file"
+              exit 1
+            fi
+            cp "$src/$file" assets/
+          }
+          collect vibelint-ubuntu-latest ubuntu dist vibelint-Linux-X64 checksums-Linux.txt
+          collect vibelint-windows-latest windows dist vibelint-Windows-X64.exe checksums-Windows.txt
+          collect vibelint-macos-latest macos dist vibelint-macOS-ARM64 checksums-macOS.txt
+          for name in Linux-X64-MUSL Linux-ARM64-MUSL macOS-X64; do
+            collect "vibelint-target-$name" "target-$name" . "vibelint-$name" "checksums-$name.txt"
           done
+          optional=vibelint-target-Windows-ARM64
+          available=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts?per_page=100" --paginate --jq '.artifacts[].name')
+          if grep -Fxq "$optional" <<< "$available"; then
+            collect "$optional" target-Windows-ARM64 . vibelint-Windows-ARM64.exe checksums-Windows-ARM64.txt
+          else
+            echo "::notice::Experimental Windows ARM64 build unavailable"
+          fi
+          collect desktop-Windows desktopwin . vibelint-desktop-Windows-X64.zip checksum.txt
+          collect desktop-Linux desktoplinux . vibelint-desktop-Linux-X64.tar.gz checksum.txt
+          test -s ubuntu/polyglot.html
           cp ubuntu/polyglot.html assets/vibelint-demo.html
           cd assets
           sha256sum vibelint-* > SHA256SUMS
+          sha256sum -c SHA256SUMS
           gh release upload "$TAG" vibelint-* SHA256SUMS

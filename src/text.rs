@@ -12,6 +12,15 @@ pub struct Position {
 /// Default column unit documented in the JSON contract: Unicode scalar values.
 pub const COLUMN_UNIT: &str = "unicode-scalar";
 
+/// Bidi embedding/override/isolate controls and directional marks that can
+/// visually reorder otherwise harmless text.
+pub(crate) fn is_bidi_control(c: char) -> bool {
+    matches!(
+        c,
+        '\u{061c}' | '\u{200e}' | '\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}'
+    )
+}
+
 /// Precomputed line start offsets for fast offset → (line, column) mapping.
 #[derive(Debug, Clone)]
 pub struct LineIndex {

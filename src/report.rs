@@ -383,6 +383,18 @@ pub fn build_diff_report(
     });
     diagnostics.dedup_by(|a, b| a.code == b.code && a.message == b.message && a.path == b.path);
     let coverage = merge_diff_coverage(base_coverage, cur_coverage);
+    let scored: Vec<Finding> = findings
+        .iter()
+        .filter(|f| !matches!(f.status, Status::Resolved | Status::Unknown))
+        .cloned()
+        .collect();
+    let health = crate::health::score_health(
+        &current.health_metrics,
+        &current.coverage,
+        &scored,
+        only,
+        unknown,
+    );
     let report = Report {
         schema_version: SCHEMA_VERSION.to_string(),
         tool_version: TOOL_VERSION.to_string(),
@@ -392,6 +404,8 @@ pub fn build_diff_report(
         summary,
         findings: only_findings,
         diagnostics,
+        health: Some(health),
+        roast: None,
     };
     (report, unknown)
 }
@@ -429,6 +443,7 @@ pub fn build_scan_report(
     only: Option<&[Category]>,
     coverage: Coverage,
     diagnostics: Vec<Diagnostic>,
+    health: Option<crate::health::HealthReport>,
 ) -> Report {
     for f in &mut findings {
         f.status = Status::Current;
@@ -446,5 +461,7 @@ pub fn build_scan_report(
         summary,
         findings: only_findings,
         diagnostics,
+        health,
+        roast: None,
     }
 }

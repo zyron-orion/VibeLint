@@ -29,6 +29,7 @@ use crate::config::Settings;
 use crate::discover::SourceFile;
 use crate::html::language_for_path;
 use crate::model::*;
+use crate::text::is_bidi_control;
 use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, CancelledNotificationParam,
     ContentBlock, ErrorData, Implementation, ListToolsResult, PaginatedRequestParams,
@@ -458,7 +459,7 @@ pub fn validate_rel_dir(root: &Path, raw: &str) -> Result<(PathBuf, String), Too
             s => segments.push(s.to_string()),
         }
     }
-    if segments.iter().any(|s| s == ".git") {
+    if segments.iter().any(|s| s.eq_ignore_ascii_case(".git")) {
         return Err(ToolError::new(
             "path-outside-root",
             "the `.git` directory is Git metadata, not a valid scan target",
@@ -720,7 +721,13 @@ fn valid_finding_id(id: &str) -> bool {
 fn one_line(s: &str, max_chars: usize) -> String {
     let collapsed: String = s
         .chars()
-        .map(|c| if c.is_control() { ' ' } else { c })
+        .map(|c| {
+            if c.is_control() || is_bidi_control(c) {
+                ' '
+            } else {
+                c
+            }
+        })
         .collect::<String>()
         .split_whitespace()
         .collect::<Vec<_>>()
@@ -1893,6 +1900,8 @@ mod tests {
             "..",
             ".git",
             ".git/objects",
+            ".GIT",
+            ".Git/objects",
             "a/\0b",
             "\\\\server\\share",
         ] {
@@ -1940,13 +1949,15 @@ mod tests {
         let mut c = Cache::default();
         let report = Arc::new(Report {
             schema_version: "1.0".into(),
-            tool_version: "0.2.0".into(),
+            tool_version: "0.3.0".into(),
             mode: Mode::Scan,
             base_revision: None,
             coverage: Coverage::default(),
             summary: Summary::default(),
             findings: vec![],
             diagnostics: vec![],
+            health: None,
+            roast: None,
         });
         for i in 0..6 {
             let id = format!("RPT-{i:016x}");

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VibeLint · Your AI writes code. Who cleans up the mess?</title>
+  <meta name="description" content="VibeLint is a fast, offline static analysis tool for codebases after an AI coding session: dead code, duplicates, complexity, dependency cycles, a project health score, diff awareness, shareable cards and optional opt-in AI review.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFF8EF">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="assets/fonts/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/demo-data.js"></script>
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+
+  <header class="topbar" id="top">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="VibeLint home">
+        <svg class="brand-mark" viewBox="0 0 44 44" width="34" height="34" aria-hidden="true">
+          <rect width="44" height="44" rx="12" fill="currentColor"/>
+          <path d="M11 14l7 14 7-14M24 28l7-14" fill="none" stroke="var(--brand-mark-ink)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-word">VibeLint</span>
+        <span class="brand-version mono">v0.3.0</span>
+      </a>
+
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span data-i18n="nav.menu">Menu</span>
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="#features" data-i18n="nav.features">Features</a>
+        <a href="#demo" data-i18n="nav.demo">Demo</a>
+        <a href="#install" data-i18n="nav.install">Install</a>
+        <a href="https://github.com/zyron-orion/VibeLint/tree/main/docs" data-i18n="nav.docs">Documentation</a>
+        <a href="https://github.com/zyron-orion/VibeLint" class="nav-github">GitHub</a>
+      </nav>
+
+      <div class="topbar-tools">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-set-lang="en" lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-set-lang="fa" lang="fa" aria-pressed="false">فارسی</button>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span class="sr-only" data-i18n="nav.theme">Toggle color theme</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker mono"><span class="kicker-mark" aria-hidden="true"></span><span data-i18n="hero.kicker">OFFLINE CODE REVIEW · RUST CLI</span></p>
+          <h1 id="hero-title" data-i18n="hero.title">Your AI writes code.
+Who cleans up the mess?</h1>
+          <p class="lede" data-i18n="hero.lede">Find dead code, duplicated logic, excessive complexity, and dependency issues before they reach production.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#install" data-i18n="hero.ctaPrimary">Get VibeLint</a>
+            <a class="btn btn-ghost" href="#demo" data-i18n="hero.ctaSecondary">Try the Demo</a>
+          </div>
+          <ul class="hero-facts" role="list">
+            <li><span class="mono fact-key">01</span><span data-i18n="hero.fact1">Offline by default. No accounts, no telemetry. Optional AI review sends only the exact payload you approve.</span></li>
+            <li><span class="mono fact-key">02</span><span data-i18n="hero.fact2">Eight languages, six rules, Git diff awareness, and one health score.</span></li>
+            <li><span class="mono fact-key">03</span><span data-i18n="hero.fact3">MIT licensed. One binary. Works offline.</span></li>
+          </ul>
+        </div>
+
+        <div class="hero-stage">
+          <img src="assets/chip.svg" class="chip" alt="" width="560" height="250">
+          <div class="terminal" id="hero-terminal">
+            <div class="terminal-bar">
+              <div class="terminal-tabs" role="tablist" aria-label="Example commands">
+                <button type="button" role="tab" id="tab-scan" aria-controls="terminal-output" aria-selected="true" data-hero-tab="scan">scan</button>
+                <button type="button" role="tab" id="tab-roast" aria-controls="terminal-output" aria-selected="false" data-hero-tab="roastFa">roast · فارسی</button>
+                <button type="button" role="tab" id="tab-diff" aria-controls="terminal-output" aria-selected="false" data-hero-tab="diff">diff</button>
+              </div>
+              <button class="copy-btn terminal-copy" type="button" id="terminal-copy" aria-label="Copy command">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 8h11v12H9zM5 16H4V4h11v1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                <span data-i18n="copy.label">Copy</span>
+              </button>
+            </div>
+            <div class="terminal-cmd" dir="ltr"><span class="prompt" aria-hidden="true">$</span><code id="terminal-command">vibelint scan . --format compact</code></div>
+            <pre class="terminal-out" id="terminal-output" role="tabpanel" aria-labelledby="tab-scan" tabindex="0" dir="ltr">Loading recorded output…</pre>
+            <p class="terminal-note" data-i18n="hero.terminalNote">Recorded from the bundled fixtures with the real VibeLint binary. Nothing is simulated.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCT SHOT -->
+    <section class="proof wrap" aria-labelledby="proof-title">
+      <div class="proof-head">
+        <h2 id="proof-title" data-i18n="proof.title">One HTML file. Every finding, your language.</h2>
+        <p data-i18n="proof.body">Every report ships as a single offline file. Health score, category breakdown, share-card studio and a roast button are built in. Switch between English and Persian (RTL) without losing filters.</p>
+      </div>
+      <div class="proof-shots">
+        <figure class="shot shot-light">
+          <img src="assets/screenshots/dashboard-en.png" width="1440" height="822" alt="VibeLint offline HTML dashboard in English showing a health score of 38 and category breakdown" fetchpriority="high" decoding="async">
+          <figcaption><span class="mono">report.html</span> <span data-i18n="proof.shotEn">English dashboard on the polyglot sample</span></figcaption>
+        </figure>
+        <figure class="shot shot-dark">
+          <img src="assets/screenshots/dashboard-fa.png" width="1440" height="840" alt="VibeLint offline HTML dashboard in Persian with right-to-left layout showing the health score panel and category breakdown" loading="lazy" decoding="async">
+          <figcaption><span class="mono">report.html · فارسی</span> <span data-i18n="proof.shotFa">Same report, Persian RTL layout</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE DEMO -->
+    <section class="demo section" id="demo" aria-labelledby="demo-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-tag mono">DEMO</p>
+          <h2 id="demo-title" data-i18n="demo.title">Open the hood on real reports</h2>
+          <p class="section-lede" data-i18n="demo.lede">Five bundled sample projects, analysed by the actual VibeLint 0.3.0 engine. Switch projects, filter findings, try the roast and preview a real share card. Nothing is uploaded or scanned in your browser.</p>
+        </div>
+
+        <div class="demo-label mono" data-i18n="demo.sampleLabel">SAMPLE ANALYSES · BUNDLED FIXTURES · NO LIVE SCANNING</div>
+
+        <div class="project-tabs" id="project-tabs" role="tablist" aria-label="Sample projects"></div>
+
+        <div class="demo-workspace" id="demo-workspace" aria-live="polite">
+          <div class="demo-main">
+            <div class="demo-summary card" id="demo-summary"></div>
+            <div class="demo-findings card">
+              <div class="demo-card-head">
+                <h3 data-i18n="demo.findingsTitle">Findings</h3>
+                <div class="filter-chips" id="finding-filters" role="group" aria-label="Filter findings by category"></div>
+              </div>
+              <div id="finding-list" class="finding-list"></div>
+            </div>
+          </div>
+          <aside class="demo-side">
+            <div class="card roast-demo">
+              <div class="demo-card-head">
+                <h3 data-i18n="demo.roastTitle">Roast My Code</h3>
+                <label class="switch-field">
+                  <input type="checkbox" id="demo-roast-toggle">
+                  <span data-i18n="demo.roastToggle">Enable</span>
+                </label>
+              </div>
+              <p class="muted small" data-i18n="demo.roastHint">Offline, template-based, and only chosen when it matches the findings.</p>
+              <div id="demo-roast-out" class="roast-out"></div>
+              <button type="button" class="btn btn-small btn-ghost" id="demo-roast-again" hidden data-i18n="demo.roastAgain">Another roast</button>
+            </div>
+            <div class="card card-demo">
+              <div class="demo-card-head">
+                <h3 data-i18n="demo.cardTitle">Shareable card</h3>
+                <div class="segmented" role="group" aria-label="Card theme">
+                  <button type="button" data-card-theme="light" aria-pressed="true" data-i18n="demo.cardLight">Light</button>
+                  <button type="button" data-card-theme="dark" aria-pressed="false" data-i18n="demo.cardDark">Dark</button>
+                </div>
+              </div>
+              <img id="demo-card-img" class="demo-card-img" src="assets/favicon.svg" width="1200" height="630" alt="" loading="lazy" decoding="async">
+              <p class="muted small" data-i18n="demo.cardHint">Rendered locally by VibeLint from this sample's metrics. No source code or paths included.</p>
+              <div class="demo-downloads" id="demo-downloads"></div>
+            </div>
+          </aside>
+        </div>
+        <noscript><p class="noscript-note">The interactive demo needs JavaScript. You can still download the sample reports and cards from the repository.</p></noscript>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section features" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-tag mono">CAPABILITIES</p>
+          <h2 id="features-title" data-i18n="features.title">Built for the code that ships faster than it is reviewed</h2>
+          <p class="section-lede" data-i18n="features.lede">VibeLint reads repository files as data. It never runs project scripts, macros, Cargo, npm or repository tools, and it never edits your source.</p>
+        </div>
+
+        <div class="feature-flags">
+          <article class="flag flag-score">
+            <div class="flag-meta mono">health-v1.0 · 0–100</div>
+            <h3 data-i18n="features.f1Title">A health score you can argue with</h3>
+            <p data-i18n="features.f1Body">Findings are weighted by severity and confidence, then normalized by logical lines, measured functions, clone-eligible bodies and dependency graphs. A large project is not punished for being large, an empty one is never scored 100, and a partial scan is marked provisional and capped at 94.</p>
+            <div class="score-specimen" aria-hidden="true">
+              <div class="spec-grade">A+</div>
+              <div class="spec-bars">
+                <span class="spec-bar"><i style="--v:100%"></i></span>
+                <span class="spec-bar"><i style="--v:100%"></i></span>
+                <span class="spec-bar"><i style="--v:100%"></i></span>
+                <span class="spec-bar"><i style="--v:100%"></i></span>
+              </div>
+              <div class="spec-num mono">100/100</div>
+            </div>
+          </article>
+
+          <article class="flag flag-diff">
+            <div class="flag-meta mono">vibelint diff . --base HEAD</div>
+            <h3 data-i18n="features.f2Title">Diff-aware, even in files you never touched</h3>
+            <p data-i18n="features.f2Body">Compare the working tree against any local Git revision without checking it out. Findings become introduced, existing, resolved or unknown. Remove the last import of an old file and VibeLint reports the dead module in the file that did not change.</p>
+            <div class="diff-specimen" aria-hidden="true">
+              <span class="tag tag-intro">introduced · DEAD001</span>
+              <span class="tag tag-exist">existing · CPLX001</span>
+              <span class="tag tag-res">resolved · DUP001</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="feature-list" role="list">
+          <div class="feature-row" role="listitem">
+            <span class="rule-tag mono">DEAD001 · DEAD002</span>
+            <div>
+              <h3 data-i18n="features.fDeadTitle">Dead code that connects the dots</h3>
+              <p data-i18n="features.fDeadBody">Unreachable modules are reported as one connected chain with its root set. Unreferenced private functions are found only when no resolved reference exists in their scope, so callbacks and function values still count as uses.</p>
+            </div>
+          </div>
+          <div class="feature-row" role="listitem">
+            <span class="rule-tag mono">DUP001 · CPLX001</span>
+            <div>
+              <h3 data-i18n="features.fDupTitle">Structural duplicates and branch-heavy functions</h3>
+              <p data-i18n="features.fDupBody">Duplicate bodies are matched on a canonical token sequence, so renamed parameters and reformatting cannot hide them. Complexity is counted per function and reports only above your configured limit.</p>
+            </div>
+          </div>
+          <div class="feature-row" role="listitem">
+            <span class="rule-tag mono">DEP001 · DEP002</span>
+            <div>
+              <h3 data-i18n="features.fDepsTitle">Cycles and dependencies nobody imports</h3>
+              <p data-i18n="features.fDepsBody">Runtime import cycles are reported with a real closed path. Unused direct dependencies in package.json are flagged only when the package's import evidence is complete, with tooling and script-launched packages excluded.</p>
+            </div>
+          </div>
+          <div class="feature-row" role="listitem">
+            <span class="rule-tag mono">DASHBOARD · CARDS · BADGES</span>
+            <div>
+              <h3 data-i18n="features.fShareTitle">Reports people actually open</h3>
+              <p data-i18n="features.fShareBody">A self-contained bilingual HTML report, 1200×630 and 1080×1080 PNG or SVG share cards with bundled fonts, and local SVG badges for your README. All generated offline, with no external requests. Optional AI review is separate and opt-in.</p>
+            </div>
+          </div>
+          <div class="feature-row" role="listitem">
+            <span class="rule-tag mono">MCP · ACTION · ROAST</span>
+            <div>
+              <h3 data-i18n="features.fAutoTitle">Fits your workflow</h3>
+              <p data-i18n="features.fAutoBody">A read-only local MCP server exposes scan and diff to coding agents. A composite GitHub Action gates pull requests on findings or a minimum health score. And when you need a laugh, Roast My Code comments on the report, offline. Optional AI review is opt-in, sends only the previewed payload, and never runs without confirmation.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LANGUAGES -->
+    <section class="section languages" id="languages" aria-labelledby="languages-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-tag mono">LANGUAGES</p>
+          <h2 id="languages-title" data-i18n="languages.title">Eight languages. Honest coverage.</h2>
+          <p class="section-lede" data-i18n="languages.lede">The parsers are compiled into the single executable, so none of these languages need to be installed. Rules differ by language family, and the report tells you when a claim is suppressed.</p>
+        </div>
+
+        <ul class="lang-chips" role="list" aria-label="Supported languages">
+          <li class="lang-chip mono">Rust</li>
+          <li class="lang-chip mono">JavaScript</li>
+          <li class="lang-chip mono">TypeScript</li>
+          <li class="lang-chip mono">JSX</li>
+          <li class="lang-chip mono">TSX</li>
+          <li class="lang-chip mono">Python</li>
+          <li class="lang-chip mono">Go</li>
+          <li class="lang-chip mono">Java</li>
+        </ul>
+
+        <div class="lang-table" role="table" aria-label="Language coverage">
+          <div class="lang-row lang-head" role="row">
+            <span role="columnheader" data-i18n="languages.colFamily">Family</span>
+            <span role="columnheader" data-i18n="languages.colParser">Parser</span>
+            <span role="columnheader" data-i18n="languages.colCoverage">What is covered</span>
+          </div>
+          <div class="lang-row" role="row">
+            <span class="lang-name" role="cell"><b>Rust</b><small class="mono">.rs</small></span>
+            <span role="cell" class="mono small">syn 2</span>
+            <span role="cell" data-i18n="languages.rust">Module reachability, private free functions, structural clones and cyclomatic complexity. Rust mod containment is never treated as a runtime cycle.</span>
+          </div>
+          <div class="lang-row" role="row">
+            <span class="lang-name" role="cell"><b>JavaScript · TypeScript</b><small class="mono">JSX · TSX</small></span>
+            <span role="cell" class="mono small">Oxc 0.158</span>
+            <span role="cell" data-i18n="languages.js">All six rules: reachability with tsconfig paths and barrels, unused non-exported functions, clones, complexity, runtime import cycles and unused direct package.json dependencies.</span>
+          </div>
+          <div class="lang-row" role="row">
+            <span class="lang-name" role="cell"><b>Python</b><small class="mono">.py · .pyi</small></span>
+            <span role="cell" class="mono small">tree-sitter</span>
+            <span role="cell" data-i18n="languages.python">Module reachability, private module functions, structural clones, complexity and runtime import cycles between analyzed modules.</span>
+          </div>
+          <div class="lang-row" role="row">
+            <span class="lang-name" role="cell"><b>Go</b><small class="mono">.go · go.mod</small></span>
+            <span role="cell" class="mono small">tree-sitter</span>
+            <span role="cell" data-i18n="languages.go">Package reachability from main and tests, unexported functions and methods, clones, complexity and package import cycles.</span>
+          </div>
+          <div class="lang-row" role="row">
+            <span class="lang-name" role="cell"><b>Java</b><small class="mono">.java · pom.xml</small></span>
+            <span role="cell" class="mono small">tree-sitter</span>
+            <span role="cell" data-i18n="languages.java">Package reachability, private methods, clones, complexity and runtime package reference cycles. Reflective loading is guarded conservatively.</span>
+          </div>
+        </div>
+        <p class="footnote"><span data-i18n="languages.note">Full per-rule matrix:</span> <a href="https://github.com/zyron-orion/VibeLint/blob/main/docs/rules-coverage.md" class="mono">docs/rules-coverage.md</a></p>
+      </div>
+    </section>
+
+    <!-- INSTALL -->
+    <section class="section install" id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-tag mono">INSTALL</p>
+          <h2 id="install-title" data-i18n="install.title">From zero to first report in one command</h2>
+          <p class="section-lede" data-i18n="install.lede">Installers detect your OS and CPU, download the official binary, verify its SHA-256 checksum and never ask for administrator rights. They do not edit your shell files; they print the PATH line if you need it.</p>
+        </div>
+
+        <div class="installer card">
+          <div class="install-tabs" role="tablist" aria-label="Installation method">
+            <button type="button" role="tab" id="itab-windows" aria-controls="install-panel" aria-selected="true" data-install-tab="windows" data-i18n="install.tabWindows">Windows</button>
+            <button type="button" role="tab" id="itab-linux" aria-controls="install-panel" aria-selected="false" data-install-tab="linux" data-i18n="install.tabLinux">Linux</button>
+            <button type="button" role="tab" id="itab-macos" aria-controls="install-panel" aria-selected="false" data-install-tab="macos" data-i18n="install.tabMacos">macOS</button>
+            <button type="button" role="tab" id="itab-cargo" aria-controls="install-panel" aria-selected="false" data-install-tab="cargo" data-i18n="install.tabCargo">Cargo</button>
+            <button type="button" role="tab" id="itab-manual" aria-controls="install-panel" aria-selected="false" data-install-tab="manual" data-i18n="install.tabManual">Manual download</button>
+          </div>
+          <div class="install-panel" id="install-panel" role="tabpanel" aria-labelledby="itab-windows">
+            <div class="install-cmd-row">
+              <pre class="install-cmd" id="install-command" tabindex="0" dir="ltr"></pre>
+              <button type="button" class="btn btn-small btn-primary copy-btn" id="install-copy" data-copy-target="install-command">
+                <span data-i18n="copy.label">Copy</span>
+              </button>
+            </div>
+            <p class="install-note" id="install-note"></p>
+          </div>
+          <div class="install-foot">
+            <p class="muted small" data-i18n="install.pending">The one-line commands activate when the v0.3.0 tag and its release assets are published. Until then, build from source with the Cargo tab.</p>
+            <a href="https://github.com/zyron-orion/VibeLint/blob/main/docs/installation.md" class="small" data-i18n="install.details">Platform matrix and uninstall instructions</a>
+          </div>
+        </div>
+
+        <div class="install-next">
+          <span class="mono small" data-i18n="install.then">Then run</span>
+          <pre class="snippet" dir="ltr"><code>vibelint scan . --format compact
+vibelint scan . --format html -o report.html
+vibelint diff . --base HEAD --format html -o changes.html
+vibelint scan . --roast --lang fa
+vibelint scan . --card card.png --card-theme dark
+vibelint scan . --badge health.svg</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRIVACY -->
+    <section class="privacy" id="privacy" aria-labelledby="privacy-title">
+      <div class="wrap privacy-grid">
+        <div>
+          <p class="section-tag mono">PRIVACY</p>
+          <h2 id="privacy-title" data-i18n="privacy.title">Your code stays on your machine. Optional AI is opt-in.</h2>
+          <p class="privacy-lede" data-i18n="privacy.lede">Offline analysis needs no account, server or model call. Optional AI review is separate: choose a level, inspect the exact payload, and confirm before anything goes to the VibeLint gateway and an external provider.</p>
+        </div>
+        <ul class="privacy-list" role="list">
+          <li><span class="mono">01</span><div><b data-i18n="privacy.p1Title">Local analysis</b><p data-i18n="privacy.p1Body">Parsing, rules, scoring, cards and dashboards all run inside the VibeLint process.</p></div></li>
+          <li><span class="mono">02</span><div><b data-i18n="privacy.p2Title">No silent uploads, no telemetry</b><p data-i18n="privacy.p2Body">Analysis makes no network requests. The website has no analytics or trackers. Network access happens only when you run --ai or confirm a dashboard AI send; see docs/ai.md for exactly what is shared.</p></div></li>
+          <li><span class="mono">03</span><div><b data-i18n="privacy.p3Title">No API keys or accounts for users</b><p data-i18n="privacy.p3Body">You never enter provider keys, URLs or models. The gateway operator configures the provider; offline use needs no signup or key.</p></div></li>
+          <li><span class="mono">04</span><div><b data-i18n="privacy.p4Title">Read-only by design</b><p data-i18n="privacy.p4Body">Repository scripts, build.rs, macros, Cargo and npm are never executed. Source files are never edited.</p></div></li>
+          <li><span class="mono">05</span><div><b data-i18n="privacy.p5Title">Free and open source</b><p data-i18n="privacy.p5Body">MIT licensed. Read it, audit it, fork it, or run the whole verification suite yourself.</p></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- GITHUB -->
+    <section class="section github" id="github" aria-labelledby="github-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-tag mono">OPEN SOURCE</p>
+          <h2 id="github-title" data-i18n="github.title">Take it for a spin, or take it apart</h2>
+          <p class="section-lede" data-i18n="github.lede">Everything lives in one public repository: source, roadmap, docs, fixtures and the accuracy benchmarks. Issues and pull requests are welcome.</p>
+        </div>
+        <div class="github-links">
+          <a class="gh-link" href="https://github.com/zyron-orion/VibeLint">
+            <span class="gh-title" data-i18n="github.star">Star on GitHub</span>
+            <span class="gh-desc mono">github.com/zyron-orion/VibeLint</span>
+          </a>
+          <a class="gh-link" href="https://github.com/zyron-orion/VibeLint/releases/latest">
+            <span class="gh-title" data-i18n="github.download">Download latest release</span>
+            <span class="gh-desc mono">releases/latest</span>
+          </a>
+          <a class="gh-link" href="https://github.com/zyron-orion/VibeLint/issues">
+            <span class="gh-title" data-i18n="github.issue">Report an issue</span>
+            <span class="gh-desc mono">issues</span>
+          </a>
+          <a class="gh-link" href="https://github.com/zyron-orion/VibeLint/blob/main/CONTRIBUTING.md">
+            <span class="gh-title" data-i18n="github.contribute">Contribute</span>
+            <span class="gh-desc mono">CONTRIBUTING.md</span>
+          </a>
+          <a class="gh-link" href="https://github.com/zyron-orion/VibeLint/tree/main/docs">
+            <span class="gh-title" data-i18n="github.docs">Documentation</span>
+            <span class="gh-desc mono">docs/</span>
+          </a>
+          <a class="gh-link" href="https://github.com/zyron-orion/VibeLint/blob/main/CHANGELOG.md">
+            <span class="gh-title" data-i18n="github.changelog">Release history</span>
+            <span class="gh-desc mono">CHANGELOG.md</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="VibeLint home">
+          <svg class="brand-mark" viewBox="0 0 44 44" width="30" height="30" aria-hidden="true">
+            <rect width="44" height="44" rx="12" fill="currentColor"/>
+            <path d="M11 14l7 14 7-14M24 28l7-14" fill="none" stroke="var(--brand-mark-ink)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-word">VibeLint</span>
+        </a>
+        <p class="muted small" data-i18n="footer.tagline">Your AI writes code. Who cleans up the mess?</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://github.com/zyron-orion/VibeLint">GitHub</a>
+        <a href="https://github.com/zyron-orion/VibeLint/blob/main/LICENSE" data-i18n="footer.license">MIT License</a>
+        <a href="https://github.com/zyron-orion/VibeLint/tree/main/docs" data-i18n="nav.docs">Documentation</a>
+        <a href="https://github.com/zyron-orion/VibeLint/blob/main/CHANGELOG.md" data-i18n="footer.history">Release history</a>
+        <a href="https://github.com/zyron-orion/VibeLint/#persian" lang="fa">راهنمای فارسی</a>
+      </nav>
+      <div class="footer-tools">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-set-lang="en" lang="en" aria-pressed="true">English</button>
+          <button type="button" data-set-lang="fa" lang="fa" aria-pressed="false">فارسی</button>
+        </div>
+        <p class="muted small" data-i18n="footer.note">Static page. No cookies, no analytics. Fonts served from this domain.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

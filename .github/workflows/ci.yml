@@ -18,7 +18,9 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Install stable Rust with rustfmt and clippy
         uses: dtolnay/rust-toolchain@stable
@@ -26,7 +28,7 @@ jobs:
           components: rustfmt, clippy
 
       - name: Cache cargo build artifacts
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
 
       - name: Check formatting
         run: cargo fmt --all -- --check
@@ -54,6 +56,16 @@ jobs:
           "$bin" scan tests/fixtures/polyglot --format html > polyglot.html
           test -s polyglot.html
           "$bin" scan tests/fixtures/rust-acceptance --format text --no-color
+          tmp="$(mktemp -d)"
+          cp -r tests/fixtures/polyglot "$tmp/poly"
+          "$bin" scan "$tmp/poly" --format json --roast --lang fa > "$tmp/roast.json"
+          test -s "$tmp/roast.json"
+          "$bin" scan "$tmp/poly" --format compact --no-color --roast --card "$tmp/poly/card.png" --card-size square --badge "$tmp/poly/health.svg" --badge grade="$tmp/poly/grade.svg"
+          test -s "$tmp/poly/card.png"
+          test -s "$tmp/poly/health.svg"
+          test -s "$tmp/poly/grade.svg"
+          "$bin" scan "$tmp/poly" --format html -o "$tmp/poly/report.html"
+          test -s "$tmp/poly/report.html"
 
       - name: Package native binary and SHA-256 checksum (Unix)
         if: runner.os != 'Windows'
@@ -80,12 +92,203 @@ jobs:
           $hash = (Get-FileHash "dist/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $name" | Set-Content -Path "dist/checksums-Windows.txt" -Encoding ascii
 
+      - name: Install packaged release and scan a fixture (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp dist/checksums-*.txt dist/SHA256SUMS
+          dest="$RUNNER_TEMP/VibeLint test"
+          VIBELINT_RELEASE_BASE_URL="file://$PWD/dist" sh install.sh --dir "$dest"
+          "$dest/vibelint" scan tests/fixtures/polyglot --format compact
+          rm dist/SHA256SUMS
+
+      - name: Install packaged release and scan a fixture (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Copy-Item dist/checksums-Windows.txt dist/SHA256SUMS
+          $env:VIBELINT_RELEASE_BASE_URL = ([uri](Resolve-Path dist).Path).AbsoluteUri
+          $dest = Join-Path $env:RUNNER_TEMP 'VibeLint test'
+          ./install.ps1 -InstallDir $dest
+          & "$dest/vibelint.exe" scan tests/fixtures/polyglot --format compact
+          if ($LASTEXITCODE -ne 0) { throw "Installed scan failed" }
+          Remove-Item dist/SHA256SUMS
+
       - name: Upload native release binary, checksum and self-scan report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: vibelint-${{ matrix.os }}
           path: |
             dist/*
             scan-report.json
             polyglot.html
+          if-no-files-found: error
+
+  targets:
+    name: target (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux-X64-MUSL
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            asset: vibelint-Linux-X64-MUSL
+            ext: ""
+            installer: cross
+            experimental: false
+          - name: Linux-ARM64-MUSL
+            os: ubuntu-latest
+            target: aarch64-unknown-linux-musl
+            asset: vibelint-Linux-ARM64-MUSL
+            ext: ""
+            installer: cross
+            experimental: false
+          - name: macOS-X64
+            os: macos-latest
+            target: x86_64-apple-darwin
+            asset: vibelint-macOS-X64
+            ext: ""
+            installer: rustup
+            experimental: false
+          - name: Windows-ARM64
+            os: windows-latest
+            target: aarch64-pc-windows-msvc
+            asset: vibelint-Windows-ARM64.exe
+            ext: ".exe"
+            installer: rustup
+            experimental: true
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Install stable Rust with the target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install cross for musl targets
+        if: matrix.installer == 'cross'
+        run: cargo install cross --locked
+
+      - name: Build release binary for the target
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ matrix.installer }}" = "cross" ]; then
+            cross build --release --locked --target "${{ matrix.target }}"
+          else
+            cargo build --release --locked --target "${{ matrix.target }}"
+          fi
+
+      - name: Smoke test x86_64 musl binary on the Linux runner
+        if: matrix.target == 'x86_64-unknown-linux-musl'
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin="target/${{ matrix.target }}/release/vibelint${EXT}"
+          "$bin" --version
+          "$bin" scan tests/fixtures/polyglot --format compact --no-color > /dev/null
+        env:
+          EXT: ${{ matrix.ext }}
+
+      - name: Package target binary and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/vibelint${{ matrix.ext }}" "dist/${{ matrix.asset }}"
+          cd dist
+          if [ "$RUNNER_OS" = macOS ]; then
+            shasum -a 256 "${{ matrix.asset }}" > "checksums-${{ matrix.name }}.txt"
+          else
+            sha256sum "${{ matrix.asset }}" > "checksums-${{ matrix.name }}.txt"
+          fi
+
+      - name: Upload target binary and checksum
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: vibelint-target-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+
+  gateway:
+    name: ai gateway (protocol, failover, quota)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Install Node 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+
+      - name: Verify gateway protocol and quota enforcement
+        run: node --test gateway/test.mjs
+
+      - name: Wrangler configuration dry run
+        working-directory: gateway
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/tools" --ignore-scripts --no-audit --no-fund wrangler@4.76.0
+          "$RUNNER_TEMP/tools/node_modules/.bin/wrangler" deploy --dry-run --outdir "$RUNNER_TEMP/wrangler-out"
+
+  desktop:
+    name: Desktop (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+      - run: rustup update stable --no-self-update
+      - run: cargo +stable build --release --locked --manifest-path desktop/Cargo.toml
+      - name: Package desktop and verify archive
+        shell: python
+        run: |
+          import hashlib, pathlib, sys, zipfile, tarfile
+          P = pathlib.Path
+          windows = sys.platform == "win32"
+          binary = P("desktop/target/release/vibelint-desktop" + (".exe" if windows else ""))
+          dist = P("packages")
+          dist.mkdir()
+          name = "vibelint-desktop-" + ("Windows-X64.zip" if windows else "Linux-X64.tar.gz")
+          archive = dist / name
+          files = [(binary,"VibeLint.exe" if windows else "VibeLint"),(P("LICENSE"),"LICENSE.txt"),(P("docs/desktop.md"),"README.md")]
+          files.extend((p,p.name) for p in P("src/assets/fonts").glob("OFL*"))
+          if windows:
+              files.append((P("desktop/START.txt"),"START.txt"))
+              dll = binary.with_name("WebView2Loader.dll")
+              if dll.exists():
+                  files.append((dll,dll.name))
+              with zipfile.ZipFile(archive,"w",zipfile.ZIP_DEFLATED) as z:
+                  for p,n in files: z.write(p,n)
+              with zipfile.ZipFile(archive) as z: assert z.testzip() is None
+          else:
+              with tarfile.open(archive,"w:gz") as z:
+                  for p,n in files: z.add(p,"VibeLint/"+n)
+              with tarfile.open(archive) as z: assert z.extractfile("VibeLint/VibeLint").read() == binary.read_bytes()
+          (dist/"checksum.txt").write_text(hashlib.sha256(archive.read_bytes()).hexdigest()+"  "+name+"\n")
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-${{ runner.os }}
+          path: packages/*
           if-no-files-found: error

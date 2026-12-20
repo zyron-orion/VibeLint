@@ -1,145 +1,136 @@
 <a name="english"></a>
-<p align="center" dir="ltr"><a href="#persian">Persian</a> &nbsp; | &nbsp; <a href="#english">English</a></p>
+<p align="center" dir="ltr"><a href="#persian"><b>فارسی</b></a> &nbsp; · &nbsp; <a href="#english"><b>English</b></a></p>
 
-# VibeLint 0.2.0
+<h1 align="center">VibeLint</h1>
+<p align="center"><strong>Your AI writes code. Who cleans up the mess?</strong></p>
+<p align="center"><a href="https://zyron-orion.github.io/VibeLint/?lang=en">Website</a> · <a href="https://zyron-orion.github.io/VibeLint/?lang=en#demo">Try five sample projects</a> · <a href="https://github.com/zyron-orion/VibeLint/releases/latest">Download</a> · <a href="docs/">Docs</a></p>
 
-VibeLint is a local, offline reviewer for codebases after a coding session. It reports dead-code
-candidates, structural duplicates, cyclomatic complexity, local runtime dependency cycles and
-potentially unused packages, and it can compare the working tree against a base Git revision so
-it finds regressions in files you never edited.
+<p align="center">
+  <a href="https://github.com/zyron-orion/VibeLint/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/zyron-orion/VibeLint?color=FF7A21&label=release"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-241B16"></a>
+  <a href="https://github.com/zyron-orion/VibeLint/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/zyron-orion/VibeLint/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <img alt="Platforms: Linux, macOS, Windows" src="https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-241B16">
+  <img alt="Rust 1.97 or newer" src="https://img.shields.io/badge/Rust-1.97%2B-FF7A21?logo=rust&logoColor=white">
+  <img alt="Offline by default" src="https://img.shields.io/badge/default-offline-241B16">
+</p>
 
-- **No network, no execution.** Repository files are read as data. VibeLint never runs project
-  scripts, `build.rs`, macros, Cargo, npm or repository tools, and it never checks out, resets or
-  commits anything. The only normal write is a report you explicitly request with `-o`.
-- **Deterministic by construction.** Output is sorted and independent of traversal order and
-  thread count; JSON contains no timestamps, durations or absolute host paths.
-- **One typed model, six formats.** `text`, `compact`, `json`, `markdown`, `html` and `prompt` render the same
-  report (rule IDs, evidence, counts, locations).
-
-[Download VibeLint](https://github.com/zyron-orion/VibeLint/releases/latest) · [Dashboard example](docs/examples/scan-polyglot.html)
-
-![VibeLint dashboard showing a polyglot scan](docs/dashboard.png)
-
-## Review a project
-
-VibeLint supports Rust, JavaScript, TypeScript, JSX, TSX, Python, Go and Java. The new language parsers are compiled into the executable. A scan does not need those languages installed.
+**Review what changed before you commit.** VibeLint is an offline Rust CLI that flags unused code, duplicate logic, complex functions and dependency issues. Check your edits against Git, inspect the evidence, then pass the findings to a coding agent. Your code stays on your machine during analysis.
 
 ```sh
-vibelint scan . --format compact
-vibelint scan . --format html -o report.html
 vibelint diff . --base HEAD --format html -o changes.html
-vibelint mcp --stdio --root /absolute/path/to/project
+vibelint diff . --base HEAD --format prompt
 ```
 
-Open the standalone HTML report locally in a browser. The dashboard follows your browser language on first use. Select **فارسی** or **English** in the header to switch without losing filters or expanded evidence. The selection is remembered when the browser allows local storage. Original analyzer messages and raw evidence remain unchanged. Vazirmatn is embedded under the SIL Open Font License. Press `/` to search. Print / PDF includes all filtered pages. Save JSON exports the full report, including the language field used by the dashboard.
+Open `changes.html` locally. Use a fresh filename inside the project. Outside a Git repository, start with `vibelint scan .`.
 
-گزارش را در مرورگر باز کنید و از بالای صفحه «فارسی» را انتخاب کنید. نام فایل‌ها و شناسه‌ها چپ‌به‌راست می‌مانند. برای مشاهدهٔ شواهد فنی، روی ردیف هر یافته بزنید.
+> This README previews 0.3.0. The [stable download](https://github.com/zyron-orion/VibeLint/releases/latest) is 0.2.0. Scores, cards, badges and roast mode are available in the [interactive demo](https://zyron-orion.github.io/VibeLint/?lang=en#demo) and the source build.
 
-Select a chart bar to filter, search by path or message, inspect a finding and use Reset filters to return to the full list. Use a new output filename for every report. The HTML contains project paths and evidence, so review it before sharing.
+[![English dashboard showing the health score and category breakdown](docs/dashboard.png)](https://zyron-orion.github.io/VibeLint/?lang=en#demo)
 
-[Agent setup](docs/mcp/README.md) · [Accuracy and limits](docs/accuracy.md) · [Verification](REVIEW.md)
+<details><summary>Watch a terminal scan</summary>
 
-## First scan on Windows
+![Recorded scan of the multilingual sample](docs/assets/demo-terminal.gif)
 
-With Rust stable and the Windows build tools installed, open PowerShell in the folder containing `Cargo.toml`. The first build may download dependencies. Scanning runs locally.
+</details>
 
-```powershell
-cargo build --release --locked
-.\target\release\vibelint.exe scan . --format compact
+## Quick start
+
+**Prefer a desktop app?** Extract the Windows desktop ZIP, open `VibeLint.exe`, drop a folder and click **Scan project**. The HTML dashboard opens automatically. [Desktop guide and build instructions](docs/desktop.md)
+
+| I want to... | Command |
+| --- | --- |
+| Scan the current directory | `vibelint scan . --format compact` |
+| Generate an offline dashboard | `vibelint scan . --format html -o report.html` |
+| Preview optional AI advice (counts only) | `vibelint scan . --ai` |
+| Review sanitized findings with AI | `vibelint scan . --ai --ai-mode findings` |
+| Explain one finding with a snippet | `vibelint scan . --ai --ai-mode context --ai-finding <id>` |
+| Review changes before committing | `vibelint diff . --base HEAD --format html -o changes.html` |
+| Prepare a prompt for a coding agent | `vibelint diff . --base HEAD --format prompt` |
+| Gate CI on new issues | `vibelint diff . --base origin/main --fail-on medium --format json` |
+| Get a roast in Persian | `vibelint scan . --roast --lang fa` |
+| Export a share card | `vibelint scan . --card report.png --card-theme dark` |
+| Export a README badge | `vibelint scan . --badge health.svg` |
+| Expose VibeLint to a coding agent | `vibelint mcp --stdio --root /absolute/path/to/project` |
+
+The HTML report is a single self-contained file. Open it in a browser; switch between **English** and **فارسی** in the header without losing filters or expanded evidence. Press `/` to search, click chart bars or rows to filter, click a finding to see evidence and the suggested next check. Download a PNG or SVG share card from the built-in studio. Everything offline works from `file://` with no server and no remote requests; optional AI review is the only feature that uses the network, and only after explicit confirmation.
+
+## Project health score (new in 0.3.0)
+
+Every report includes a deterministic score from 0 to 100 with a letter grade, a category breakdown and an explanation you can inspect.
+
+| Grade | Score | Meaning |
+| --- | --- | --- |
+| `A+` | 95 to 100 | Excellent |
+| `A` | 90 to 94 | Great |
+| `B` | 80 to 89 | Good |
+| `C` | 70 to 79 | Needs improvement |
+| `D` | 60 to 69 | Poor |
+| `F` | 0 to 59 | Critical |
+
+- Four weighted categories: dead code (30), duplicates (20), complexity (20), dependencies (30).
+- Findings are weighted by severity, confidence and magnitude (duplicate group size, complexity over the limit, modules in a cycle) and divided by size-aware denominators with smoothing, so a large project is not punished for being large.
+- Unmeasurable rules are marked **not applicable** with a reason instead of silently scoring 100.
+- Empty, tiny (under 30 logical lines) or fully failing scans are **Insufficient data** (`score: null`), never 100.
+- Partial analysis produces a **provisional** score capped at 94.
+- `--only` marks disabled categories and excludes them from the weighting.
+
+```sh
+vibelint scan . --format json | python -c "import json,sys; h=json.load(sys.stdin)['health']; print(h['score'], h['grade'], h['status'])"
 ```
 
-Replace `.` after `scan` with a quoted project path to review another folder. Compact output shows one line per finding. Use the default text format for details.
+Read the full model, formulas, worked examples and limitations in [docs/health-score.md](docs/health-score.md). The score is an indicator of the issues VibeLint can detect, not a guarantee of correctness, security, performance or overall quality.
 
-## Rules
+## Shareable cards, badges and roast mode
+
+**Share cards** (`--card FILE.png|FILE.svg`) are rendered locally with bundled OFL fonts (Vazirmatn and JetBrains Mono), with no image API and no network. Two themes (warm cream, deep chocolate), two sizes (1200×630 social, 1080×1080 square), English and Persian RTL, optional `--project-name` (empty by default) and optional `--roast`. Cards never include source code, paths or usernames.
+
+![Light share card with the sample project score and four categories](docs/assets/cards/polyglot-en-light.png)
+
+More real samples, including Persian and square cards, live in [docs/assets/cards/](docs/assets/cards/). See [docs/share-cards.md](docs/share-cards.md).
+
+**Badges** (`--badge [KIND=]FILE`) generate deterministic, accessible SVG badges with `<title>`, accurate grade colors and a clear insufficient-data state, with no JavaScript and no external references. See [docs/badges.md](docs/badges.md).
+
+```sh
+vibelint scan . --badge health.svg --badge grade=grade.svg --badge dead=dead.svg
+```
+
+**Roast My Code** (`--roast`, `--lang en|fa`, `--roast-seed N`) is an offline, template-based humor engine: 77 original messages per language across 11 categories, chosen from the actual dominant findings. It never uses an LLM or network, never fabricates findings, and never mocks partial or empty scans. The dashboard includes a working **Roast My Code** button too. See [docs/roast-mode.md](docs/roast-mode.md).
+
+## Rules and supported languages
 
 | Rule | Default severity | Category | What it reports |
 | --- | --- | --- | --- |
-| `DEAD001` | medium | dead | A module unreachable from all known entry points. A disconnected chain is reported as a unit of evidence (head, children, root set, missing path). Suppressed when unresolved evidence (computed dynamic imports, unresolved imports, glob re-exports) could reach the module, and skipped with an explicit `no-entry` diagnostic when a package has no entry point. |
-| `DEAD002` | low | dead | A private Rust free function, non-exported JS/TS function, internal Python or Go callable, or private Java method, with no resolved reference in its supported scope. Function values, callbacks and JSX uses count as uses. Self-recursion alone does not count as external use. Functions in an already unreachable module are not reported again. |
-| `DUP001` | medium | duplicates | Nontrivial function bodies in the same language family with the same canonical token sequence (formatting, comments and consistently bound parameter/local names normalized away; operators, literals, free identifiers, property keys, member names, call targets and control flow preserved). Each group is reported once with all locations. **Structural match only: behavior may differ.** |
-| `CPLX001` | low | complexity | Cyclomatic complexity approximation per function; reported only when strictly above `max_complexity` (default 10). |
-| `DEP001` | medium | deps | Local runtime import cycles (strongly connected components with at least two JS/TS or Python modules, Go packages or Java packages), one finding per component with a real closed edge path. Type-only edges are excluded; Rust `mod` containment is never a runtime cycle. |
-| `DEP002` | low | deps | Potentially unused direct runtime dependencies in `package.json`, only when import evidence is complete. Subpaths, side-effect imports, scoped packages, tooling packages, implicit framework dependencies and script-launched binaries are accounted for. |
+| `DEAD001` | medium | dead | A module unreachable from all known entry points; disconnected chains are one finding with evidence. Suppressed when dynamic imports or unresolved evidence could reach it. |
+| `DEAD002` | low | dead | A private Rust free function, non-exported JS/TS function, internal Python/Go callable or private Java method with no resolved reference. Callbacks, function values and JSX uses count as uses. |
+| `DUP001` | medium | duplicates | Function bodies in one language family with the same canonical token sequence. Structural match only: behavior may differ. |
+| `CPLX001` | low | complexity | Cyclomatic complexity per function, reported strictly above `max_complexity` (default 10). |
+| `DEP001` | medium | deps | Local runtime import cycles (strongly connected components with a real closed path) in JS/TS, Python, Go and Java. |
+| `DEP002` | low | deps | Direct runtime dependencies in `package.json` never imported by analyzed files, only when import evidence is complete. |
 
-The full per-rule and per-language matrix, counting rules and documented limits live in
-[docs/rules-coverage.md](docs/rules-coverage.md).
+| Family | Parser | Notes |
+| --- | --- | --- |
+| Rust (`.rs`) | `syn` 2 | Module reachability, private free functions, clones, complexity. `mod` containment is never a runtime cycle. |
+| JavaScript, TypeScript, JSX, TSX | Oxc 0.158 | All six rules, including `tsconfig` paths, barrels, runtime cycles and `package.json` unused dependencies. |
+| Python (`.py`, `.pyi`) | tree-sitter | Reachability, private module functions, clones, complexity, runtime import cycles. |
+| Go (`.go`, `go.mod`) | tree-sitter | Package reachability from `main` and tests, unexported functions and methods, clones, complexity, package import cycles. |
+| Java (`.java`) | tree-sitter | Package reachability, private methods, clones, complexity, runtime package reference cycles. |
 
-## Installation
+All parsers are compiled into the executable; none of these languages need to be installed. The complete per-rule matrix and documented limits are in [docs/rules-coverage.md](docs/rules-coverage.md), with accuracy results in [docs/accuracy.md](docs/accuracy.md).
 
-Requirements:
-
-- Stable Rust (the crate declares `rust-version = "1.97"`; local verification used Rust 1.100.1).
-- A C compiler for the bundled Tree-sitter grammars and SHA-1 code in the `gix` dependency (the GNU toolchain used locally needs
-  `gcc` on `PATH`; MSVC, clang and Apple's toolchain work the same way).
-- Git is needed only for `vibelint diff`. `vibelint scan` runs in any directory.
-
-From a source checkout:
+## Git diff awareness
 
 ```sh
-cargo install --path . --locked
+vibelint diff . --base HEAD --format html -o changes.html
+vibelint diff . --base origin/main --fail-on medium --format json
 ```
 
-or build and run in place:
-
-```sh
-cargo build --release --locked
-./target/release/vibelint --help
-```
-
-`Cargo.lock` is committed, so `--locked` resolves the exact dependency versions recorded there.
-The project is not published to crates.io (`publish = false`) and does not contact the network
-at analysis time. The committed `.github/workflows/ci.yml` runs the same commands on Linux,
-macOS and Windows with the host default toolchain.
-
-## Command-line interface
-
-```text
-vibelint scan [PATH] [OPTIONS]
-vibelint diff [PATH] [--base REV] [OPTIONS]
-vibelint --help
-vibelint --version
-```
-
-`PATH` defaults to the current directory. `scan` works outside Git. `diff` requires a local Git
-worktree and restricts the comparison to the selected directory within it; `--base` defaults to
-`HEAD` and may be any local revision Git can resolve.
-
-Shared options (both subcommands):
-
-| Option | Meaning |
-| --- | --- |
-| `--format text\|compact\|json\|markdown\|html\|prompt` | Output format, default `text`. |
-| `-o, --output FILE` | Write the report to `FILE` instead of stdout. `FILE` is resolved relative to the current directory. The destination must be inside the scan root. Existing paths, symbolic links and scanned inputs are refused (exit 2) and writes are atomic (temporary file + rename in the destination directory). |
-| `--no-color` | Disable ANSI color in text output. `NO_COLOR` (non-empty) is honored as well. |
-| `--threads N` | Worker threads for parsing, 1–256 (default: available parallelism capped at 8). JSON output is byte-identical for any thread count. |
-| `--config FILE` | Use `FILE` instead of `<PATH>/vibelint.toml`. |
-| `--only LIST` | Comma-separated category filter: `dead,duplicates,complexity,deps`. All prerequisite analysis still runs; only visible findings are filtered. |
-| `--fail-on off\|low\|medium\|high` | Exit 1 when a visible finding meets the threshold (default `off`). In diff mode only `introduced` findings are gated. |
-
-`diff` also accepts `--base REV`.
-
-Exit codes, in precedence order 2, then 3, then 1, then 0:
-
-| Code | Meaning |
-| --- | --- |
-| 0 | Completed; no configured threshold was reached. A scan with findings still exits 0 when `--fail-on off`. |
-| 1 | Completed; at least one eligible visible finding met `--fail-on`. |
-| 2 | Invalid arguments or configuration, missing base revision, `diff` outside a Git worktree, or another fatal error. No report is emitted. |
-| 3 | Partial analysis (coverage failures or `unknown` comparison claims). The usable report is still emitted. |
-
-Errors go to stderr and explain what to try next. stdout carries exactly one complete report.
-Progress lines go to stderr only for terminal text output and are disabled when the stream is
-redirected, when `--format` is not `text`, and when `NO_PROGRESS` is set.
+`diff` analyzes the base commit's tree (read via `gix` without checkout) and the working tree (staged, unstaged and eligible untracked files). Findings become `introduced`, `existing`, `resolved` or `unknown` using rule-specific line-independent identities; identical-content renames are detected by content hash. Removing the last import of an old file reports the dead module in the file you never edited. When a file fails to analyze, affected comparison claims become `unknown` and the command exits 3.
 
 ## Configuration
 
-Settings are read from the scan root's `vibelint.toml` (or the file passed with `--config`).
-Defaults are loaded first, then the file, then explicit CLI overrides (`--only`, `--fail-on`).
-Project paths are slash-separated and resolved relative to the scan root. Unknown keys, malformed
-patterns, absolute or escaping paths, and out-of-range numbers are rejected with exit 2.
+Create `vibelint.toml` in the scan root or pass `--config FILE`. Unknown keys, malformed patterns, absolute or escaping paths and out-of-range numbers are rejected with exit 2.
 
 ```toml
-# vibelint.toml
 exclude = ["**/generated/**", "fixtures/vendor/**"]
 entries = ["src/main.tsx", "crates/app/src/main.rs"]
 min_clone_tokens = 20
@@ -147,137 +138,118 @@ max_complexity = 10
 max_file_bytes = 2097152
 ```
 
-| Key | Default | Meaning |
+## CLI reference
+
+```
+vibelint scan [PATH] [OPTIONS]
+vibelint diff [PATH] [--base REV] [OPTIONS]
+vibelint mcp --stdio --root ABSOLUTE_DIR
+vibelint --help
+vibelint --version
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--format text\|compact\|json\|markdown\|html\|prompt` | Output format, default `text`. |
+| `-o, --output FILE` | Write the report to `FILE` instead of stdout. Must be inside the scan root, must not already exist, must not be a symlink or an analyzed input. Atomic write. |
+| `--threads N` | Worker threads, 1 to 256. JSON is byte-identical for any thread count. |
+| `--no-color` | Disable ANSI color (`NO_COLOR` is honored). |
+| `--config FILE` | Configuration file instead of `<PATH>/vibelint.toml`. |
+| `--only LIST` | Comma-separated categories: `dead,duplicates,complexity,deps`. Also marks other categories not applicable for the health score. |
+| `--fail-on off\|low\|medium\|high` | Exit 1 when a visible finding meets the threshold. Diff mode gates only `introduced` findings. |
+| `--roast`, `--lang en\|fa`, `--roast-seed N` | Offline roast message, language and seed. |
+| `--card FILE`, `--card-theme light\|dark`, `--card-size social\|square`, `--project-name NAME` | Share card export. |
+| `--badge [KIND=]FILE` | SVG badge export (repeatable). |
+
+Exit codes, in precedence order: **0** completed and no gate reached, **1** a finding met `--fail-on`, **2** invalid arguments/configuration, missing base or fatal error (no report), **3** partial analysis (usable report still emitted).
+
+## GitHub Action
+
+> This example requires the 0.3.0 release tag and binaries.
+
+A composite action at the repository root runs VibeLint on pushes and pull requests, uploads an HTML report artifact, writes a job summary and exposes `health-score`, `grade`, `total-findings`, `introduced-findings`, `dead-code-count`, `duplicate-count`, `complexity-count`, `analysis-status` and `report-path` outputs.
+
+```yaml
+name: VibeLint
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: zyron-orion/VibeLint@v0.3.0
+        with:
+          path: .
+          mode: diff
+          fail-on: high
+          roast: false
+```
+
+Least privilege by default (`contents: read`), checksum-verified release binaries, no `pull_request_target`, no shell interpolation of inputs, explicit shallow-clone guidance, and opt-in PR comments that never duplicate. Until `v0.3.0` release assets exist, pass `vibelint-bin` with a local build. Full reference, five example workflows and local testing instructions: [docs/github-action.md](docs/github-action.md).
+
+## MCP server
+
+`vibelint mcp --stdio --root /absolute/path/to/project` starts a local, read-only Model Context Protocol server over stdio. It exposes four tools: `vibelint_scan`, `vibelint_diff`, `vibelint_explain_rule` and `vibelint_get_finding`. Every call is confined to the fixed root. Setup examples for Cursor, VS Code and Claude Desktop are in [docs/mcp/README.md](docs/mcp/README.md).
+
+## Installation
+
+[Download the latest stable release](https://github.com/zyron-orion/VibeLint/releases/latest) and verify the file against `SHA256SUMS`. For the 0.3.0 preview, build from a checkout with Rust 1.97+ and a C compiler using `cargo install --path . --locked`.
+
+### Tested 0.3.0 release candidates
+
+| Platform | x64 | ARM64 |
 | --- | --- | --- |
-| `exclude` | `[]` | Globs relative to the scan root; matching files/directories are skipped and counted as excluded. Use `/` separators. Absolute paths and patterns starting with `..` are rejected. |
-| `entries` | `[]` | Entry files relative to the scan root. Each entry must name an existing regular file inside the root; a missing entry, directory, symlink or escaping path is a configuration error (exit 2). Entries augment the entry points discovered from manifests and conventions. |
-| `min_clone_tokens` | `20` | Minimum significant body tokens for `DUP001` (1–100000). The demo fixture sets `12`. |
-| `max_complexity` | `10` | `CPLX001` threshold; a function is reported only when its score is strictly above this value (1–100000). |
-| `max_file_bytes` | `2097152` | In-scope source files larger than this are not analyzed; they count as failed coverage with an `oversized` diagnostic and make the run partial (exit 3). |
+| Linux | glibc and musl | musl |
+| macOS | Intel | Apple Silicon |
+| Windows | x64 | ARM64 (experimental) |
 
-## Output contract
+All seven builds ran a sample scan. [Main checks](https://github.com/zyron-orion/VibeLint/actions/runs/50488462488) · [Additional hardware tests](https://github.com/zyron-orion/VibeLint/actions/runs/50488935854)
 
-The JSON report follows [docs/schema/vibelint-report-v1.0.schema.json](docs/schema/vibelint-report-v1.0.schema.json)
-(schema version `1.0`). Top-level keys: `schema_version`, `tool_version`, `mode` (`scan` or
-`diff`), `base_revision` (diff only), `coverage`, `summary`, `findings`, `diagnostics`.
+See [docs/installation.md](docs/installation.md) for options (`--version`, `--dir`, `-InstallDir`, `-AddToPath`), checksum verification, manual download steps, uninstall commands and the exact support status of every target.
 
-- **Coverage** distinguishes `analyzed`, `excluded` and `failed` counts, language counts
-  (`rust`, `javascript`, `jsx`, `typescript`, `tsx`, `python`, `go`, `java`) and `unsupported` cases with reasons.
-- **Findings** contain `id` (stable hash of the rule and its identity evidence), `rule_id`,
-  `category`, `severity` and `confidence` (`low`/`medium`/`high`), `status` (`current` for scan;
-  `introduced`, `existing`, `resolved` or `unknown` for diff), `message`, `location`,
-  `related_locations`, `evidence` and `suggestion`.
-- **Locations** use root-relative, slash-separated paths, an explicit `base` or `current` side,
-  and one-based line and column numbers. The **column unit is the Unicode scalar value**
-  (character), not bytes or UTF-16 units. File-level findings use line 1, column 1.
-- **Ordering** is by status, rule, path, line, column and ID. JSON is pretty-printed with
-  deterministic key order and no timestamps, durations or absolute host paths.
-- **Untrusted data.** Repository-derived text (paths, names, messages, evidence) is treated as
-  data by every renderer: terminal control characters are escaped in text output, Markdown and
-  HTML metacharacters are escaped and backtick runs are wrapped/broken in Markdown, and the
-  prompt renderer wraps repository text in `<<<...>>>` delimiters labelled `UNTRUSTED DATA`, puts
-  new issues first in diff mode, and asks the receiving agent to verify behavior, make minimal
-  changes and run relevant tests. Raw source is never embedded by default.
+## Optional AI review
 
-Example reports generated from committed fixtures live in
-[docs/examples/](docs/examples): `scan-rust.json`, `diff-demo.json`, `diff-demo.md`,
-`diff-demo.prompt.txt`. They are validated against the schema in `tests/discovery_edge.rs`.
+VibeLint is offline by default. Optional online AI review is opt-in, works through the project gateway at `https://vibelint.zyrondev.ir/v1/review`, and never asks users for API keys, provider URLs or model names. Three levels are available:
 
-### Diff semantics
+- `summary` (default): `vibelint scan . --ai` previews language, mode and six aggregate rule counts. No source code, paths, file names or project names.
+- `findings`: `vibelint scan . --ai --ai-mode findings` adds up to 15 sanitized finding summaries (rule, severity, confidence, category, status, redacted/truncated evidence and measurements). No paths or source code.
+- `context`: `vibelint scan . --ai --ai-mode context --ai-finding <id> --ai-goal explain|fix|prompt` sends one sanitized finding plus a minimal snippet around its line (at most 25 lines and 4000 characters after redaction). The CLI refuses credential-like files.
 
-`vibelint diff` runs the same analysis pipeline on two inputs: tracked blobs read from the base
-commit's tree without checking it out, and the actual working tree (staged, unstaged and eligible
-untracked files, with repository ignore rules applied). Tracked files are kept even when an
-ignore rule now matches them; untracked ignored files are excluded.
+Before sending, the CLI prints the exact JSON payload and asks for interactive confirmation; noninteractive use requires `--ai-confirm`. The dashboard panel shows the same exact preview, requires a checked consent box, supports summary/findings/context, loading, cancel, retry, quota and unavailable messages, copy response and copy repair prompt. It sends nothing on load and works from `file://`. Model text is rendered as text, never as HTML. AI failure or quota exhaustion keeps the offline report and exit code unchanged.
 
-- Findings are matched with rule-specific, line-independent identities (module path, module path
-  + symbol, duplicate canonical group + member set, cycle membership, manifest path + dependency).
-- Unambiguous identical-content renames are detected by content hash and matched as `existing`
-  under the new path; the old path is not reported as `resolved`.
-- `introduced` means a new issue, or a new member joining an existing duplicate group (the
-  previous members are listed as related locations). `existing` means still present; a duplicate
-  group that shrinks but keeps two members stays `existing`. `resolved` means the issue
-  disappeared under comparable coverage.
-- If either side failed to analyze a file, claims in the affected language family / manifest
-  directory whose comparison changed are reported as `unknown` instead of `introduced` or
-  `resolved`, and the command exits 3. Findings that are still present stay `existing`.
+The gateway is operated with GitHub Actions secrets and can switch providers, models, base URLs, backup provider, reasoning effort, enable/disable state and quotas without rebuilding the CLI. Defaults are 5 reviews per IP per hour, 50 globally per UTC day and high reasoning effort (`default`, `low`, `medium`, `high` and `max` are supported; `default` omits the reasoning parameter). The client uses the system `curl` with HTTPS only and a five-second connection setup timeout. The provider controls output length. There is no fixed model response deadline. Use Ctrl+C or the dashboard Cancel button to stop waiting. [Full privacy, data, redaction, cost and operator guide](docs/ai.md)
 
-## Reproducible demo
+## Privacy
 
-The demo fixture is also committed under `tests/fixtures/demo/` and exercised by
-`tests/acceptance_demo.rs`. To run it by hand in a temporary directory:
+- Local analysis by default: parsing, rules, scoring, cards, dashboards, MCP and roast mode run inside the VibeLint process with no network access.
+- No telemetry and no model calls by default. Optional AI review runs only after explicit consent through Cloudflare and an external AI provider, with an optional backup provider. Level 1 shares language, mode and rule counts; Level 2 adds redacted, path-stripped and truncated finding summaries; Level 3 adds one finding and a minimal snippet you provide or approve. Responses never include API keys, raw upstream errors or model metadata. Model identity cannot be made absolutely undiscoverable, and model output may be inaccurate.
+- Read-only: repository files are data; project code is never executed and source is never edited.
+- The only normal writes are the outputs you explicitly request with `-o`, `--card` and `--badge`.
+- The landing page in `site/` is static, has no cookies or trackers and serves its fonts from its own directory.
+- The HTML report embeds project paths and evidence; review it before sharing.
 
-```sh
-tmp=$(mktemp -d)
-mkdir -p "$tmp/src"
-cat > "$tmp/vibelint.toml" <<'EOF'
-entries = ["src/main.ts"]
-min_clone_tokens = 12
-EOF
-cat > "$tmp/src/money.ts" <<'EOF'
-export function total(price: number, rate: number) {
-  const fee = price * rate / 100;
-  const subtotal = price + fee;
-  return Math.round(subtotal * 100) / 100;
-}
-EOF
-cat > "$tmp/src/legacy.ts" <<'EOF'
-export function legacy() { return "v1"; }
-EOF
-cat > "$tmp/src/main.ts" <<'EOF'
-import { total } from "./money";
-import { legacy } from "./legacy";
-console.log(total(100, 5), legacy());
-EOF
-(cd "$tmp" && git init -q && git add -A && git commit -qm base)
+## Known limitations (0.3.0)
 
-# Base must be clean.
-vibelint scan "$tmp" --format json
+- Rust `DEAD002` covers private free functions only; public items, `#[test]`, `#[cfg]` items, macro-referenced names and `impl`/trait items are guarded or skipped. Macro bodies are not expanded.
+- JS/TS resolution covers relative imports, `tsconfig` paths/baseUrl, package exports and common Next.js entries; computed specifiers, webpack/vite aliases outside `tsconfig.json` and unknown framework conventions are unresolved and suppress affected claims with diagnostics.
+- `DUP001` is a structural token match, not proof of identical behavior. Very small bodies and bodies with opaque macros are skipped.
+- `DEP002` only evaluates `package.json` and only when import evidence for the package is complete.
+- The health score reflects only the six rules and the files VibeLint could parse. Logical lines are counted heuristically. Saturation constants and weights are expert choices for `health-v1.0`.
+- Files that are invalid UTF-8, fail to parse or exceed `max_file_bytes` count as failed coverage; the report is still written and the exit code is 3.
+- Discovery respects ignore files and skips `.git`, `node_modules`, `target`, `vendor`, `dist`, `build`, `coverage`, caches and minified/lock files. Symlinks and junctions are never followed.
+- The MCP server uses local stdio only. There is no hosted daemon, watch mode or automatic editing.
+- The landing page demo shows bundled sample analyses only; it does not scan arbitrary code in the browser.
+- Optional AI review requires a deployed gateway and system `curl`; when the service is unavailable or the quota is exhausted the offline report and exit code are unchanged, but no AI advice is added.
+- AI redaction is pattern-based and cannot catch every custom secret; review the exact payload preview before sending and never paste credentials. Model output can be wrong, does not inspect the whole repository, never executes code and never edits files; suggestions and repair prompts must be reviewed and tested.
 
-# Edit: copy money.ts to quote.ts, rename total->quote, price->amount, rate->percent;
-# replace the legacy import/call in main.ts with quote. Leave legacy.ts untouched.
-cat > "$tmp/src/quote.ts" <<'EOF'
-export function quote(amount: number, percent: number) {
-  const fee = amount * percent / 100;
-  const subtotal = amount + fee;
-  return Math.round(subtotal * 100) / 100;
-}
-EOF
-cat > "$tmp/src/main.ts" <<'EOF'
-import { total } from "./money";
-import { quote } from "./quote";
-console.log(total(100, 5), quote(100, 5));
-EOF
-
-# Accept: exit 1, one introduced DEAD001 (src/legacy.ts) and one introduced DUP001
-# group linking src/money.ts and src/quote.ts, both with evidence.
-vibelint diff "$tmp" --base HEAD --format json --fail-on medium
-
-# Change only the divisor in quote.ts from 100 to 200: DUP001 disappears, DEAD001 remains.
-# Restore the legacy import/call while continuing to use quote: exit 0 and no introduced findings.
-```
-
-`docs/examples/diff-demo.json`, `diff-demo.md` and `diff-demo.prompt.txt` are the JSON, Markdown
-and prompt outputs of the first `diff` command above. A committed-duplicate variant (commit the
-duplicated version, then add blank lines above the clone) is covered by
-`demo_existing_duplicate_group_stays_existing_after_blank_lines` and confirms the group remains
-`existing` and no threshold fires.
-
-## Rust acceptance case
-
-Committed under `tests/fixtures/rust-acceptance/` and exercised by `tests/acceptance_rust.rs`:
-
-```sh
-vibelint scan tests/fixtures/rust-acceptance --format text
-```
-
-`src/main.rs` declares `mod calc;`, a private unused `fn spare() -> i32 { 7 }`, and `fn main()`
-taking a function pointer to `calc::twice`. `src/calc.rs` defines `pub fn twice(x: i32) -> i32`.
-Expected: one `DEAD002` for `spare` in `src/main.rs` at line 2, column 1, and no finding on
-`calc` or `twice`. Adding a real call to `spare()` clears the warning (see
-`rust_acceptance_spare_reported_then_cleared_by_real_call`).
-
-## Tests and verification
+## Development and verification
 
 ```sh
 cargo fmt --all -- --check
@@ -287,308 +259,204 @@ cargo build --release --locked
 cargo run --locked -- --help
 ```
 
-Unit tests live in `src/` (config validation, clone hash normalization, Rust lexer, manifest
-parsing, path resolution, column mapping, Git errors). Integration tests invoke the compiled
-binary against small fixtures:
+Additional tooling in the repository:
 
-| Test file | Focus |
-| --- | --- |
-| `tests/acceptance_demo.rs` | Prompt demo, divisor change, restore cases, committed duplicate + blank lines, read-only check. |
-| `tests/acceptance_rust.rs` | Prompt Rust acceptance, real call clears `DEAD002`, renamed-parameter duplicate, cfg/macro guards, public lib API, workspace member, module tree and `pub use`, impl-associated-function and comment-context regressions. |
-| `tests/rules_js.rs` | Clean JS/JSX/TS/TSX, React JSX use, unused private function, barrel export, type-only import, side-effect import, literal and computed dynamic imports, no-entry limitation, duplicate normalization cases, complexity limit, runtime cycles, acyclic graph, `DEP002` used/unused. |
-| `tests/cli_contract.rs` | Help/version, usage errors, exit codes and precedence, output collisions, all formats, `NO_COLOR`, thread-count identity, invalid config, read-only scan/diff, scan outside Git, escaping. |
-| `tests/diff_scenarios.rs` | Staged/unstaged/untracked, deletions, pure rename, missing revision, non-Git directory, new unreachable chain, removed import, existing debt, partial parses on either side, subdirectory scan, ignored trees, duplicate group new member/shrink/line shifts. |
-| `tests/discovery_edge.rs` | Unicode paths and columns, ignored trees and default exclusions, config excludes, malformed/oversized files, empty directory, unsupported files, schema and example validation. |
+- `python scripts/build_site_demo.py --bin target/release/vibelint` regenerates the landing page demo data, sample reports and sample cards from real runs.
+- `scripts/test-action-locally.sh` runs the GitHub Action logic locally with a built binary.
+- `scripts/web-tests/run.mjs` (Playwright + Chrome) checks the landing page and HTML dashboard across viewports, languages, themes, downloads and mocked AI review flows.
+- `node --test gateway/test.mjs` checks the optional AI gateway validation, failover, redaction, error opacity and Durable Object quota logic; `.github/workflows/ai-gateway.yml` is a manual deployment workflow.
+- `examples/gen_bench.rs` generates a deterministic benchmark project; `examples/render_social_preview.rs` renders `docs/assets/social-preview.png`.
+- `IMPLEMENTATION_STATUS.md` records the phase-by-phase progress of the 0.3.0 work; `REVIEW.md` is the verification report with test counts, performance measurements, platform matrix and unverified items.
 
-Tests never count skipped as passed. Every test that needs Git checks for the executable and
-fails with a clear message if it is missing (there are no silently ignored tests). The
-`#[cfg(unix)]` tests (Unix symlink safety and ESC bytes in filenames) are only compiled on Unix
-and do not exist on Windows; see `REVIEW.md` for the exact local run counts.
+Test suites: unit tests in `src/`, integration suites in `tests/` for the demo, Rust acceptance, JS/TS rules, Python/Go/Java rules, CLI contract, diff scenarios, discovery edges, HTML report, MCP server, health score, roast mode, cards and badges, installers and the GitHub Action.
 
-The repository root contains a `vibelint.toml` for self-scans: it excludes `tests/fixtures/**`
-(the fixtures carry their own configuration) and lists `src/main.rs` and `src/lib.rs` as
-entries. Because the fixture demos live inside the repository, run them from a temporary copy
-(see the demo section) rather than from `tests/fixtures/demo` directly: a `.gitignore`-driven
-demo repo must be its own Git repository.
+## Documentation
 
-### Self-scan and benchmark
+- [Health score](docs/health-score.md)
+- [Share cards](docs/share-cards.md)
+- [Roast mode](docs/roast-mode.md)
+- [GitHub Action](docs/github-action.md)
+- [Installation and platforms](docs/installation.md)
+- [Badges](docs/badges.md)
+- [Optional AI review](docs/ai.md)
+- [Website and GitHub Pages](docs/website.md)
+- [Release notes 0.3.0](docs/release-v0.3.0.md)
+- [Rules coverage](docs/rules-coverage.md) and [accuracy](docs/accuracy.md)
+- [MCP setup](docs/mcp/README.md)
+- [JSON Schema 1.0](docs/schema/vibelint-report-v1.0.schema.json) and [example reports](docs/examples/)
+- [Changelog](CHANGELOG.md), [contributing](CONTRIBUTING.md), [AI verification report](AI_REVIEW.md) and [verification review](REVIEW.md)
 
-```sh
-# Run the release binary on its own source.
-cargo build --release --locked
-./target/release/vibelint scan . --format json -o scan-self.json
+## Contributing and license
 
-# Generate a reproducible larger mixed Rust + TypeScript input and scan it.
-cargo run --release --locked --example gen_bench -- "$tmp/bench"
-./target/release/vibelint scan "$tmp/bench" --format json -o bench.json
-./target/release/vibelint diff "$tmp/bench" --base HEAD --format json -o bench-diff.json
-```
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: build, test, review and reporting guidelines are the same as for the 0.2.0 baseline. Please report security or privacy concerns privately through GitHub's security advisory flow when possible.
 
-`examples/gen_bench.rs` deterministically creates a Cargo package (a binary with `mod`
-declarations and many generated modules, including dead functions, duplicates, complex
-functions and a module cycle) and a TypeScript project (`package.json`, `tsconfig.json` and many
-modules with reachable import chains, duplicate bodies, unreachable files, a runtime import
-cycle and unused dependencies). Timings and measurement method are recorded in `REVIEW.md`.
-
-### CI
-
-[.github/workflows/ci.yml](.github/workflows/ci.yml) runs the verification commands on
-`ubuntu-latest`, `macos-latest` and `windows-latest` with stable Rust, builds native release
-binaries and uploads each binary with a SHA-256 checksum file as a workflow artifact. It never
-publishes releases, pushes commits or uploads to third parties. The workflow has not been
-executed in this environment (no remote is configured); see `REVIEW.md` for the distinction
-between local results and unexecuted CI.
-
-## Limitations and assumptions (v0.2.0)
-
-- **Rust `DEAD002`** starts with private free functions in supported scopes. Public items,
-  `#[test]` items, `#[cfg]`-gated items, anything declared inside an `impl` block or trait
-  (methods, associated functions and trait default methods, with or without `self`), items
-  referenced by attributes or macro invocations (lexical identifier scan), and items reachable
-  through `pub use` re-exports are guarded or skipped. Closures and local items are out of
-  scope. Macro bodies are not expanded, so a use generated by a macro is only recognized when
-  the function name appears lexically in the macro tokens or attributes.
-- **JS/TS resolution** handles relative imports with extension and directory-index lookup,
-  `compilerOptions.paths`/`baseUrl`, `package.json` exports/main/module fields, barrel re-exports,
-  literal `import()`/`require()`, side-effect imports and type-only imports. Globs, computed
-  specifiers, webpack/vite aliases outside `tsconfig.json`, loaders and framework conventions
-  beyond common Next.js app/pages route files and conventional entry names are unresolved;
-  affected claims are suppressed and explained in diagnostics.
-- **`DEAD001` taint** suppresses unreachable-module claims for a package when a reachable module
-  contains a computed dynamic import, an unresolved import, or a glob re-export.
-- **`DUP001`** is a token-sequence structural match, not a semantic equivalence proof. It skips
-  bodies with opaque macro invocations (except a small allow-list of transparent standard
-  macros), bodies below `min_clone_tokens`, and normalizes bound names only where binding is
-  unambiguous. Two structurally equal bodies can behave differently.
-- **`DEP001`** covers JS/TS and Python modules, Go packages and referenced Java imports; Rust `mod` declarations are containment, not runtime
-  imports, and are excluded. Type-only edges are excluded.
-- **`DEP002`** is intentionally conservative and only claims when import evidence for the package
-  is complete (no failed files, no computed dynamic import, no unresolved import/glob re-export,
-  no unknown package specifier). Tooling/implicit framework dependencies and packages launched by
-  `package.json` scripts are never reported.
-- **Partial analysis.** Files that are invalid UTF-8, fail to parse, exceed `max_file_bytes`, or
-  manifests that fail to parse count as failed coverage; the report is still written and exit
-  code is 3 (unless a fatal error made it 2). Parser panics are caught per file and reported as
-  parse failures.
-- **Discovery** respects `.gitignore`, `.ignore`, `.git/info/exclude` and explicit config
-  excludes, and always skips `.git`, `node_modules`, `target`, `vendor`, `dist`, `build`,
-  `coverage`, dependency/tooling directories and minified/lock files. Symlinks and junctions are
-  never followed; paths that resolve outside the scan root are excluded. The repository is
-  scanned read-only; a root `vibelint.toml` is read as configuration (a symlinked config is
-  rejected). The committed `vibelint.toml` excludes `tests/fixtures/**` so the self-scan covers
-  only the crate source.
-- **Platforms.** Locally built and verified on Windows (x86_64-pc-windows-gnu). Unix-specific
-  behavior (ESC bytes in filenames, broken symlinks) is covered by `#[cfg(unix)]` tests that were
-  not compiled on Windows. Linux and macOS builds are configured in CI but unexecuted locally.
-- The MCP server uses local stdio. No hosted daemon, watch mode or automatic editing is provided.
-
-## Architecture
-
-| Module | Responsibility |
-| --- | --- |
-| `src/model.rs` | Report model, finding/location/evidence types, sealed constructors, final sort. |
-| `src/config.rs` | TOML settings, validation, path checks, entry existence checks. |
-| `src/discover.rs` | File discovery (ignore rules, default policy, excludes, symlink safety), coverage counting. |
-| `src/git.rs` | Local Git access via `gix`: resolve base revision, read base tree blobs, worktree root, ignore matching. |
-| `src/pipeline.rs` | Parallel parsing (bounded scoped thread pool, panic isolation), adapters, package/manifest facts, rules invocation, summarization. |
-| `src/js/` | Oxc adapter (JS/JSX/TS/TSX), package.json/tsconfig handling, module resolution. |
-| `src/rust/` | syn adapter with spans, Cargo.toml workspace parsing, `mod`/`use` resolution, lexical token canonicalization. |
-| `src/rules/` | The six rules (`dead.rs`, `dup.rs`, `complex.rs`, `deps.rs`). |
-| `src/clone_hash.rs` | Canonical token builder and hashing for duplicates. |
-| `src/report.rs` | Rule-specific matching, rename detection, diff statuses, partial-analysis `unknown` logic, report assembly. |
-| `src/render.rs` | Text, JSON, Markdown and prompt renderers with escaping. |
-| `src/cli.rs` | clap interface, exit codes, output checks and atomic writes. |
-| `docs/schema/` | Versioned JSON Schema for the report. |
-| `docs/examples/` | Real example reports generated from the committed fixtures. |
-
-## Documentation and license
-
-- [docs/rules-coverage.md](docs/rules-coverage.md) — rule and language coverage matrix, counting rules, limits.
-- [docs/schema/vibelint-report-v1.0.schema.json](docs/schema/vibelint-report-v1.0.schema.json) — JSON report schema.
-- [docs/examples/](docs/examples) — example reports.
-- [CHANGELOG.md](CHANGELOG.md) — release notes.
-- [CONTRIBUTING.md](CONTRIBUTING.md) — build, test and review workflow.
-- [REVIEW.md](REVIEW.md) — environment, verification results, timings, limitations, assumptions and reproduction steps.
-
-MIT licensed; see [LICENSE](LICENSE).
+MIT licensed. See [LICENSE](LICENSE). Third-party fonts in `src/assets/fonts/` are licensed under the SIL Open Font License 1.1 (see `OFL-Vazirmatn.txt` and `OFL-JetBrainsMono.txt`).
 
 ---
 
 <a name="persian"></a>
-<p align="center" dir="ltr"><a href="#persian">Persian</a> &nbsp; | &nbsp; <a href="#english">English</a></p>
+<p align="center" dir="ltr"><a href="#persian"><b>فارسی</b></a> &nbsp; · &nbsp; <a href="#english"><b>English</b></a></p>
 
-<div dir="rtl" lang="fa">
+<div dir="rtl">
 
-# وایب‌لینت (VibeLint) نسخهٔ ۰.۲.۰
+## وایب‌لینت | راهنمای فارسی
 
-بعد از یک جلسه کدنویسی، چطور بفهمیم چه کدهایی دیگر استفاده نمی‌شوند؟ فرض کنید دستیار هوش مصنوعی شما تابع جدیدی برای محاسبهٔ قیمت نوشته و همهٔ فراخوانی‌ها را به آن منتقل کرده است. فایل قدیمی تغییری نکرده، اما شاید دیگر هیچ‌جا از آن استفاده نشود. **وایب‌لینت** با مقایسهٔ پروژه با آخرین کامیت گیت، می‌تواند این تغییر را در فایل قدیمی هم پیدا کند.
+**بدون ترمینال** — بستهٔ دسکتاپ ویندوز را استخراج کنید، فایل <code>VibeLint.exe</code> را باز کنید و پس از انتخاب پوشه روی «اسکن پروژه» بزنید. [راهنمای تصویری](docs/desktop.md)
 
-تحلیل روی دستگاه شما انجام می‌شود. برای اسکن به اینترنت، حساب کاربری یا کلید API نیاز ندارید. وایب‌لینت کد پروژه را اجرا نمی‌کند و فایل‌های سورس را تغییر نمی‌دهد.
+[وب‌سایت فارسی](https://zyron-orion.github.io/VibeLint/?lang=fa) · [دموی تعاملی](https://zyron-orion.github.io/VibeLint/?lang=fa#demo) · [دانلود نسخهٔ پایدار](https://github.com/zyron-orion/VibeLint/releases/latest)
 
-[دانلود آخرین نسخه](https://github.com/zyron-orion/VibeLint/releases/latest) · [دانلود نمونهٔ داشبورد](https://github.com/zyron-orion/VibeLint/releases/download/v0.2.0/vibelint-demo.html) · [راهنمای اتصال به دستیارهای کدنویسی](docs/mcp/README.md)
+**قبل از کامیت ببینید با تغییرات اخیر چه مشکلاتی وارد پروژه شده‌اند.** وایب‌لینت ابزاری متن‌باز است که با Rust نوشته شده و کد را روی دستگاه خودتان تحلیل می‌کند. کدهای احتمالاً بلااستفاده، منطق تکراری، توابع پیچیده و مشکلات وابستگی‌ها را پیدا می‌کند. برای تحلیل به اینترنت یا کلید API نیاز ندارید.
 
-![داشبورد فارسی وایب‌لینت با نمودار شدت، تفکیک قوانین و فهرست یافته‌ها](docs/dashboard-fa.png)
+### بررسی تغییرات ایجنت
 
-## شروع سریع
-
-از [صفحهٔ انتشار](https://github.com/zyron-orion/VibeLint/releases/latest) فایل مناسب سیستم‌عامل و پردازندهٔ خود را بگیرید. برای استفاده از فایل اجرایی آماده، نصب Rust لازم نیست. می‌توانید هش فایل را با مقدار ثبت‌شده در `SHA256SUMS` مقایسه کنید.
-
-### ویندوز ۶۴ بیتی
-
-فایل `vibelint-Windows-X64.exe` را به `vibelint.exe` تغییر نام دهید. در پوشه‌ای که فایل را ذخیره کرده‌اید PowerShell را باز کنید. در دستور زیر مسیر نمونه را با مسیر پروژهٔ خودتان جایگزین کنید.
-
-<div dir="ltr">
-
-```powershell
-$project = "C:\Projects\MyApp"
-.\vibelint.exe scan "$project" --format html -o "$project\report.html"
-Start-Process "$project\report.html"
-```
+بعد از پایان کار ایجنت، دستور اول را در پوشهٔ پروژه اجرا کنید تا تغییرات با آخرین کامیت مقایسه شوند. با دستور دوم می‌توانید گزارش را به شکل پرامپت به همان ایجنت بدهید.
 
 </div>
 
-### لینوکس و مک
-
-برای لینوکس ۶۴ بیتی فایل `vibelint-Linux-X64` و برای مک با پردازندهٔ اپل فایل `vibelint-macOS-ARM64` را بگیرید. نام فایل را به `vibelint` تغییر دهید و در همان پوشه اجرا کنید.
-
-<div dir="ltr">
-
 ```sh
-chmod +x ./vibelint
-project="$HOME/Projects/MyApp"
-./vibelint scan "$project" --format html -o "$project/report.html"
-```
-
-</div>
-
-فایل `report.html` را در مرورگر باز کنید. گزارش باید داخل پوشهٔ اسکن‌شده ذخیره شود. اگر فایل از قبل وجود دارد، برای گزارش بعدی نام تازه‌ای انتخاب کنید.
-
-### ساخت از سورس
-
-اگر Rust پایدار، Cargo و کامپایلر C دارید، در پوشهٔ حاوی `Cargo.toml` دستور زیر را اجرا کنید. نصب اولیه ممکن است به اینترنت نیاز داشته باشد.
-
-<div dir="ltr">
-
-```sh
-cargo install --path . --locked
-```
-
-</div>
-
-## بررسی تغییرات پیش از کامیت
-
-در مثال‌های بعدی فرض می‌کنیم دستور `vibelint` در مسیر اجرایی سیستم در دسترس است و ترمینال را در پوشهٔ پروژه باز کرده‌اید.
-
-<div dir="ltr">
-
-```sh
-vibelint scan . --format compact
 vibelint diff . --base HEAD --format html -o changes.html
 vibelint diff . --base HEAD --format prompt
 ```
 
-</div>
+<div dir="rtl">
 
-دستور اول وضعیت فعلی پروژه را خلاصه می‌کند. دستور دوم تغییرات نسبت به آخرین کامیت را در داشبورد نشان می‌دهد. دستور سوم متنی برای بررسی تغییرات با دستیار کدنویسی آماده می‌کند. وایب‌لینت این متن را خودکار به سرویسی نمی‌فرستد.
+فایل `changes.html` را در مرورگر باز کنید. اگر فایل هم‌نام دارید، نام تازه‌ای انتخاب کنید. اگر پروژه مخزن گیت ندارد، از `vibelint scan .` استفاده کنید.
 
-برای اجرای `scan` نیازی به مخزن گیت ندارید. دستور `diff` به مخزن گیت و یک مرجع محلی معتبر نیاز دارد. در گزارش مقایسه، یافته‌ها به چهار گروه جدید، قبلی، رفع‌شده و نامشخص تقسیم می‌شوند. اگر تحلیل ناقص باشد، قبل از نتیجه‌گیری دربارهٔ رفع مشکل، پیام‌های تحلیل را بخوانید.
+> این راهنما پیش‌نمایش نسخهٔ ۰.۳.۰ است. نسخهٔ پایدار فعلی ۰.۲.۰ است. برای امتحان امتیاز سلامت، کارت گزارش، نشان‌ها و نقد طنزآمیز، [دمو](https://zyron-orion.github.io/VibeLint/?lang=fa#demo) را باز کنید یا برنامه را از سورس بسازید.
 
-## چه چیزهایی بررسی می‌شوند؟
+[![داشبورد فارسی با امتیاز سلامت و جزئیات چهار دسته](docs/dashboard-fa.png)](https://zyron-orion.github.io/VibeLint/?lang=fa#demo)
 
-زبان‌های پشتیبانی‌شده شامل Rust، JavaScript، TypeScript، JSX، TSX، Python، Go و Java هستند. دامنهٔ هر قانون به زبان و ساختار پروژه بستگی دارد.
+### شروع سریع
 
-| شناسه | موضوع | برای بررسی چه کاری انجام دهید؟ |
-| --- | --- | --- |
-| `DEAD001` | ماژول خارج از دسترس | بررسی کنید آیا مسیری از نقطه‌های ورود برنامه به این ماژول وجود دارد. |
-| `DEAD002` | تابع یا متد بدون استفاده | فراخوانی‌های غیرمستقیم، دکوراتورها و استفاده‌های فریم‌ورک را بررسی کنید. |
-| `DUP001` | کد تکراری | رفتار توابع مشابه را پیش از ادغام مقایسه کنید. شباهت ساختاری لزوماً به معنی رفتار یکسان نیست. |
-| `CPLX001` | پیچیدگی تابع | شاخه‌های تصمیم‌گیری و مسیرهای فاقد تست را بررسی کنید. حد پیش‌فرض ۱۰ است. |
-| `DEP001` | چرخهٔ وابستگی | مسیر بستهٔ بین ماژول‌ها یا پکیج‌ها را دنبال کنید. |
-| `DEP002` | وابستگی احتمالاً بدون استفاده | وابستگی‌های مستقیم `package.json` را با اسکریپت‌ها و تنظیمات پروژه تطبیق دهید. |
-
-یافته‌ها را پیش از حذف کد بازبینی کنید. بارگذاری پویا، بازتاب در جاوا و تنظیمات ساخت می‌توانند نتیجه را تغییر دهند. [پوشش قوانین](docs/rules-coverage.md) و [گزارش ارزیابی دقت](docs/accuracy.md) جزئیات بیشتری دارند.
-
-## داشبورد فارسی و انگلیسی
-
-از بالای گزارش **فارسی** یا **English** را انتخاب کنید. با تغییر زبان، فیلترها و جزئیات بازشده حفظ می‌شوند. مسیر فایل‌ها و شناسه‌ها در هر دو حالت از چپ به راست نمایش داده می‌شوند.
-
-- روی بخشی از راهنمای نمودار یا نام یک فایل کلیک کنید تا یافته‌های مرتبط را ببینید.
-- با کلید `/` به جست‌وجو بروید و نام فایل یا شناسهٔ قانون را وارد کنید.
-- روی یک ردیف کلیک کنید تا پیشنهاد اصلاح، محل‌های مرتبط و شواهد فنی را ببینید.
-- برای ذخیرهٔ نتایج فیلترشده از گزینهٔ چاپ و ذخیره به صورت PDF استفاده کنید. گزینهٔ ذخیرهٔ JSON همهٔ یافته‌ها را خروجی می‌گیرد.
-
-داشبورد در یک فایل HTML آفلاین ذخیره می‌شود. این فایل می‌تواند نام فایل‌ها و جزئیات پروژه را در خود داشته باشد. قبل از اشتراک‌گذاری، محتوای آن را بررسی کنید.
-
-## تنظیمات پروژه
-
-برای تغییر تنظیمات، فایل `vibelint.toml` را در ریشهٔ پوشهٔ اسکن‌شده بسازید.
-
-<div dir="ltr">
-
-```toml
-exclude = ["**/generated/**", "fixtures/vendor/**"]
-min_clone_tokens = 20
-max_complexity = 10
-max_file_bytes = 2097152
-```
-
-</div>
-
-اگر برنامه نقطهٔ ورود خاصی دارد، مسیر آن را با گزینه‌ای مثل `entries = ["src/main.tsx"]` مشخص کنید. فایل باید واقعاً وجود داشته باشد. مسیرها نسبت به ریشهٔ اسکن محاسبه می‌شوند. برای انتخاب فایل تنظیمات دیگری از `--config` استفاده کنید.
-
-| گزینه | کاربرد |
+| کاربرد | دستور |
 | --- | --- |
-| `--format` | یکی از قالب‌های `text`، `compact`، `json`، `markdown`، `html` یا `prompt` |
-| `--only` | محدود کردن نمایش به گروه‌های دلخواه، مانند `dead,duplicates` |
-| `--threads` | تعداد رشته‌های پردازش از ۱ تا ۲۵۶ |
-| `--no-color` | حذف رنگ از خروجی متنی |
-| `--fail-on` | آستانهٔ شکست با مقادیر `off`، `low`، `medium` یا `high` |
+| اسکن کامل | `vibelint scan . --format compact` |
+| ساخت گزارش آفلاین | `vibelint scan . --format html -o report.html` |
+| کارت فارسی تیره | `vibelint scan . --card report.png --lang fa --card-theme dark` |
+| نقد طنزآمیز | `vibelint scan . --roast --lang fa` |
 
-## استفاده در فرایند تست خودکار
+### امتیاز سلامت پروژه
 
-برای اینکه فقط یافته‌های جدید با شدت متوسط یا بالاتر باعث شکست بررسی شوند، مرجع گیت را به شاخه یا کامیت مبنای مقایسه تنظیم کنید. در مثال زیر شاخهٔ `origin/main` باید از قبل به‌صورت محلی در دسترس باشد.
+هر گزارش یک نمرهٔ قطعی از ۰ تا ۱۰۰ با نمرهٔ حرفی (A+ تا F)، تفکیک دسته‌ها و توضیح قابل بازبینی دارد:
 
-<div dir="ltr">
+- چهار دستهٔ وزن‌دار: کد مرده (۳۰)، کد تکراری (۲۰)، پیچیدگی (۲۰)، وابستگی‌ها (۳۰).
+- یافته‌ها بر اساس شدت، اطمینان و بزرگی (اندازهٔ گروه تکراری، پیچیدگی بالاتر از حد، تعداد ماژول‌های چرخه) وزن می‌گیرند و بر واحدهای متناسب با اندازهٔ پروژه تقسیم می‌شوند؛ پس پروژهٔ بزرگ فقط به‌خاطر بزرگی جریمه نمی‌شود.
+- قانون‌های غیرقابل اندازه‌گیری با ذکر دلیل «قابل اعمال نیست» علامت می‌خورند و بی‌صدا ۱۰۰ نمی‌گیرند.
+- پروژه‌های خالی، خیلی کوچک (کمتر از ۳۰ خط منطقی) یا کاملاً ناموفق در تحلیل، «دادهٔ ناکافی» با `score: null` می‌گیرند، نه ۱۰۰.
+- تحلیل ناقص نمرهٔ «موقت» با سقف ۹۴ می‌دهد.
+- `--only` دسته‌های غیرفعال را علامت می‌زند و از وزن‌دهی خارج می‌کند.
+
+مدل کامل، فرمول‌ها، مثال‌های عددی و محدودیت‌ها در [docs/health-score.md](docs/health-score.md) آمده است. امتیاز فقط نشان‌دهندهٔ مشکلاتی است که وایب‌لینت می‌تواند تشخیص دهد و تضمینی برای درستی، امنیت، عملکرد یا کیفیت کلی نرم‌افزار نیست.
+
+### کارت گزارش، نشان سلامت و نقد طنزآمیز
+
+![کارت فارسی با تم تیره و امتیاز پروژهٔ نمونه](docs/assets/cards/polyglot-fa-dark.png)
+
+- **کارت اشتراکی:** `vibelint scan . --card report.png` یا `report.svg`؛ ساخت محلی با فونت‌های همراه Vazirmatn و JetBrains Mono، دو تم (کرم روشن و شکلاتی تیره)، دو اندازه (۱۲۰۰×۶۳۰ و ۱۰۸۰×۱۰۸۰)، انگلیسی و فارسی راست‌به‌چپ، `--project-name` اختیاری (پیش‌فرض خالی) و `--roast` اختیاری. کارت هیچ کد سورس، مسیر یا نام کاربری ندارد. نمونه‌ها در [docs/assets/cards/](docs/assets/cards/) و راهنما در [docs/share-cards.md](docs/share-cards.md).
+- **بج:** `vibelint scan . --badge health.svg --badge grade=grade.svg`؛ SVG محلی، قطعی، دسترس‌پذیر با `<title>`، رنگ‌بندی دقیق نمره، حالت صریح «دادهٔ ناکافی»، بدون جاوااسکریپت و بدون ارجاع خارجی. راهنما: [docs/badges.md](docs/badges.md).
+- **رست کد:** `vibelint scan . --roast --lang fa` (و `--roast-seed N`)؛ موتور شوخی قالبی و آفلاین با ۷۷ پیام اصیل برای هر زبان در ۱۱ دسته که فقط از روی یافته‌های واقعی انتخاب می‌شود. بدون LLM، بدون شبکه، بدون ساختن یافتهٔ الکی و بدون مسخره کردن اسکن ناقص یا خالی. داشبورد HTML هم دکمهٔ عملی «رست کد» دارد. راهنما: [docs/roast-mode.md](docs/roast-mode.md).
+
+### قوانین و زبان‌های پشتیبانی‌شده
+
+| قانون | شدت پیش‌فرض | دسته | چه چیزی را گزارش می‌کند |
+| --- | --- | --- | --- |
+| `DEAD001` | متوسط | کد مرده | ماژولی که از هیچ نقطهٔ ورود شناخته‌شده‌ای در دسترس نیست؛ زنجیره‌های قطع‌شده یک یافته با شواهد هستند. |
+| `DEAD002` | کم | کد مرده | تابع آزاد خصوصی Rust، تابع غیرخارجی JS/TS، تابع داخلی Python/Go یا متد خصوصی Java بدون ارجاع حل‌شده. |
+| `DUP001` | متوسط | کد تکراری | بدنهٔ توابع هم‌خانواده با دنبالهٔ توکنی استانداردشده یکسان. فقط تطبیق ساختاری است؛ رفتار ممکن است متفاوت باشد. |
+| `CPLX001` | کم | پیچیدگی | پیچیدگی حلقه‌ای هر تابع، فقط وقتی اکیداً بالاتر از `max_complexity` (پیش‌فرض ۱۰) باشد. |
+| `DEP001` | متوسط | وابستگی‌ها | چرخه‌های import زمان اجرا در JS/TS، Python، Go و Java همراه با مسیر بستهٔ واقعی. |
+| `DEP002` | کم | وابستگی‌ها | وابستگی‌های مستقیم زمان اجرا در `package.json` که هیچ فایل تحلیل‌شده‌ای import نمی‌کند، فقط وقتی شواهد کامل باشد. |
+
+| خانواده | پارسر | توضیح |
+| --- | --- | --- |
+| Rust (`.rs`) | `syn` 2 | دسترسی‌پذیری ماژول، توابع آزاد خصوصی، تکرار، پیچیدگی. `mod` هرگز چرخهٔ زمان اجرا نیست. |
+| JavaScript، TypeScript، JSX، TSX | Oxc 0.158 | هر شش قانون، شامل مسیرهای `tsconfig`، barrel، چرخه‌های زمان اجرا و وابستگی‌های بلااستفادهٔ `package.json`. |
+| Python (`.py`، `.pyi`) | tree-sitter | دسترسی‌پذیری، توابع خصوصی ماژول، تکرار، پیچیدگی، چرخه‌های import زمان اجرا. |
+| Go (`.go`، `go.mod`) | tree-sitter | دسترسی‌پذیری پکیج از `main` و تست‌ها، توابع و متدهای exportنشده، تکرار، پیچیدگی، چرخه‌های import پکیج. |
+| Java (`.java`) | tree-sitter | دسترسی‌پذیری پکیج، متدهای خصوصی، تکرار، پیچیدگی، چرخه‌های ارجاع زمان اجرا بین پکیج‌ها. |
+
+همهٔ پارسرها داخل فایل اجرایی کامپایل شده‌اند و نصب این زبان‌ها لازم نیست. ماتریس کامل در [docs/rules-coverage.md](docs/rules-coverage.md) و نتایج دقت در [docs/accuracy.md](docs/accuracy.md) است.
+
+### مقایسه با گیت
+
+</div>
 
 ```sh
+vibelint diff . --base HEAD --format html -o changes.html
 vibelint diff . --base origin/main --fail-on medium --format json
 ```
 
+<div dir="rtl">
+
+`diff` درخت کامیت پایه را (بدون checkout، با `gix`) با درخت کاری (فایل‌های stage شده، تغییرات stage نشده و فایل‌های untracked مجاز) مقایسه می‌کند. یافته‌ها با هویت‌های مستقل از شماره خط به چهار وضعیت `introduced`، `existing`، `resolved` و `unknown` تقسیم می‌شوند و تغییر نام فایل‌های هم‌محتوا با هش محتوا تشخیص داده می‌شود. اگر آخرین import یک فایل قدیمی را حذف کنید، ماژول مرده در همان فایلی که تغییری نکرده گزارش می‌شود. اگر فایلی تحلیل نشود، مقایسه‌های متأثر `unknown` می‌شوند و کد خروج ۳ است.
+
+### اکشن گیت‌هاب و MCP
+
+اکشن مرکب در ریشهٔ مخزن روی push و pull_request اجرا می‌شود، آرتیفکت گزارش HTML می‌سازد، خلاصهٔ جاب می‌نویسد و خروجی‌های `health-score`، `grade`، `total-findings`، `introduced-findings`، `dead-code-count`، `duplicate-count`، `complexity-count`، `analysis-status` و `report-path` را می‌دهد. حداقل دسترسی (`contents: read`) به‌صورت پیش‌فرض، بررسی هش SHA-256 فایل اجرایی، بدون `pull_request_target`، بدون تزریق شل، راهنمای صریح برای کلون‌های کم‌عمق و کامنت اختیاری پول‌ریکوئست بدون تکرار. تا وقتی فایل‌های انتشار `v0.3.0` موجود نباشند، می‌توانید با ورودی `vibelint-bin` یک باینری محلی بدهید. مرجع کامل و پنج نمونهٔ ورک‌فلو در [docs/github-action.md](docs/github-action.md).
+
+`vibelint mcp --stdio --root /absolute/path/to/project` یک سرور محلی و فقط‌خواندنی MCP روی stdio با چهار ابزار `vibelint_scan`، `vibelint_diff`، `vibelint_explain_rule` و `vibelint_get_finding` راه می‌اندازد. نمونهٔ تنظیمات در [docs/mcp/README.md](docs/mcp/README.md).
+
+### نصب و سازگاری
+
+[نسخهٔ پایدار](https://github.com/zyron-orion/VibeLint/releases/latest) را برای سیستم‌عامل خود دانلود کنید و هش آن را با `SHA256SUMS` بسنجید. برای ساخت نسخهٔ آزمایشی ۰.۳.۰، به Rust نسخهٔ ۱.۹۷ یا بالاتر و کامپایلر C نیاز دارید. در پوشهٔ اصلی سورس دستور `cargo install --path . --locked` را اجرا کنید.
+
+| سیستم‌عامل | x64 | ARM64 |
+| --- | --- | --- |
+| لینوکس | glibc و musl | musl |
+| مک | اینتل | اپل سیلیکون |
+| ویندوز | x64 | آزمایشی |
+
+هر هفت خروجی نسخهٔ ۰.۳.۰ یک پروژهٔ نمونه را اسکن کردند. [نتایج اصلی](https://github.com/zyron-orion/VibeLint/actions/runs/50488462488) · [آزمایش معماری‌های دیگر](https://github.com/zyron-orion/VibeLint/actions/runs/50488935854) · [راهنمای نصب](docs/installation.md)
+
+### بررسی اختیاری با هوش مصنوعی
+
+وایب‌لینت به‌صورت پیش‌فرض آفلاین است. بررسی اختیاری AI فقط با رضایت صریح شما و از طریق دروازهٔ `https://vibelint.zyrondev.ir/v1/review` انجام می‌شود و کاربر هرگز کلید API، آدرس سرویس‌دهنده یا نام مدل را وارد نمی‌کند. سه سطح دارد:
+
+- `summary` (پیش‌فرض): `vibelint scan . --ai` فقط زبان، نوع تحلیل و شش شمارش کلی قوانین را پیش‌نمایش می‌دهد؛ بدون کد، مسیر، نام فایل یا نام پروژه.
+- `findings`: `vibelint scan . --ai --ai-mode findings` حداکثر ۱۵ خلاصهٔ پاک‌سازی‌شده از یافته‌ها (قانون، شدت، اطمینان، دسته، وضعیت، شواهد پاک‌سازی‌شده و اندازه‌گیری‌ها) را می‌افزاید؛ بدون مسیر و کد سورس.
+- `context`: `vibelint scan . --ai --ai-mode context --ai-finding <id> --ai-goal explain|fix|prompt` یک یافتهٔ پاک‌سازی‌شده و قطعهٔ کوتاهی از اطراف خط آن (حداکثر ۲۵ خط و ۴۰۰۰ نویسه پس از پاک‌سازی) را می‌فرستد. فایل‌های شبیه اعتبارنامه رد می‌شوند.
+
+پیش از ارسال، بدنهٔ دقیق JSON چاپ می‌شود و در حالت تعاملی تأیید گرفته می‌شود؛ در حالت غیرتعاملی `--ai-confirm` لازم است. پنل داشبورد همان پیش‌نمایش دقیق را نشان می‌دهد، تأیید صریح می‌خواهد و انتخاب سطح، نمایش بارگذاری، لغو، تلاش دوباره، پیام سهمیه/در دسترس نبودن، کپی پاسخ و کپی پرامپت تعمیر را دارد. در بارگذاری اولیه هیچ درخواستی نمی‌فرستد و از `file://` کار می‌کند. خروجی مدل فقط به‌صورت متن نمایش داده می‌شود. خطا یا اتمام سهمیه گزارش آفلاین و کد خروج را تغییر نمی‌دهد. جزئیات داده‌ها، پاک‌سازی، هزینه و راهنمای گرداننده در [docs/ai.md](docs/ai.md) است.
+
+### حریم خصوصی
+
+- تحلیل کاملاً محلی است: پارس، قوانین، امتیاز، کارت‌ها و داشبوردها همه داخل پروسهٔ وایب‌لینت اجرا می‌شوند.
+- بدون تله‌متری و بدون فراخوانی مدل به‌صورت پیش‌فرض. بررسی اختیاری AI فقط پس از تأیید صریح از طریق کلادفلر و سرویس خارجی (و در صورت تنظیم، سرویس پشتیبان) انجام می‌شود. سطح ۱ فقط زبان، نوع تحلیل و شمارش‌ها؛ سطح ۲ خلاصه‌های پاک‌سازی‌شدهٔ یافته‌ها بدون مسیر؛ و سطح ۳ یک یافته به‌همراه قطعهٔ کدی که خودتان تأیید می‌کنید را می‌فرستد. پاسخ‌ها کلید API، خطای خام سرویس‌دهنده یا مشخصات مدل را برنمی‌گردانند؛ با این حال هویت مدل را نمی‌توان کاملاً پنهان کرد و خروجی مدل ممکن است نادرست باشد.
+- فقط‌خواندنی: فایل‌های مخزن داده هستند؛ کد پروژه هرگز اجرا و سورس هرگز ویرایش نمی‌شود.
+- تنها نوشتن‌های معمول، خروجی‌هایی هستند که خودتان با `-o`، `--card` و `--badge` درخواست می‌کنید.
+- صفحهٔ معرفی در `site/` ایستا است، کوکی و ردیاب ندارد و فونت‌ها را از همان دامنه سرو می‌کند.
+- گزارش HTML مسیرها و شواهد پروژه را در خود دارد؛ قبل از اشتراک‌گذاری آن را بررسی کنید.
+
+### محدودیت‌های شناخته‌شده
+
+- `DEAD002` در Rust فقط توابع آزاد خصوصی را پوشش می‌دهد؛ آیتم‌های عمومی، `#[test]`، `#[cfg]`، نام‌های ارجاع‌شده در ماکرو و آیتم‌های `impl`/trait محافظت یا رد می‌شوند. بدنهٔ ماکروها باز نمی‌شود.
+- حل import در JS/TS شامل importهای نسبی، مسیرهای `tsconfig`، صادرات پکیج و نقاط ورود رایج Next.js است؛ specifierهای محاسبه‌شده و aliasهای webpack/vite خارج از `tsconfig.json` حل نمی‌شوند و ادعاهای متأثر را با پیام تحلیل سرکوب می‌کنند.
+- `DUP001` تطبیق ساختاری توکن است، نه اثبات رفتار یکسان. بدنه‌های خیلی کوچک و ماکروهای مبهم رد می‌شوند.
+- `DEP002` فقط `package.json` را و فقط وقتی شواهد import کامل باشد ارزیابی می‌کند.
+- امتیاز سلامت فقط بازتاب شش قانون و فایل‌هایی است که وایب‌لینت توانسته پارس کند. شمارش خطوط منطقی تقریبی است و ثابت‌های اشباع و وزن‌ها انتخاب‌های کارشناسی نسخهٔ `health-v1.0` هستند.
+- فایل‌های UTF-8 نامعتبر، فایل‌های دارای خطای پارس و فایل‌های بزرگ‌تر از `max_file_bytes` پوشش ناموفق حساب می‌شوند؛ گزارش نوشته می‌شود و کد خروج ۳ است.
+- پیمایش، فایل‌های ignore را رعایت می‌کند و `.git`، `node_modules`، `target`، `vendor`، `dist`، `build`، `coverage`، کش‌ها و فایل‌های minified/lock را رد می‌کند. symlink و junction هرگز دنبال نمی‌شوند.
+- سرور MCP فقط stdio محلی است. دیمن میزبان، حالت watch یا ویرایش خودکار وجود ندارد.
+- دموی صفحهٔ معرفی فقط تحلیل‌های نمونهٔ همراه مخزن را نشان می‌دهد و کد دلخواه را در مرورگر اسکن نمی‌کند.
+- بررسی اختیاری AI به دروازهٔ مستقر و `curl` سیستم نیاز دارد؛ وقتی سرویس در دسترس نباشد یا سهمیه تمام شود، گزارش آفلاین و کد خروج تغییر نمی‌کند اما پیشنهادی اضافه نمی‌شود.
+- پاک‌سازی الگومحور است و ممکن است همهٔ مقادیر حساس سفارشی را نگیرد؛ پیش‌نمایش دقیق را پیش از ارسال ببینید و هرگز اعتبارنامه وارد نکنید. خروجی مدل ممکن است اشتباه باشد، کل مخزن را نمی‌بیند، کد اجرا یا فایل را ویرایش نمی‌کند و پیشنهادها باید بررسی و آزمایش شوند.
+
+### توسعه، مستندات و مجوز
+
 </div>
-
-کد خروجی **۰** یعنی بررسی بدون رسیدن به آستانه تمام شده است. **۱** یعنی یافته‌ای به آستانه رسیده، **۲** نشان‌دهندهٔ خطای اجرا یا پیکربندی و **۳** نشان‌دهندهٔ تحلیل ناقص است. در حالت پیش‌فرض، وجود یافته به‌تنهایی باعث شکست دستور نمی‌شود.
-
-## اتصال به دستیارهای کدنویسی با MCP
-
-سرور محلی و فقط‌خواندنی وایب‌لینت از طریق ورودی و خروجی استاندارد با دستیار ارتباط می‌گیرد. در تنظیمات دستیار، مسیر کامل فایل اجرایی و مسیر پروژه را مشخص کنید.
-
-<div dir="ltr">
-
-```sh
-vibelint mcp --stdio --root /absolute/path/to/project
-```
-
-</div>
-
-چهار ابزار در اختیار دستیار قرار می‌گیرد. `vibelint_scan` پروژه را تحلیل می‌کند، `vibelint_diff` تغییرات را می‌سنجد، `vibelint_explain_rule` یک قانون را توضیح می‌دهد و `vibelint_get_finding` شواهد یک یافته را برمی‌گرداند.
-
-[نمونه تنظیمات Cursor، VS Code و Claude Desktop](docs/mcp/README.md)
-
-## توسعه و مشارکت
-
-برای بررسی تغییرات خودتان در سورس وایب‌لینت، این دستورها را از ریشهٔ مخزن اجرا کنید.
-
-<div dir="ltr">
 
 ```sh
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 cargo build --release --locked
+cargo run --locked -- --help
 ```
 
-</div>
+<div dir="rtl">
 
-[راهنمای مشارکت](CONTRIBUTING.md) · [تاریخچهٔ تغییرات](CHANGELOG.md) · [مجوز MIT](LICENSE)
+مستندات: [امتیاز سلامت](docs/health-score.md) · [کارت‌ها](docs/share-cards.md) · [رست](docs/roast-mode.md) · [بررسی اختیاری AI](docs/ai.md) · [اکشن گیت‌هاب](docs/github-action.md) · [نصب و پلتفرم‌ها](docs/installation.md) · [بج‌ها](docs/badges.md) · [وب‌سایت](docs/website.md) · [یادداشت انتشار ۰٫۳٫۰](docs/release-v0.3.0.md) · [پوشش قوانین](docs/rules-coverage.md) · [دقت](docs/accuracy.md) · [MCP](docs/mcp/README.md) · [اسکیمای JSON](docs/schema/vibelint-report-v1.0.schema.json) · [تاریخچهٔ تغییرات](CHANGELOG.md) · [مشارکت](CONTRIBUTING.md) · [گزارش راستی‌آزمایی](REVIEW.md).
+
+مشارکت شما خوش‌آمد است؛ اول [CONTRIBUTING.md](CONTRIBUTING.md) را بخوانید. مجوز پروژه MIT است ([LICENSE](LICENSE)) و فونت‌های همراه در `src/assets/fonts/` تحت مجوز SIL Open Font License 1.1 هستند.
 
 </div>

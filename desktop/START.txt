@@ -1,0 +1,21 @@
+VibeLint Desktop 0.3.0 • Windows x64
+
+فارسی
+۱. تمام فایل‌های زیپ را در یک پوشه استخراج کنید.
+۲. فایل VibeLint.exe را با دوبار کلیک اجرا کنید و زبان فارسی را انتخاب کنید.
+۳. پوشهٔ پروژه را روی برنامه رها کنید یا «انتخاب پوشه» را بزنید.
+۴. «اسکن پروژه» را بزنید تا گزارش در مرورگر باز شود.
+فایل‌های همراه را کنار برنامه نگه دارید.
+هر اسکن موفق گزارش قبلی را جایگزین می‌کند. برای بایگانی، از آن کپی بگیرید.
+
+English
+Extract the whole ZIP. Keep any included DLLs beside VibeLint.exe.
+Open VibeLint.exe, drop a folder or choose one, then click Scan project.
+The report opens in your default HTML viewer. A new scan replaces the latest
+report. Copy it elsewhere before scanning if you want to keep it.
+
+%LOCALAPPDATA%\ir.zyrondev.vibelint\latest.html
+
+Scans run offline. Optional AI requires a deployed gateway and explicit consent.
+This unsigned preview needs the Microsoft Edge WebView2 Runtime.
+https://developer.microsoft.com/microsoft-edge/webview2/

@@ -6,10 +6,13 @@
 //! * 2 — invalid arguments or config, missing base, fatal error;
 //! * 3 — partial analysis, usable report emitted with coverage warnings.
 
+use crate::badge::{render_badge, BadgeKind};
+use crate::card::{render_png, render_svg, CardOptions, CardSize, CardTheme};
 use crate::config::{resolve_inside, validate_relative_path, RunOptions, Settings};
 use crate::model::*;
 use crate::pipeline::meets_threshold;
 use crate::render::{self, Style};
+use crate::roast::RoastLanguage;
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use std::collections::BTreeSet;
 use std::io::{IsTerminal, Write};
@@ -25,7 +28,12 @@ pub const EXIT_PARTIAL: i32 = 3;
     name = "vibelint",
     version,
     about = "Offline reviewer for codebases after a coding session: dead code candidates, structural duplicates, complexity, dependency cycles and unused packages, with Git comparison.",
-    after_help = "Examples:\n  vibelint scan .\n  vibelint scan . --format json --fail-on medium\n  vibelint scan . --format html -o report.html\n  vibelint diff . --base HEAD --format markdown\n  vibelint diff . --format prompt -o review.txt\n  vibelint mcp --stdio --root /absolute/path/to/project\n\nMCP server:\n  --stdio                              serve MCP JSON-RPC over stdin/stdout (only transport)\n  --root DIR                           fixed trusted root; every tool call is confined to it\n\nShared options:\n  --format text|compact|json|markdown|prompt|html   report format (default text)\n  -o, --output FILE                    write the report to FILE\n  --no-color                           disable ANSI color (NO_COLOR is honored)\n  --threads N                          parsing worker threads (1-256)\n  --config FILE                        configuration file instead of vibelint.toml\n  --only LIST                          comma-separated: dead,duplicates,complexity,deps\n  --fail-on LEVEL                      off|low|medium|high (default off)\n  diff also accepts --base REV         base commit (default HEAD)\n\nExit codes: 0 completed, 1 threshold met, 2 invalid usage/config or missing base,\n3 partial analysis (report still written). Precedence: 2, then 3, then 1, then 0."
+    after_help = "Examples:\n  vibelint scan .\n  vibelint scan . --format json --fail-on medium\n  vibelint scan . --format html -o report.html\n  vibelint scan . --roast --lang fa\n  vibelint scan . --card report.png --card-theme dark --card-size social\n  vibelint scan . --badge health.svg --badge grade=grade.svg\n  vibelint diff . --base HEAD --format markdown\n  vibelint diff . --format prompt -o review.txt\n  vibelint mcp --stdio --root /absolute/path/to/project\n\nMCP server:\n  --stdio                              serve MCP JSON-RPC over stdin/stdout (only transport)\n  --root DIR                           fixed trusted root; every tool call is confined to it\n\nShared options:\n  --format text|compact|json|markdown|prompt|html   report format (default text)\n  -o, --output FILE                    write the report to FILE\n  --no-color                           disable ANSI color (NO_COLOR is honored)\n  --threads N                          parsing worker threads (1-256)\n  --config FILE                        configuration file instead of vibelint.toml\n  --only LIST                          comma-separated: dead,duplicates,complexity,deps\n  --fail-on LEVEL                      off|low|medium|high (default off)\n  --roast                              add an offline Roast My Code message\n  --ai                                 preview and confirm optional online review (aggregate counts by default)
+  --ai-confirm                         consent to send without a prompt; requires --ai
+  --ai-mode summary|findings|context   review level: counts only, sanitized findings, or one finding with snippet
+  --ai-finding ID                      active finding ID for --ai-mode context
+  --ai-goal explain|fix|prompt         context review goal (default explain)
+  --lang en|fa                         language for --ai, --roast and --card (default en)\n  --roast-seed N                       seed for reproducible roast variation (default 0)\n  --card FILE                          also write a PNG or SVG share card (by extension)\n  --card-theme light|dark              card theme (default light)\n  --card-size social|square            card dimensions: 1200x630 or 1080x1080 (default social)\n  --project-name NAME                  optional project name on the card (omitted by default)\n  --badge [KIND=]FILE                  also write an SVG badge (health, grade, dead, duplicates, complexity, deps)\n  diff also accepts --base REV         base commit (default HEAD)\n\nExit codes: 0 completed, 1 threshold met, 2 invalid usage/config or missing base,\n3 partial analysis (report still written). Precedence: 2, then 3, then 1, then 0."
 )]
 pub struct Cli {
     #[command(subcommand)]
@@ -60,6 +68,53 @@ pub enum FailOn {
     Low,
     Medium,
     High,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum Lang {
+    En,
+    Fa,
+}
+
+impl Lang {
+    fn roast(self) -> RoastLanguage {
+        match self {
+            Lang::En => RoastLanguage::En,
+            Lang::Fa => RoastLanguage::Fa,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum CardThemeArg {
+    Light,
+    Dark,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum CardSizeArg {
+    /// 1200 x 630 for social previews.
+    Social,
+    /// 1080 x 1080 for square posts.
+    Square,
+}
+
+impl CardSizeArg {
+    fn size(self) -> CardSize {
+        match self {
+            CardSizeArg::Social => CardSize::Social,
+            CardSizeArg::Square => CardSize::Square,
+        }
+    }
+}
+
+impl CardThemeArg {
+    fn theme(self) -> CardTheme {
+        match self {
+            CardThemeArg::Light => CardTheme::Light,
+            CardThemeArg::Dark => CardTheme::Dark,
+        }
+    }
 }
 
 impl FailOn {
@@ -99,6 +154,45 @@ pub struct CommonArgs {
     /// Exit 1 when a visible finding meets this severity (diff mode: introduced findings only).
     #[arg(long, value_enum, default_value = "off")]
     pub fail_on: FailOn,
+    /// Add an offline "Roast My Code" line (deterministic; never mocks incomplete or empty scans).
+    #[arg(long)]
+    pub roast: bool,
+    /// Preview aggregate rule counts and ask before sending to VibeLint AI.
+    #[arg(long)]
+    pub ai: bool,
+    /// Consent to send prepared AI data without an interactive prompt. Requires --ai.
+    #[arg(long, requires = "ai")]
+    pub ai_confirm: bool,
+    /// AI review level: summary (counts only), findings (sanitized) or context (one finding with snippet).
+    #[arg(long, value_enum, requires = "ai")]
+    pub ai_mode: Option<crate::ai::ReviewMode>,
+    /// Active finding ID for --ai-mode context.
+    #[arg(long, value_name = "ID", requires = "ai")]
+    pub ai_finding: Option<String>,
+    /// Goal for --ai-mode context: explain, fix or prompt.
+    #[arg(long, value_enum, requires = "ai")]
+    pub ai_goal: Option<crate::ai::ReviewGoal>,
+    /// Language for --ai, --roast and --card: en or fa (default en).
+    #[arg(long, value_enum, default_value = "en")]
+    pub lang: Lang,
+    /// Seed for reproducible roast variation (default 0).
+    #[arg(long, value_name = "N")]
+    pub roast_seed: Option<u64>,
+    /// Also write a shareable result card; the extension selects PNG or SVG.
+    #[arg(long, value_name = "FILE")]
+    pub card: Option<PathBuf>,
+    /// Card theme: light (warm cream) or dark (deep chocolate).
+    #[arg(long, value_enum, default_value = "light")]
+    pub card_theme: CardThemeArg,
+    /// Card dimensions: social (1200x630) or square (1080x1080).
+    #[arg(long, value_enum, default_value = "social")]
+    pub card_size: CardSizeArg,
+    /// Optional project name shown on the card (omitted by default for privacy).
+    #[arg(long, value_name = "NAME")]
+    pub project_name: Option<String>,
+    /// Also write an SVG badge ([KIND=]FILE; KIND: health, grade, dead, duplicates, complexity, deps).
+    #[arg(long, value_name = "[KIND=]FILE", action = clap::ArgAction::Append)]
+    pub badge: Vec<String>,
 }
 
 #[derive(Debug, Args)]
@@ -223,7 +317,31 @@ fn run_mcp(args: McpArgs) -> i32 {
     }
 }
 
+fn validate_ai_args(common: &CommonArgs) -> Result<(), i32> {
+    let context = common.ai_mode == Some(crate::ai::ReviewMode::Context);
+    if context && common.ai_finding.is_none() {
+        return Err(usage_error(
+            "`--ai-mode context` requires `--ai-finding ID`",
+            "example: vibelint scan . --ai --ai-mode context --ai-finding <id>",
+        ));
+    }
+    if !context && common.ai_finding.is_some() {
+        return Err(usage_error(
+            "`--ai-finding` is only valid with `--ai-mode context`",
+            "add --ai-mode context or omit --ai-finding",
+        ));
+    }
+    if !context && common.ai_goal.is_some() {
+        return Err(usage_error(
+            "`--ai-goal` is only valid with `--ai-mode context`",
+            "add --ai-mode context or omit --ai-goal",
+        ));
+    }
+    Ok(())
+}
+
 fn common_setup(path: &Path, common: &CommonArgs) -> Result<(Option<Vec<Category>>, PathBuf), i32> {
+    validate_ai_args(common)?;
     // `--only` filters output only; all prerequisite analysis always runs.
     let only = match &common.only {
         Some(raw) => {
@@ -334,11 +452,15 @@ fn check_output(
 }
 
 fn write_output(root: &Path, output: &Option<PathBuf>, content: &str) -> Result<(), i32> {
+    write_bytes(root, output, content.as_bytes())
+}
+
+fn write_bytes(root: &Path, output: &Option<PathBuf>, content: &[u8]) -> Result<(), i32> {
     match output {
         None => {
             let mut stdout = std::io::stdout().lock();
             stdout
-                .write_all(content.as_bytes())
+                .write_all(content)
                 .and_then(|_| stdout.flush())
                 .map_err(|e| {
                     usage_error(
@@ -376,7 +498,7 @@ fn write_output(root: &Path, output: &Option<PathBuf>, content: &str) -> Result<
             let tmp = parent_canon.join(format!(
                 ".vibelint-{}-{}.tmp",
                 std::process::id(),
-                blake3::hash(content.as_bytes())
+                blake3::hash(content)
                     .to_hex()
                     .as_str()
                     .chars()
@@ -388,7 +510,7 @@ fn write_output(root: &Path, output: &Option<PathBuf>, content: &str) -> Result<
                     .write(true)
                     .create_new(true)
                     .open(&tmp)?;
-                f.write_all(content.as_bytes())?;
+                f.write_all(content)?;
                 f.sync_all()?;
                 Ok(())
             })();
@@ -437,8 +559,84 @@ fn write_output(root: &Path, output: &Option<PathBuf>, content: &str) -> Result<
     }
 }
 
-/// Collect `.gitignore` and `.ignore` files from the worktree root down to the
-/// scan directory (these apply to files inside the scan directory).
+fn parse_badges(raw: &[String]) -> Result<Vec<(BadgeKind, PathBuf)>, i32> {
+    let mut out = Vec::new();
+    for item in raw {
+        let (kind, file) = match item.split_once('=') {
+            Some((k, f)) => {
+                let kind = BadgeKind::parse(k).ok_or_else(|| {
+                    usage_error(
+                        &format!("unsupported badge kind `{k}`"),
+                        "use health, grade, dead, duplicates, complexity or deps, for example --badge grade=grade.svg",
+                    )
+                })?;
+                (kind, f.to_string())
+            }
+            None => (BadgeKind::Health, item.clone()),
+        };
+        if file.trim().is_empty() {
+            return Err(usage_error(
+                "--badge needs a file name",
+                "example: --badge health.svg or --badge grade=grade.svg",
+            ));
+        }
+        out.push((kind, PathBuf::from(file)));
+    }
+    Ok(out)
+}
+
+fn card_format(path: &Path) -> Result<&'static str, i32> {
+    let ext = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    match ext.as_str() {
+        "png" => Ok("png"),
+        "svg" => Ok("svg"),
+        _ => Err(usage_error(
+            &format!(
+                "--card path `{}` must end with .png or .svg",
+                path.display()
+            ),
+            "example: --card report.png or --card report.svg",
+        )),
+    }
+}
+
+fn build_extras(
+    report: &Report,
+    common: &CommonArgs,
+    card: &Option<PathBuf>,
+    badges: &[(BadgeKind, PathBuf)],
+) -> Result<Vec<(PathBuf, Vec<u8>)>, i32> {
+    let mut out = Vec::new();
+    if let Some(card_path) = card {
+        let fmt = card_format(card_path)?;
+        let opts = CardOptions {
+            theme: common.card_theme.theme(),
+            size: common.card_size.size(),
+            language: common.lang.roast(),
+            project_name: common.project_name.clone(),
+            roast: report.roast.as_ref().map(|r| r.message.clone()),
+        };
+        let bytes = match fmt {
+            "png" => render_png(report, &opts).map_err(|e| {
+                usage_error(
+                    &format!("card could not be rendered: {e}"),
+                    "choose a .png or .svg destination inside the scanned directory",
+                )
+            })?,
+            _ => render_svg(report, &opts).into_bytes(),
+        };
+        out.push((card_path.clone(), bytes));
+    }
+    for (kind, path) in badges {
+        out.push((path.clone(), render_badge(report, *kind).into_bytes()));
+    }
+    Ok(out)
+}
+
 fn progress_enabled(format: Format) -> bool {
     format == Format::Text
         && std::io::stderr().is_terminal()
@@ -495,6 +693,92 @@ fn exit_code(report: &Report, fail_on: FailOn) -> i32 {
     }
 }
 
+fn parse_common_extras(common: &CommonArgs) -> Result<Vec<(BadgeKind, PathBuf)>, i32> {
+    let badges = parse_badges(&common.badge)?;
+    if let Some(card) = &common.card {
+        card_format(card)?;
+    }
+    Ok(badges)
+}
+
+fn check_extras(
+    root: &Path,
+    common: &CommonArgs,
+    badges: &[(BadgeKind, PathBuf)],
+    protected: &BTreeSet<String>,
+) -> Result<(), i32> {
+    if let Some(card) = &common.card {
+        check_output(root, &Some(card.clone()), protected)?;
+    }
+    for (_, path) in badges {
+        check_output(root, &Some(path.clone()), protected)?;
+    }
+    Ok(())
+}
+
+fn apply_roast(report: &mut Report, common: &CommonArgs) {
+    if common.roast {
+        let seed = common.roast_seed.unwrap_or(0);
+        report.roast = Some(crate::roast::generate(report, common.lang.roast(), seed));
+    }
+}
+
+fn emit_report(
+    root: &Path,
+    common: &CommonArgs,
+    mut report: Report,
+    badges: &[(BadgeKind, PathBuf)],
+    format: Format,
+) -> i32 {
+    apply_roast(&mut report, common);
+    let extras = match build_extras(&report, common, &common.card, badges) {
+        Ok(e) => e,
+        Err(code) => return code,
+    };
+    let style = Style {
+        color: color_enabled(common, format),
+    };
+    let mut rendered = render::render(&report, format_name(format), style);
+    if common.ai {
+        let mode = common.ai_mode.unwrap_or(crate::ai::ReviewMode::Summary);
+        let goal = common.ai_goal.unwrap_or(crate::ai::ReviewGoal::Explain);
+        if let Some(text) = crate::ai::review(
+            &report,
+            root,
+            mode,
+            goal,
+            common.ai_finding.as_deref(),
+            common.lang == Lang::Fa,
+            common.ai_confirm,
+        ) {
+            match format {
+                Format::Text | Format::Compact => {
+                    rendered.push_str(&format!("\nVibeLint AI\n{text}\n"));
+                }
+                Format::Html => {
+                    let safe = crate::html::escape_html(&text);
+                    let review = format!(
+                        r#"<body><aside class="aiAnswer" dir="auto"><b>VibeLint AI</b>
+{safe}</aside>"#
+                    );
+                    rendered = rendered.replacen("<body>", &review, 1);
+                }
+                _ => eprintln!("VibeLint AI\n{text}"),
+            }
+        }
+    }
+    if let Err(code) = write_output(root, &common.output, &rendered) {
+        return code;
+    }
+    for (path, bytes) in extras {
+        if let Err(code) = write_bytes(root, &Some(path), &bytes) {
+            return code;
+        }
+    }
+    progress(format, "vibelint: done");
+    exit_code(&report, common.fail_on)
+}
+
 fn run_scan(args: ScanArgs) -> i32 {
     let (only_cats, root) = match common_setup(&args.path, &args.common) {
         Ok(v) => v,
@@ -504,14 +788,20 @@ fn run_scan(args: ScanArgs) -> i32 {
         Ok(s) => s,
         Err(code) => return code,
     };
-    let only = only_cats.as_deref();
+    let badges = match parse_common_extras(&args.common) {
+        Ok(b) => b,
+        Err(code) => return code,
+    };
     let format = args.common.format;
 
-    // Discover first so the output path can be checked against the inputs
-    // before any output is produced.
+    // Discover first so output paths can be checked against the inputs before
+    // any output is produced.
     let plan = crate::api::plan_scan(&root, &settings);
     let protected = plan.inputs();
     if let Err(code) = check_output(&root, &args.common.output, &protected) {
+        return code;
+    }
+    if let Err(code) = check_extras(&root, &args.common, &badges, &protected) {
         return code;
     }
     let n_files = plan.file_count();
@@ -519,18 +809,10 @@ fn run_scan(args: ScanArgs) -> i32 {
     let report = crate::api::finish_scan(
         plan,
         settings,
-        only,
+        only_cats.as_deref(),
         args.common.threads.map(|t| t as usize),
     );
-    let style = Style {
-        color: color_enabled(&args.common, format),
-    };
-    let rendered = render::render(&report, format_name(format), style);
-    if let Err(code) = write_output(&root, &args.common.output, &rendered) {
-        return code;
-    }
-    progress(format, "vibelint: done");
-    exit_code(&report, args.common.fail_on)
+    emit_report(&root, &args.common, report, &badges, format)
 }
 
 fn format_name(f: Format) -> &'static str {
@@ -544,52 +826,81 @@ fn format_name(f: Format) -> &'static str {
     }
 }
 
+fn load_diff_plan(
+    root: &Path,
+    base: &str,
+    settings: &Settings,
+) -> Result<crate::api::DiffPlan, i32> {
+    crate::api::plan_diff(root, base, settings).map_err(|e| usage_error(&e.message(), e.hint()))
+}
+
+fn log_diff_progress(format: Format, plan: &crate::api::DiffPlan) {
+    let short_commit = &plan.base_commit[..plan.base_commit.len().min(12)];
+    let message = format!(
+        "vibelint: comparing base {} ({} file(s)) with working tree ({} file(s))...",
+        short_commit,
+        plan.base_file_count(),
+        plan.current_file_count()
+    );
+    progress(format, &message);
+}
+
+struct DiffSetup {
+    only_cats: Option<Vec<Category>>,
+    root: PathBuf,
+    settings: Settings,
+    badges: Vec<(BadgeKind, PathBuf)>,
+}
+
+fn diff_setup(path: &Path, common: &CommonArgs) -> Result<DiffSetup, i32> {
+    let (only_cats, root) = common_setup(path, common)?;
+    let settings = settings_for(&root, common)?;
+    let badges = parse_common_extras(common)?;
+    Ok(DiffSetup {
+        only_cats,
+        root,
+        settings,
+        badges,
+    })
+}
+
+fn prepare_diff(
+    args: &DiffArgs,
+    root: &Path,
+    settings: &Settings,
+    badges: &[(BadgeKind, PathBuf)],
+) -> Result<crate::api::DiffPlan, i32> {
+    let plan = load_diff_plan(root, &args.base, settings)?;
+    let protected = plan.inputs();
+    check_output(root, &args.common.output, &protected)?;
+    check_extras(root, &args.common, badges, &protected)?;
+    log_diff_progress(args.common.format, &plan);
+    Ok(plan)
+}
+
 fn run_diff(args: DiffArgs) -> i32 {
-    let (only_cats, root) = match common_setup(&args.path, &args.common) {
+    let setup = match diff_setup(&args.path, &args.common) {
         Ok(v) => v,
         Err(code) => return code,
     };
-    let settings = match settings_for(&root, &args.common) {
-        Ok(s) => s,
+    let plan = match prepare_diff(&args, &setup.root, &setup.settings, &setup.badges) {
+        Ok(p) => p,
         Err(code) => return code,
     };
-    let only = only_cats.as_deref();
-    let format = args.common.format;
-
-    let plan = match crate::api::plan_diff(&root, &args.base, &settings) {
-        Ok(p) => p,
-        Err(e) => return usage_error(&e.message(), e.hint()),
-    };
-    let protected = plan.inputs();
-    if let Err(code) = check_output(&root, &args.common.output, &protected) {
-        return code;
-    }
-    let short_commit = &plan.base_commit[..plan.base_commit.len().min(12)];
-    progress(
-        format,
-        &format!(
-            "vibelint: comparing base {} ({} file(s)) with working tree ({} file(s))...",
-            short_commit,
-            plan.base_file_count(),
-            plan.current_file_count()
-        ),
-    );
     let report = crate::api::finish_diff(
         plan,
         &args.base,
-        settings,
-        only,
+        setup.settings,
+        setup.only_cats.as_deref(),
         args.common.threads.map(|t| t as usize),
     );
-    let style = Style {
-        color: color_enabled(&args.common, format),
-    };
-    let rendered = render::render(&report, format_name(format), style);
-    if let Err(code) = write_output(&root, &args.common.output, &rendered) {
-        return code;
-    }
-    progress(format, "vibelint: done");
-    exit_code(&report, args.common.fail_on)
+    emit_report(
+        &setup.root,
+        &args.common,
+        report,
+        &setup.badges,
+        args.common.format,
+    )
 }
 
 /// Resolve a relative project path under the root for tests.

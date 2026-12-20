@@ -956,3 +956,118 @@ fn same_name_in_a_third_module_is_one_new_group_change() {
     assert_eq!(rows[0]["related_locations"].as_array().unwrap().len(), 2);
     assert_eq!(rows[0]["status"], "introduced");
 }
+
+#[test]
+fn base_commit_non_source_blobs_do_not_make_diff_partial() {
+    if !git_available() {
+        panic!("git executable is required");
+    }
+    let t = TempDir::new("diff-base-images");
+    t.write("vibelint.toml", "entries = [\"src/main.ts\"]\n");
+    t.write(
+        "src/main.ts",
+        "import { a } from \"./a\";\nconsole.log(a());\n",
+    );
+    t.write("src/a.ts", "export function a() { return 1; }\n");
+    t.write("README.md", "# documentation\n");
+    t.write_bytes(
+        "logo.png",
+        &[0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a, 0, 1, 2, 3],
+    );
+    t.write("package-lock.json", "{}\n");
+    git_init(&t.path);
+    git_commit_all(&t.path, "base with docs, image and lockfile");
+    let o = run_in(
+        &t.path,
+        &["diff", ".", "--base", "HEAD", "--format", "json"],
+        &[],
+    );
+    assert_eq!(
+        code(&o),
+        0,
+        "non-source base blobs must not fail the diff:\n{}\n{}",
+        stdout(&o),
+        stderr(&o)
+    );
+    let v = json(&o);
+    assert_eq!(v["coverage"]["failed"], 0, "{}", pretty(&v));
+    assert_eq!(v["summary"]["unknown"], 0, "{}", pretty(&v));
+    assert!(
+        !v["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["path"] == "logo.png"),
+        "{}",
+        pretty(&v)
+    );
+}
+
+#[test]
+fn base_only_binary_and_oversized_source_files_are_partial_with_diagnostics() {
+    if !git_available() {
+        panic!("git executable is required");
+    }
+    // Base has a binary source file; the working tree replaces it with valid code.
+    let t = TempDir::new("diff-base-binary-src");
+    t.write("vibelint.toml", "entries = [\"src/main.ts\"]\n");
+    t.write("src/main.ts", "console.log(1);\n");
+    t.write_bytes("src/bad.ts", b"export function bad() {\0return 1;}\n");
+    git_init(&t.path);
+    git_commit_all(&t.path, "base with binary source");
+    t.write("src/bad.ts", "export function bad() { return 1; }\n");
+    let o = run_in(
+        &t.path,
+        &["diff", ".", "--base", "HEAD", "--format", "json"],
+        &[],
+    );
+    assert_eq!(code(&o), 3, "{}\n{}", stdout(&o), stderr(&o));
+    let v = json(&o);
+    assert_eq!(v["coverage"]["failed"], 1, "{}", pretty(&v));
+    assert!(
+        v["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["code"] == "binary" && d["path"] == "src/bad.ts"),
+        "{}",
+        pretty(&v)
+    );
+    assert!(
+        v["summary"]["unknown"].as_u64().unwrap() >= 1,
+        "discovery failures must taint their comparison group: {}",
+        pretty(&v)
+    );
+
+    // Base has an oversized source file; the working tree replaces it with a small one.
+    let t = TempDir::new("diff-base-oversized");
+    t.write(
+        "vibelint.toml",
+        "entries = [\"src/main.ts\"]\nmax_file_bytes = 120\n",
+    );
+    t.write("src/main.ts", "console.log(1);\n");
+    t.write(
+        "src/big.ts",
+        &format!("export const big = \"{}\";\n", "x".repeat(200)),
+    );
+    git_init(&t.path);
+    git_commit_all(&t.path, "base with oversized source");
+    t.write("src/big.ts", "export const big = 1;\n");
+    let o = run_in(
+        &t.path,
+        &["diff", ".", "--base", "HEAD", "--format", "json"],
+        &[],
+    );
+    assert_eq!(code(&o), 3, "{}\n{}", stdout(&o), stderr(&o));
+    let v = json(&o);
+    assert_eq!(v["coverage"]["failed"], 1, "{}", pretty(&v));
+    assert!(
+        v["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["code"] == "oversized" && d["path"] == "src/big.ts"),
+        "{}",
+        pretty(&v)
+    );
+}

@@ -1,4 +1,4 @@
-﻿//! CLI contract: commands, flags, formats, colors, redirection, exit codes,
+//! CLI contract: commands, flags, formats, colors, redirection, exit codes,
 //! error messages and determinism.
 
 mod common;
@@ -45,7 +45,7 @@ fn help_and_version_exit_zero() {
 
     let o = run(&["--version"]);
     assert_eq!(code(&o), 0);
-    assert!(stdout(&o).contains("vibelint 0.2.0"), "{}", stdout(&o));
+    assert!(stdout(&o).contains("vibelint 0.3.0"), "{}", stdout(&o));
 
     // Subcommand help also works.
     let o = run(&["scan", "--help"]);
@@ -384,7 +384,7 @@ fn all_formats_render_one_consistent_model() {
         if fmt == "json" {
             let v = json(&o);
             assert_eq!(v["schema_version"], "1.0");
-            assert_eq!(v["tool_version"], "0.2.0");
+            assert_eq!(v["tool_version"], "0.3.0");
             assert_eq!(v["mode"], "scan");
             assert!(v["base_revision"].is_null());
             assert!(v["findings"].as_array().unwrap().len() == 1);
@@ -890,4 +890,194 @@ fn sibling_with_same_prefix_is_outside_the_scan_root() {
     let o = run_in(&t.path, &["scan", "app", "-o", "app-other/report.txt"], &[]);
     assert_eq!(code(&o), 2);
     assert!(!t.path.join("app-other/report.txt").exists());
+}
+
+#[test]
+fn ai_needs_explicit_noninteractive_consent() {
+    let t = dead_fixture("ai-consent");
+    let local = run_in(&t.path, &["scan", ".", "--format", "json"], &[]);
+    let preview = run_in(&t.path, &["scan", ".", "--format", "json", "--ai"], &[]);
+    assert_eq!(code(&preview), code(&local));
+    assert_eq!(stdout(&preview), stdout(&local));
+    assert!(stderr(&preview).contains("No data sent"));
+    assert!(!stderr(&preview).contains("src/"));
+    assert_eq!(
+        code(&run_in(&t.path, &["scan", ".", "--ai-confirm"], &[])),
+        2
+    );
+}
+
+#[test]
+fn ai_mode_flags_are_validated_before_scanning() {
+    let t = dead_fixture("ai-mode-flags");
+    let o = run_in(&t.path, &["scan", ".", "--ai", "--ai-mode", "context"], &[]);
+    assert_eq!(code(&o), 2);
+    assert!(stderr(&o).contains("--ai-finding"), "{}", stderr(&o));
+    let o = run_in(
+        &t.path,
+        &["scan", ".", "--ai", "--ai-finding", "some-id"],
+        &[],
+    );
+    assert_eq!(code(&o), 2);
+    assert!(stderr(&o).contains("--ai-mode context"), "{}", stderr(&o));
+    let o = run_in(
+        &t.path,
+        &[
+            "scan",
+            ".",
+            "--ai",
+            "--ai-mode",
+            "summary",
+            "--ai-goal",
+            "fix",
+        ],
+        &[],
+    );
+    assert_eq!(code(&o), 2);
+    assert!(stderr(&o).contains("--ai-mode context"), "{}", stderr(&o));
+    let o = run_in(&t.path, &["scan", ".", "--ai-mode", "findings"], &[]);
+    assert_eq!(code(&o), 2);
+    let help = stdout(&run(&["scan", "--help"]));
+    for flag in [
+        "--ai",
+        "--ai-confirm",
+        "--ai-mode",
+        "--ai-finding",
+        "--ai-goal",
+    ] {
+        assert!(
+            help.contains(flag),
+            "scan help must document {flag}: {help}"
+        );
+    }
+}
+
+#[test]
+fn ai_findings_preview_is_sanitized_and_requires_consent() {
+    let t = dead_fixture("ai-findings-preview");
+    let local = run_in(&t.path, &["scan", ".", "--format", "json"], &[]);
+    let preview = run_in(
+        &t.path,
+        &[
+            "scan",
+            ".",
+            "--format",
+            "json",
+            "--ai",
+            "--ai-mode",
+            "findings",
+        ],
+        &[],
+    );
+    assert_eq!(code(&preview), code(&local));
+    assert_eq!(stdout(&preview), stdout(&local));
+    let err = stderr(&preview);
+    assert!(err.contains("No data sent"), "{err}");
+    assert!(err.contains("\"level\":\"findings\""), "{err}");
+    assert!(err.contains("\"findings\":["), "{err}");
+    assert!(err.contains("\"evidence\":["), "{err}");
+    assert!(!err.contains("src/orphan.ts"), "{err}");
+    assert!(!err.contains("src/used.ts"), "{err}");
+    assert!(!err.contains("\"path\""), "{err}");
+}
+
+#[test]
+fn ai_context_preview_redacts_secrets_and_honors_persian() {
+    let t = TempDir::new("ai-context-preview");
+    t.write("vibelint.toml", "entries = [\"src/main.ts\"]\n");
+    t.write(
+        "src/main.ts",
+        "export function used() { return 1; }\nfunction orphan() {\n  const apiKey = \"sk-abcdefghijklmnop\";\n  return apiKey;\n}\nconsole.log(used());\n",
+    );
+    let local = run_in(&t.path, &["scan", ".", "--format", "json"], &[]);
+    assert_eq!(code(&local), 0, "{}", stderr(&local));
+    let report: serde_json::Value = serde_json::from_str(&stdout(&local)).unwrap();
+    let finding = report["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|f| f["rule_id"] == "DEAD002")
+        .expect("dead function finding");
+    let id = finding["id"].as_str().unwrap();
+
+    let preview = run_in(
+        &t.path,
+        &[
+            "scan",
+            ".",
+            "--format",
+            "json",
+            "--ai",
+            "--ai-mode",
+            "context",
+            "--ai-finding",
+            id,
+            "--ai-goal",
+            "fix",
+        ],
+        &[],
+    );
+    assert_eq!(code(&preview), code(&local));
+    assert_eq!(stdout(&preview), stdout(&local));
+    let err = stderr(&preview);
+    assert!(err.contains("No data sent"), "{err}");
+    assert!(err.contains("\"level\":\"context\""), "{err}");
+    assert!(err.contains("\"goal\":\"fix\""), "{err}");
+    assert!(err.contains("\"language\":\"typescript\""), "{err}");
+    assert!(err.contains("[REDACTED]"), "{err}");
+    assert!(!err.contains("sk-abcdefghijklmnop"), "{err}");
+    assert!(!err.contains("src/main.ts"), "{err}");
+
+    let fa = run_in(
+        &t.path,
+        &[
+            "scan",
+            ".",
+            "--format",
+            "json",
+            "--ai",
+            "--ai-mode",
+            "context",
+            "--ai-finding",
+            id,
+            "--ai-goal",
+            "prompt",
+            "--lang",
+            "fa",
+        ],
+        &[],
+    );
+    let fa_err = stderr(&fa);
+    assert!(fa_err.contains("\"lang\":\"fa\""), "{fa_err}");
+    assert!(fa_err.contains("\"goal\":\"prompt\""), "{fa_err}");
+    assert!(fa_err.contains("سطح ۳"), "{fa_err}");
+    assert!(!fa_err.contains("sk-abcdefghijklmnop"), "{fa_err}");
+}
+
+#[test]
+fn ai_context_missing_finding_keeps_report_and_sends_nothing() {
+    let t = dead_fixture("ai-context-missing");
+    let local = run_in(&t.path, &["scan", ".", "--format", "json"], &[]);
+    let out = run_in(
+        &t.path,
+        &[
+            "scan",
+            ".",
+            "--format",
+            "json",
+            "--ai",
+            "--ai-mode",
+            "context",
+            "--ai-finding",
+            "does-not-exist",
+        ],
+        &[],
+    );
+    assert_eq!(code(&out), code(&local));
+    assert_eq!(stdout(&out), stdout(&local));
+    assert!(
+        stderr(&out).contains("Finding ID not found"),
+        "{}",
+        stderr(&out)
+    );
 }

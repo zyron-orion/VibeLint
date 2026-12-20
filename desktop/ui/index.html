@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VibeLint</title>
+<link rel="stylesheet" href="style.css">
+<header><strong dir="ltr"><img src="favicon.svg" alt="">VibeLint</strong><nav dir="ltr"><button id="en">English</button><button id="fa">فارسی</button></nav></header>
+<main>
+<h1 id="title"></h1><p id="intro"></p>
+<button id="pick">
+<svg viewBox="0 0 210 135" width="184" aria-hidden="true">
+<defs>
+<linearGradient id="face" x2=".2" y2="1"><stop stop-color="#ffb453"/><stop offset="1" stop-color="#ff7526"/></linearGradient>
+<radialGradient id="shade"><stop stop-color="#b94a13" stop-opacity=".26"/><stop offset="1" stop-color="#ffa934" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse fill="url(#shade)" cx="105" cy="118" rx="91" ry="15"/>
+<g transform="rotate(-5 106 72)">
+<path fill="#da550f" d="M42 106V36q0-9 9-9h35l13 13h57q10 0 10 10v56q0 9-10 9H51q-9 0-9-9"/>
+<rect x="60" y="28" width="88" height="76" rx="7" fill="#ffe4ac" transform="rotate(-8 100 66)"/>
+<g transform="rotate(12 103 61)"><rect x="75" y="15" width="76" height="86" rx="7" fill="#fff" stroke="#ead5bc"/>
+<path stroke="#f26a20" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none" d="m99 31-7 6 7 6m18-12 7 6-7 6m-6-15-6 18"/>
+<path stroke="#ebdfcf" stroke-width="4" stroke-linecap="round" d="M91 54h40M91 63h29"/></g>
+<path fill="url(#face)" stroke="#f58228" d="M43 108 33 66q-2-9 8-9h47l10 9h68q9 0 7 9l-7 33q-1 9-11 9H55q-10 0-12-9"/>
+<path d="m89 81 8 16 8-16m-1 16 8-16" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+<path fill="#f87b24" d="m176 19 3 9 9 3-9 3-3 9-3-9-9-3 9-3zM20 57l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+<circle cx="38" cy="20" r="3" fill="#ffbb71"/></svg>
+<b id="name"></b><span id="detail"></span><span id="browse"></span>
+</button>
+<button id="go" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M2 12h20"/></svg><span id="action"></span></button>
+<div id="status" role="status"></div><button id="again" hidden></button><div id="path" dir="ltr"></div>
+</main>
+<footer><svg viewBox="0 0 24 24" width="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg><span id="privacy"></span></footer>
+<script src="app.js"></script></html>

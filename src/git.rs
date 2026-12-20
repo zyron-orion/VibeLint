@@ -21,6 +21,9 @@ pub struct BaseSnapshot {
     pub commit_id: String,
     /// Files inside the relative scan directory (`.`) that are blobs.
     pub files: Vec<BaseFile>,
+    /// In-scope source blobs skipped before loading because their header size
+    /// exceeds `max_file_bytes` (path relative to the scan directory, size).
+    pub oversized: Vec<(String, u64)>,
     /// Number of tree entries skipped (submodules, symlinks, paths outside the scan directory).
     pub skipped: u32,
 }
@@ -79,10 +82,55 @@ fn rel_scan_dir(repo_root: &Path, scan_root: &Path) -> Result<String, GitError> 
     Ok(parts.join("/"))
 }
 
+struct LoadedBaseBlob {
+    data: Vec<u8>,
+    oversized: Option<u64>,
+}
+
+fn load_base_blob(
+    repo: &gix::Repository,
+    oid: gix::ObjectId,
+    full: &str,
+    rev: &str,
+    max_file_bytes: u64,
+) -> Result<LoadedBaseBlob, GitError> {
+    let header = repo.find_header(oid).map_err(|e| {
+        GitError::Read(format!(
+            "header for `{full}` at `{rev}` could not be read ({e})"
+        ))
+    })?;
+    if header.size() > max_file_bytes {
+        return Ok(LoadedBaseBlob {
+            data: Vec::new(),
+            oversized: Some(header.size()),
+        });
+    }
+    let obj = repo.find_object(oid).map_err(|e| {
+        GitError::Read(format!(
+            "object for `{full}` at `{rev}` could not be read ({e})"
+        ))
+    })?;
+    let size = obj.data.len() as u64;
+    if size > max_file_bytes {
+        return Ok(LoadedBaseBlob {
+            data: Vec::new(),
+            oversized: Some(size),
+        });
+    }
+    Ok(LoadedBaseBlob {
+        data: obj.data.clone(),
+        oversized: None,
+    })
+}
+
 /// Read the tree of `rev` (default `HEAD`) restricted to the scan directory.
 /// `exclude_submodule` skips entries with gitlink mode; symlinks are skipped
 /// as well.
-pub fn read_base_snapshot(scan_root: &Path, rev: &str) -> Result<BaseSnapshot, GitError> {
+pub fn read_base_snapshot(
+    scan_root: &Path,
+    rev: &str,
+    max_file_bytes: u64,
+) -> Result<BaseSnapshot, GitError> {
     let repo = gix::discover(scan_root).map_err(|e| {
         GitError::NotARepository(format!(
             "`{}` is not inside a Git worktree ({e})",
@@ -118,6 +166,7 @@ pub fn read_base_snapshot(scan_root: &Path, rev: &str) -> Result<BaseSnapshot, G
         .files()
         .map_err(|e| GitError::Read(format!("tree of `{rev}` could not be traversed ({e})")))?;
     let mut files = Vec::new();
+    let mut oversized = Vec::new();
     let mut skipped = 0u32;
     for rec in entries {
         if crate::cancel::requested() {
@@ -144,22 +193,25 @@ pub fn read_base_snapshot(scan_root: &Path, rev: &str) -> Result<BaseSnapshot, G
         if !mode.is_blob() {
             continue;
         }
-        let obj = repo.find_object(rec.oid).map_err(|e| {
-            GitError::Read(format!(
-                "object for `{full}` at `{rev}` could not be read ({e})"
-            ))
-        })?;
-        let data = obj.data.clone();
+        // Read only the object header first so huge base blobs are never
+        // materialized in memory just to be rejected later.
+        let blob = load_base_blob(&repo, rec.oid, &full, rev, max_file_bytes)?;
+        if let Some(size) = blob.oversized {
+            oversized.push((rel, size));
+            continue;
+        }
         files.push(BaseFile {
             path: rel,
-            bytes: data,
+            bytes: blob.data,
         });
     }
     files.sort_by(|a, b| a.path.cmp(&b.path));
+    oversized.sort_by(|a, b| a.0.cmp(&b.0));
     Ok(BaseSnapshot {
         worktree_root: workdir,
         commit_id,
         files,
+        oversized,
         skipped,
     })
 }
@@ -190,7 +242,7 @@ mod tests {
     #[test]
     fn non_git_directory_is_reported() {
         let tmp = tempfile::tempdir().unwrap();
-        let err = read_base_snapshot(tmp.path(), "HEAD").unwrap_err();
+        let err = read_base_snapshot(tmp.path(), "HEAD", 2 * 1024 * 1024).unwrap_err();
         assert!(matches!(err, GitError::NotARepository(_)), "{err}");
     }
 }

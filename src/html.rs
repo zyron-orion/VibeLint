@@ -16,7 +16,7 @@ use std::fmt::Write as _;
 
 /// Content Security Policy for the report: no network access at all. Inline
 /// style/script are required because the file must be self-contained.
-pub const CSP: &str = "default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
+pub const CSP: &str = "default-src 'none'; connect-src https://vibelint.zyrondev.ir/v1/review; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
 
 /// Escape a string for HTML text content.
 pub fn escape_html(s: &str) -> String {
@@ -28,6 +28,7 @@ pub fn escape_html(s: &str) -> String {
             '>' => out.push_str("&gt;"),
             '"' => out.push_str("&quot;"),
             '\'' => out.push_str("&#39;"),
+            c if crate::text::is_bidi_control(c) => out.push_str("&#xFFFD;"),
             _ => out.push(ch),
         }
     }
@@ -90,6 +91,13 @@ fn noscript_section(report: &Report) -> String {
 /// derived `language` field per finding (from the path extension) so table
 /// filters work without re-parsing paths in the browser.
 #[derive(Debug, serde::Serialize)]
+struct RoastCatalog {
+    version: &'static str,
+    en: &'static serde_json::Value,
+    fa: &'static serde_json::Value,
+}
+
+#[derive(Debug, serde::Serialize)]
 struct HtmlReport<'a> {
     schema_version: &'a str,
     tool_version: &'a str,
@@ -99,6 +107,9 @@ struct HtmlReport<'a> {
     summary: &'a Summary,
     diagnostics: &'a [Diagnostic],
     findings: Vec<HtmlFinding<'a>>,
+    health: Option<&'a crate::health::HealthReport>,
+    roast: Option<&'a crate::roast::RoastReport>,
+    roast_catalog: RoastCatalog,
 }
 
 #[derive(Debug, serde::Serialize)]
@@ -161,12 +172,24 @@ impl<'a> HtmlReport<'a> {
                     language: language_for_path(&f.location.path),
                 })
                 .collect(),
+            health: r.health.as_ref(),
+            roast: r.roast.as_ref(),
+            roast_catalog: RoastCatalog {
+                version: crate::roast::ROAST_CATALOG_VERSION,
+                en: crate::roast::catalog_json(crate::roast::RoastLanguage::En),
+                fa: crate::roast::catalog_json(crate::roast::RoastLanguage::Fa),
+            },
         }
     }
 }
 
 /// Render the full HTML document for a report.
 pub fn render_html(report: &Report) -> String {
+    render_localized(report, None)
+}
+
+/// Set an initial dashboard locale for the desktop launcher.
+pub fn render_localized(report: &Report, persian: Option<bool>) -> String {
     let data = script_json(report).unwrap_or_else(|_| "{}".to_string());
     let title = format!("VibeLint — {} report", mode_label(report.mode));
 
@@ -191,6 +214,13 @@ pub fn render_html(report: &Report) -> String {
     out.push_str(&data);
     out.push_str("</script>\n");
     out.push_str("<script>\n");
+    if let Some(fa) = persian {
+        out.push_str(if fa {
+            "document.documentElement.dataset.locale='fa';"
+        } else {
+            "document.documentElement.dataset.locale='en';"
+        });
+    }
     out.push_str(JS);
     out.push_str("</script>\n</body>\n</html>\n");
     out

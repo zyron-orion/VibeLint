@@ -67,7 +67,13 @@ pub struct Discovered {
 
 /// True when a directory name is never descended into.
 pub fn is_skipped_dir(name: &str) -> bool {
-    EXTRA_SKIP_DIR_NAMES.contains(&name) || GENERATED_DIR_NAMES.contains(&name) || name == ".git"
+    EXTRA_SKIP_DIR_NAMES
+        .iter()
+        .any(|dir| dir.eq_ignore_ascii_case(name))
+        || GENERATED_DIR_NAMES
+            .iter()
+            .any(|dir| dir.eq_ignore_ascii_case(name))
+        || name.eq_ignore_ascii_case(".git")
 }
 
 /// Minified or generated file detection by name.
@@ -222,7 +228,7 @@ fn walk_candidates(
         if entry.file_type().map(|t| t.is_dir()).unwrap_or(false) && is_skipped_dir(&name) {
             return false;
         }
-        name != ".git"
+        !name.eq_ignore_ascii_case(".git")
     });
 
     let mut candidates: Vec<(String, PathBuf)> = Vec::new();
@@ -472,10 +478,16 @@ pub fn skipped_by_default_policy(rel: &str) -> Option<&'static str> {
     let parts: Vec<&str> = rel.split('/').collect();
     let name = *parts.last().unwrap_or(&rel);
     for p in parts.iter().take(parts.len().saturating_sub(1)) {
-        if EXTRA_SKIP_DIR_NAMES.contains(p) {
+        if EXTRA_SKIP_DIR_NAMES
+            .iter()
+            .any(|dir| dir.eq_ignore_ascii_case(p))
+        {
             return Some("default exclusion: dependency or tooling directory");
         }
-        if GENERATED_DIR_NAMES.contains(p) {
+        if GENERATED_DIR_NAMES
+            .iter()
+            .any(|dir| dir.eq_ignore_ascii_case(p))
+        {
             return Some("default exclusion: generated output directory (dist/build/vendor)");
         }
     }

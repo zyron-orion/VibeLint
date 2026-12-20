@@ -84,7 +84,20 @@ pub fn finish_scan(
             ))
     });
     diagnostics.dedup_by(|a, b| a.code == b.code && a.message == b.message && a.path == b.path);
-    report::build_scan_report(findings.findings, only, side.coverage.clone(), diagnostics)
+    let health = crate::health::score_health(
+        &side.health_metrics,
+        &side.coverage,
+        &findings.findings,
+        only,
+        0,
+    );
+    report::build_scan_report(
+        findings.findings,
+        only,
+        side.coverage.clone(),
+        diagnostics,
+        Some(health),
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -179,10 +192,11 @@ impl DiffPlan {
 /// file lists. No revision is fetched or checked out.
 pub fn plan_diff(root: &Path, base: &str, settings: &Settings) -> Result<DiffPlan, DiffError> {
     let (worktree_root, scan_rel) = git::worktree_info(root).map_err(DiffError::from_git)?;
-    let base_snap = git::read_base_snapshot(root, base).map_err(DiffError::from_git)?;
+    let base_snap = git::read_base_snapshot(root, base, settings.max_file_bytes)
+        .map_err(DiffError::from_git)?;
     let disc: Discovered = discover::discover(root, settings, Some(&worktree_root));
     let protected: BTreeSet<String> = disc.files.iter().map(|f| f.path.clone()).collect();
-    let (base_files, base_excluded, base_cov) = filter_base(
+    let (base_files, base_excluded, base_cov, base_diags) = filter_base(
         root,
         &worktree_root,
         &scan_rel,
@@ -197,7 +211,7 @@ pub fn plan_diff(root: &Path, base: &str, settings: &Settings) -> Result<DiffPla
         base_files,
         base_excluded,
         base_coverage: base_cov,
-        base_diagnostics: Vec::new(),
+        base_diagnostics: base_diags,
         with_base: CurrentSide {
             files: disc.files,
             excluded: disc.excluded_paths,
@@ -261,7 +275,10 @@ fn ignored_files_under(worktree_root: &Path, scan_root: &Path, scan_rel: &str) -
     loop {
         for name in [".gitignore", ".ignore"] {
             let p = dir.join(name);
-            if p.is_file() {
+            let regular = std::fs::symlink_metadata(&p)
+                .map(|m| m.file_type().is_file())
+                .unwrap_or(false);
+            if regular {
                 out.push(p);
             }
         }
@@ -306,6 +323,69 @@ fn collect_nested_ignores(scan_root: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
+fn base_path_skipped(
+    ignores: &ignore::gitignore::Gitignore,
+    relative_root: &Path,
+    tracked: &BTreeSet<String>,
+    settings: &Settings,
+    path: &str,
+) -> bool {
+    let ignored = ignores
+        .matched_path_or_any_parents(relative_root.join(path), false)
+        .is_ignore();
+    (ignored && !tracked.contains(path))
+        || settings.is_excluded(path)
+        || discover::skipped_by_default_policy(path).is_some()
+}
+
+fn base_unrelated(coverage: &mut Coverage, path: &str) -> bool {
+    if discover::is_relevant_file(path) {
+        return false;
+    }
+    coverage.unsupported.push(CoverageReason {
+        path: path.to_string(),
+        reason: "not a supported source or manifest file".to_string(),
+    });
+    true
+}
+
+fn record_base_oversized(
+    coverage: &mut Coverage,
+    diagnostics: &mut Vec<Diagnostic>,
+    path: &str,
+    size: u64,
+    max: u64,
+) {
+    coverage.failed += 1;
+    coverage.unsupported.push(CoverageReason {
+        path: path.to_string(),
+        reason: format!(
+            "file is {size} bytes, above max_file_bytes ({max}): in-scope file could not be analyzed"
+        ),
+    });
+    diagnostics.push(
+        Diagnostic::error(
+            "oversized",
+            format!(
+                "in-scope source file is {size} bytes, above max_file_bytes ({max}); it was not analyzed"
+            ),
+        )
+        .with_path(path.to_string()),
+    );
+}
+
+fn record_base_binary(coverage: &mut Coverage, diagnostics: &mut Vec<Diagnostic>, path: &str) {
+    coverage.failed += 1;
+    coverage.unsupported.push(CoverageReason {
+        path: path.to_string(),
+        reason: "binary data in a source file".to_string(),
+    });
+    diagnostics.push(
+        Diagnostic::error("binary", "file contains binary data and was not analyzed")
+            .with_path(path.to_string()),
+    );
+}
+
 fn filter_base(
     root: &Path,
     worktree_root: &Path,
@@ -313,7 +393,7 @@ fn filter_base(
     settings: &Settings,
     snapshot: &git::BaseSnapshot,
     tracked: &BTreeSet<String>,
-) -> (Vec<SourceFile>, BTreeSet<String>, Coverage) {
+) -> (Vec<SourceFile>, BTreeSet<String>, Coverage, Vec<Diagnostic>) {
     let mut builder = ignore::gitignore::GitignoreBuilder::new(".");
     for path in ignored_files_under(worktree_root, root, scan_rel) {
         builder.add(path);
@@ -323,28 +403,57 @@ fn filter_base(
         .unwrap_or_else(|_| ignore::gitignore::Gitignore::empty());
     let mut files = Vec::new();
     let mut skipped = BTreeSet::new();
-    // Match Git paths relative to the worktree. Windows canonical paths can
-    // carry a verbatim prefix that differs from the worktree prefix.
-    let relative_root = Path::new(scan_rel);
-    for f in &snapshot.files {
-        let ignored = ignores
-            .matched_path_or_any_parents(relative_root.join(&f.path), false)
-            .is_ignore();
-        if (ignored && !tracked.contains(&f.path))
-            || settings.is_excluded(&f.path)
-            || discover::skipped_by_default_policy(&f.path).is_some()
-        {
-            skipped.insert(f.path.clone());
-        } else {
-            files.push(SourceFile {
-                path: f.path.clone(),
-                bytes: f.bytes.clone(),
-            });
-        }
-    }
-    let coverage = Coverage {
-        excluded: skipped.len() as u32 + snapshot.skipped,
+    let mut coverage = Coverage {
+        excluded: snapshot.skipped,
         ..Default::default()
     };
-    (files, skipped, coverage)
+    let mut diagnostics = Vec::new();
+    // Match the current-side discovery policy so non-source blobs in the base
+    // commit (images, docs, generated outputs) are never decoded or parsed.
+    let relative_root = Path::new(scan_rel);
+    for f in &snapshot.files {
+        if base_path_skipped(&ignores, relative_root, tracked, settings, &f.path) {
+            skipped.insert(f.path.clone());
+            continue;
+        }
+        if base_unrelated(&mut coverage, &f.path) {
+            continue;
+        }
+        if f.bytes.len() as u64 > settings.max_file_bytes {
+            record_base_oversized(
+                &mut coverage,
+                &mut diagnostics,
+                &f.path,
+                f.bytes.len() as u64,
+                settings.max_file_bytes,
+            );
+            continue;
+        }
+        if discover::is_binary(&f.bytes) {
+            record_base_binary(&mut coverage, &mut diagnostics, &f.path);
+            continue;
+        }
+        files.push(SourceFile {
+            path: f.path.clone(),
+            bytes: f.bytes.clone(),
+        });
+    }
+    for (path, size) in &snapshot.oversized {
+        if base_path_skipped(&ignores, relative_root, tracked, settings, path) {
+            skipped.insert(path.clone());
+            continue;
+        }
+        if base_unrelated(&mut coverage, path) {
+            continue;
+        }
+        record_base_oversized(
+            &mut coverage,
+            &mut diagnostics,
+            path,
+            *size,
+            settings.max_file_bytes,
+        );
+    }
+    coverage.excluded += skipped.len() as u32;
+    (files, skipped, coverage, diagnostics)
 }
