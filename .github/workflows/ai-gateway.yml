@@ -1,0 +1,112 @@
+name: Deploy optional AI gateway
+on:
+  workflow_dispatch:
+    inputs:
+      enabled:
+        description: Enable paid upstream calls within quota
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: vibelint-ai-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: gateway
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Validate repository secrets
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_MODEL: ${{ secrets.AI_MODEL }}
+          AI_REASONING_EFFORT: ${{ secrets.AI_REASONING_EFFORT }}
+          BACKUP_BASE_URL: ${{ secrets.BACKUP_BASE_URL }}
+          BACKUP_API_KEY: ${{ secrets.BACKUP_API_KEY }}
+          BACKUP_MODEL: ${{ secrets.BACKUP_MODEL }}
+          BACKUP_REASONING_EFFORT: ${{ secrets.BACKUP_REASONING_EFFORT }}
+        run: |
+          set -euo pipefail
+          missing=()
+          for key in CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN AI_BASE_URL AI_API_KEY AI_MODEL; do
+            if [[ -z "${!key:-}" ]]; then missing+=("$key"); fi
+          done
+          if (( ${#missing[@]} > 0 )); then
+            for key in "${missing[@]}"; do echo "::error::Missing required repository secret: $key"; done
+            echo "::error::Configure the missing secrets under Settings -> Secrets and variables -> Actions, then rerun this workflow."
+            exit 1
+          fi
+          backup_set=0
+          for key in BACKUP_BASE_URL BACKUP_API_KEY BACKUP_MODEL; do
+            if [[ -n "${!key:-}" ]]; then backup_set=$((backup_set + 1)); fi
+          done
+          if (( backup_set > 0 && backup_set < 3 )); then
+            echo "::error::Backup provider is incomplete: set all of BACKUP_BASE_URL, BACKUP_API_KEY and BACKUP_MODEL, or leave all three empty."
+            exit 1
+          fi
+          for key in AI_REASONING_EFFORT BACKUP_REASONING_EFFORT; do
+            if [[ -n "${!key:-}" ]]; then
+              effort="$(printf '%s' "${!key}" | tr '[:upper:]' '[:lower:]')"
+              if [[ ! "$effort" =~ ^[[:space:]]*(low|medium|high|max|default)[[:space:]]*$ ]]; then
+                echo "::error::$key must be low, medium, high, max or default"
+                exit 1
+              fi
+            fi
+          done
+      - name: Verify protocol and quota enforcement
+        run: node --test test.mjs
+      - name: Prepare deployment
+        run: npm install --prefix "$RUNNER_TEMP/tools" --ignore-scripts --no-audit --no-fund wrangler@4.76.0
+      - name: Deploy gateway with private bindings
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_MODEL: ${{ secrets.AI_MODEL }}
+          AI_REASONING_EFFORT: ${{ secrets.AI_REASONING_EFFORT }}
+          BACKUP_BASE_URL: ${{ secrets.BACKUP_BASE_URL }}
+          BACKUP_API_KEY: ${{ secrets.BACKUP_API_KEY }}
+          BACKUP_MODEL: ${{ secrets.BACKUP_MODEL }}
+          BACKUP_REASONING_EFFORT: ${{ secrets.BACKUP_REASONING_EFFORT }}
+          AI_ENABLED: ${{ inputs.enabled }}
+          AI_DAILY_LIMIT: ${{ vars.AI_DAILY_LIMIT || '50' }}
+          AI_HOURLY_LIMIT: ${{ vars.AI_HOURLY_LIMIT || '5' }}
+        run: |
+          set -euo pipefail
+          umask 077
+          bindings="$(mktemp --suffix=.json)"
+          trap 'rm -f "$bindings"' EXIT
+          node --input-type=module > "$bindings" <<'JS'
+          const keys=['AI_BASE_URL','AI_MODEL','AI_API_KEY','AI_REASONING_EFFORT','BACKUP_BASE_URL','BACKUP_MODEL','BACKUP_API_KEY','BACKUP_REASONING_EFFORT'];
+          const values=Object.fromEntries(keys.map(k=>[k,process.env[k]||'']));
+          const backup=['BACKUP_BASE_URL','BACKUP_MODEL','BACKUP_API_KEY'];
+          if (backup.some(k=>values[k]) && !backup.every(k=>values[k])) throw Error('Incomplete backup provider');
+          for(const [name,base] of [['AI_BASE_URL',values.AI_BASE_URL],['BACKUP_BASE_URL',values.BACKUP_BASE_URL]].filter(([,b])=>b)){
+            let url;
+            try { url=new URL(base); } catch { throw Error(name+" is not a valid URL"); }
+            if(url.protocol!=="https:"||url.username||url.password||url.search||url.hash) throw Error(name+" must use HTTPS without credentials, query or fragment");
+          }
+          // Avoid empty secret values and make sure removing backup secrets disables any previous backup instead of keeping it.
+          if(!values.AI_REASONING_EFFORT) values.AI_REASONING_EFFORT='high';
+          if(!values.BACKUP_BASE_URL){ values.BACKUP_BASE_URL='disabled'; values.BACKUP_MODEL='disabled'; values.BACKUP_API_KEY='disabled'; }
+          if(!values.BACKUP_REASONING_EFFORT) values.BACKUP_REASONING_EFFORT='high';
+          console.log(JSON.stringify(values));
+          JS
+          "$RUNNER_TEMP/tools/node_modules/.bin/wrangler" deploy --secrets-file "$bindings" --keep-vars \
+            --var "AI_ENABLED:$AI_ENABLED" --var "AI_DAILY_LIMIT:$AI_DAILY_LIMIT" --var "AI_HOURLY_LIMIT:$AI_HOURLY_LIMIT"
+          node domain.mjs
