@@ -824,7 +824,7 @@ test("rejects raw credentials in questions and prior messages",()=>{
 });
 
 test("stream failures return safe categories without echoing upstream errors", async () => {
-  for (const [status,error] of [[401,"authorization"],[429,"capacity"],[400,"unsupported"],[500,"temporarily_unavailable"]]) {
+  for (const [status,error] of [[401,"authorization"],[402,"billing"],[429,"capacity"],[400,"unsupported"],[500,"temporarily_unavailable"]]) {
     const {env}=setup({});
     const result=await handle(req({...chat,stream:true}),env,async()=>new Response("private detail",{status}));
     assert.equal(result.status,503);

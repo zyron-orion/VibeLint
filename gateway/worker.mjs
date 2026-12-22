@@ -692,7 +692,7 @@ async function reviewChatStream(configs, valid, send, req, signal) {
     }
     if (!res || !res.ok || !res.body) {
       // Only expose actionable categories. Never relay upstream bodies or identifiers.
-      failure = ({400:"unsupported",401:"authorization",403:"authorization",402:"capacity",
+      failure = ({400:"unsupported",401:"authorization",403:"authorization",402:"billing",
         404:"configuration",422:"unsupported",429:"capacity"})[res?.status] || "temporarily_unavailable";
       try {
         res?.body?.cancel?.().catch(() => {});
