@@ -107,7 +107,7 @@ function validEvidence(evidence) {
   if (!Array.isArray(evidence) || evidence.length > MAX_EVIDENCE) return false;
   for (const item of evidence) {
     if (typeof item !== "string" || item.length === 0 || item.length > MAX_EVIDENCE_CHARS) return false;
-    if (sensitiveText(item) || /[\x00-\x1f\x7f]/.test(item)) return false;
+    if (unsafeAssignment(item) || sensitiveText(item) || /[\x00-\x1f\x7f]/.test(item)) return false;
   }
   return true;
 }
@@ -183,14 +183,18 @@ function validateChatMessage(raw) {
   if (unsafeAssignment(content) || sensitiveText(content) || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(content)) return null;
   return { role: raw.role, content };
 }
+function validList(items, max) {
+  return Array.isArray(items) && items.length <= max;
+}
+
 function validateChatContext(raw, mode) {
   if (!isObject(raw) || !hasKeys(raw, ["counts"]) || !hasOnlyKeys(raw, CHAT_CONTEXT_KEYS)) return null;
   const counts = validateChatCounts(raw.counts, mode);
   if (!counts) return null;
   const findingsRaw = raw.findings ?? [];
   const snippetsRaw = raw.snippets ?? [];
-  if (!Array.isArray(findingsRaw) || findingsRaw.length > MAX_CHAT_FINDINGS) return null;
-  if (!Array.isArray(snippetsRaw) || snippetsRaw.length > MAX_CHAT_SNIPPETS) return null;
+  if (!validList(findingsRaw, MAX_CHAT_FINDINGS)) return null;
+  if (!validList(snippetsRaw, MAX_CHAT_SNIPPETS)) return null;
   const findings = findingsRaw.map(validateFinding);
   if (findings.some((f) => !f)) return null;
   const snippets = snippetsRaw.map(validateSnippet);
@@ -275,12 +279,10 @@ export function provider(env, prefix) {
   const base = env[prefix + "BASE_URL"];
   const key = env[prefix + "API_KEY"];
   const model = env[prefix + "MODEL"];
-  if (typeof base !== "string" || typeof key !== "string" || typeof model !== "string") return null;
-  if (!base || !key || !model) return null;
+  if (![base, key, model].every(value => typeof value === "string" && value.trim())) return null;
   const url = normalizedProviderUrl(base);
   const reasoning = providerReasoning(env, prefix);
   if (!url || reasoning === null) return null;
-  if (!key.trim() || !model.trim()) return null;
   return { url, key: key.trim(), model: model.trim(), reasoning };
 }
 
@@ -407,12 +409,7 @@ export async function review(config, lang, level, goal, data, send, signal) {
   if (!choice) return null;
   if (choice.finish_reason !== "stop") return INCOMPLETE;
   const answer = cleanAnswer(extractAnswerText(choice.message?.content));
-  if (!answer) return null;
-  const lower = answer.toLowerCase();
-  if (sensitiveText(answer)) return null;
-  const privateValues = [config.model, config.key, new URL(config.url).hostname];
-  if (privateValues.some(value => lower.includes(value.toLowerCase()))) return null;
-  return answer;
+  return validChatAnswer(answer, config) ? answer : null;
 }
 
 // One serialized SQLite transaction per admission. Zero or invalid limits disable the service.
@@ -464,8 +461,7 @@ function earlyResponse(req, pathname) {
   if (pathname !== "/v1/review") return reply(404, { error: "not_found" });
   // Local HTML reports use an opaque origin. CLI requests omit Origin.
   const origin = req.headers.get("Origin");
-  if (origin !== null && origin !== "null" && origin !== new URL(SITE_URL).origin &&
-      origin !== "https://vibelint.zyrondev.ir") return reply(403, { error: "origin" });
+  if (![null, "null", new URL(SITE_URL).origin, "https://vibelint.zyrondev.ir"].includes(origin)) return reply(403, { error: "origin" });
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
   return null;
 }
@@ -619,18 +615,22 @@ class ReasoningStreamFilter {
   end() {
     return this.drain(true);
   }
+  consumeHidden(final) {
+    const close = /<\/(?:think|thinking|thought|reasoning|analysis)\b[^<>]*>/i.exec(this.buf);
+    if (!close) {
+      if (final) this.buf = "";
+      else if (this.buf.length > 80) this.buf = this.buf.slice(-32);
+      return false;
+    }
+    this.depth = 0;
+    this.buf = this.buf.slice(close.index + close[0].length);
+    return true;
+  }
   drain(final) {
     let out = "";
     for (;;) {
       if (this.depth > 0) {
-        const close = /<\/(?:think|thinking|thought|reasoning|analysis)\b[^<>]*>/i.exec(this.buf);
-        if (!close) {
-          if (final) this.buf = "";
-          else if (this.buf.length > 80) this.buf = this.buf.slice(-32);
-          return out;
-        }
-        this.depth = 0;
-        this.buf = this.buf.slice(close.index + close[0].length);
+        if (!this.consumeHidden(final)) return out;
         continue;
       }
       const open = /<(think|thinking|thought|reasoning|analysis)\b[^<>]*>/i.exec(this.buf);
@@ -665,6 +665,53 @@ function extractionDelta(choice) {
     return content.map((part) => (part?.type === "text" || part?.type === "output_text" ? part.text || "" : "")).join("");
   }
   return "";
+}
+
+async function* providerLines(body, signal) {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let pending = "";
+  try {
+    while (!signal?.aborted) {
+      const { done, value } = await reader.read();
+      if (done) {
+        pending += decoder.decode();
+        if (pending) yield pending;
+        return;
+      }
+      const lines = (pending + decoder.decode(value, { stream: true })).split("\n");
+      pending = lines.pop();
+      yield* lines;
+    }
+  } finally {
+    try { await reader.cancel(); } catch { /* disconnected */ }
+  }
+}
+
+async function readProviderAnswer(res, signal, accept) {
+  const type = res.headers?.get?.("content-type") || "";
+  if (type.toLowerCase().includes("application/json")) {
+    const choice = (await res.json())?.choices?.[0];
+    if (choice?.finish_reason !== "stop") return null;
+    accept(extractAnswerText(choice.message?.content));
+    return "stop";
+  }
+  let reason = null;
+  for await (const raw of providerLines(res.body, signal)) {
+    const line = raw.trim();
+    if (!line.startsWith("data:")) continue;
+    const payload = line.slice(5).trim();
+    if (payload === "[DONE]") break;
+    if (!payload) continue;
+    const chunk = JSON.parse(payload);
+    if (chunk?.error) throw new Error("Provider stream failed");
+    const choice = chunk?.choices?.[0];
+    if (!choice) continue;
+    if (choice.finish_reason) reason = choice.finish_reason;
+    const delta = extractionDelta(choice);
+    if (delta) accept(delta);
+  }
+  return reason;
 }
 
 async function reviewChatStream(configs, valid, send, req, signal) {
@@ -711,97 +758,24 @@ async function reviewChatStream(configs, valid, send, req, signal) {
           }
         };
         let full = "";
-        let finishReason = null;
-        let failed = false;
         const filter = new ReasoningStreamFilter();
-        const accept = (raw) => {
-          const piece = filter.push(raw);
-          if (!piece) return;
+        const emit = (piece) => {
           const clean = cleanChatDelta(piece);
           if (!clean) return;
-          if (sensitiveText(clean) || !validChatAnswer(full + clean, config)) {
-            failed = true;
-            sendEvent({ error: "unavailable" });
-            return;
-          }
+          if (sensitiveText(clean) || !validChatAnswer(full + clean, config)) throw new Error("Unsafe answer");
           full += clean;
           sendEvent({ delta: clean });
         };
         try {
-          const contentType = (res.headers?.get?.("content-type") || "").toLowerCase();
-          if (contentType.includes("application/json")) {
-            // Some compatible providers ignore stream:true and return one JSON body.
-            const parsed = await res.json();
-            const choice = parsed?.choices?.[0];
-            if (!choice || choice.finish_reason !== "stop") {
-              sendEvent({ error: "incomplete" });
-              controller.close();
-              return;
-            }
-            finishReason = choice.finish_reason;
-            accept(extractAnswerText(choice.message?.content) || "");
+          const reason = await readProviderAnswer(res, signal, raw => emit(filter.push(raw)));
+          if (signal?.aborted) {
+            sendEvent({ error: "cancelled" });
           } else {
-            const reader = res.body.getReader();
-            const dec = new TextDecoder();
-            let buf = "";
-            let done = false;
-            while (!done && !failed && !signal?.aborted) {
-              const next = await reader.read();
-              if (next.done) break;
-              buf += dec.decode(next.value, { stream: true });
-              let nl;
-              while (!failed && (nl = buf.indexOf("\n")) >= 0) {
-                const line = buf.slice(0, nl).trim();
-                buf = buf.slice(nl + 1);
-                if (!line.startsWith("data:")) continue;
-                const payload = line.slice(5).trim();
-                if (!payload) continue;
-                if (payload === "[DONE]") {
-                  done = true;
-                  break;
-                }
-                let chunk;
-                try {
-                  chunk = JSON.parse(payload);
-                } catch {
-                  throw new Error("Invalid stream event");
-                }
-                if (chunk?.error) throw new Error("Provider stream failed");
-                const choice = chunk?.choices?.[0];
-                if (!choice) continue;
-                if (choice.finish_reason) finishReason = choice.finish_reason;
-                const delta = extractionDelta(choice);
-                if (delta) accept(delta);
-              }
-            }
-            if (failed || done || signal?.aborted) {
-              try {
-                await reader.cancel();
-              } catch {
-                // Ignore.
-              }
-            }
-          }
-          if (failed || signal?.aborted) {
-            if (!failed) sendEvent({ error: "cancelled" });
-            controller.close();
-            return;
-          }
-          const tail = cleanChatDelta(filter.end());
-          if (tail && (sensitiveText(tail) || !validChatAnswer(full + tail, config))) throw new Error("Unsafe answer");
-          if (tail) {
-            full += tail;
-            sendEvent({ delta: tail });
-          }
-          const text = cleanAnswer(full);
-          if (!text) {
-            sendEvent({ error: "incomplete" });
-          } else if (finishReason !== "stop") {
-            sendEvent({ error: "incomplete" });
-          } else if (!validChatAnswer(text, config)) {
-            sendEvent({ error: "unavailable" });
-          } else {
-            sendEvent({ done: true, text });
+            emit(filter.end());
+            const text = cleanAnswer(full);
+            if (!text || reason !== "stop") sendEvent({ error: "incomplete" });
+            else if (!validChatAnswer(text, config)) sendEvent({ error: "unavailable" });
+            else sendEvent({ done: true, text });
           }
         } catch {
           sendEvent({ error: "unavailable" });
@@ -821,15 +795,21 @@ async function reviewChatStream(configs, valid, send, req, signal) {
   return reply(503, { error: failure });
 }
 
-async function handleChat(req, env, valid, send) {
+async function admitRequest(req, env) {
   const secret = env.AI_API_KEY || env.BACKUP_API_KEY;
-  if (typeof secret !== "string" || !secret) return unavailable();
+  if (typeof secret !== "string" || !secret) return { status: 503 };
   const configs = configuredProviders(env);
-  if (!configs.length) return unavailable();
+  if (!configs.length) return { status: 503 };
   const ip = req.headers.get("CF-Connecting-IP");
-  if (!ip) return unavailable();
-  if (req.signal?.aborted) return unavailable();
+  if (!ip) return { status: 503 };
+  if (req.signal?.aborted) return { status: 503 };
   const status = await admitted(env, ip, secret);
+  if (status !== 204) return { status };
+  return { status, configs };
+}
+
+async function handleChat(req, env, valid, send) {
+  const { status, configs } = await admitRequest(req, env);
   if (status !== 204) return status === 429 ? reply(429, { error: "limit" }) : unavailable();
   if (valid.stream) {
     const streamed = await reviewChatStream(configs, valid, send, req, req.signal);
@@ -840,14 +820,7 @@ async function handleChat(req, env, valid, send) {
 }
 
 async function admitAndReview(env, req, valid, send) {
-  const secret = env.AI_API_KEY || env.BACKUP_API_KEY;
-  if (typeof secret !== "string" || !secret) return { status: 503 };
-  const configs = configuredProviders(env);
-  if (!configs.length) return { status: 503 };
-  const ip = req.headers.get("CF-Connecting-IP");
-  if (!ip) return { status: 503 };
-  if (req.signal?.aborted) return { status: 503 };
-  const status = await admitted(env, ip, secret);
+  const { status, configs } = await admitRequest(req, env);
   if (status !== 204) return { status };
   const content = promptData(valid);
   const text = await reviewWithProviders(configs, valid, content, send, req.signal);

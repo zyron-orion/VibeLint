@@ -831,3 +831,17 @@ test("stream failures return safe categories without echoing upstream errors", a
     assert.deepEqual(await result.json(),{error});
   }
 });
+
+test("preserves split Persian bytes and the final stop event without newline", async () => {
+  const { env } = setup();
+  const bytes = new TextEncoder().encode('data: {"choices":[{"delta":{"content":"سلام"}}]}\r\n\r\ndata: {"choices":[{"finish_reason":"stop"}]}');
+  const send = async () => new Response(new ReadableStream({
+    start(controller) {
+      for (const byte of bytes) controller.enqueue(Uint8Array.of(byte));
+      controller.close();
+    },
+  }), { headers: { "Content-Type": "text/event-stream" } });
+  const events = await readSse(await handle(req({ ...chat, stream: true }), env, send));
+  assert.equal(events.at(-1).text, "سلام");
+  assert.equal(events.at(-1).done, true);
+});
