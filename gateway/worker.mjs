@@ -280,7 +280,8 @@ export function provider(env, prefix) {
   const url = normalizedProviderUrl(base);
   const reasoning = providerReasoning(env, prefix);
   if (!url || reasoning === null) return null;
-  return { url, key, model, reasoning };
+  if (!key.trim() || !model.trim()) return null;
+  return { url, key: key.trim(), model: model.trim(), reasoning };
 }
 
 function systemPrompt(level, goal, lang) {
@@ -668,6 +669,7 @@ function extractionDelta(choice) {
 
 async function reviewChatStream(configs, valid, send, req, signal) {
   const enc = new TextEncoder();
+  let failure = "connection";
   for (const config of configs) {
     if (signal?.aborted) return null;
     let res;
@@ -685,9 +687,13 @@ async function reviewChatStream(configs, valid, send, req, signal) {
         }),
       });
     } catch {
+      failure = "connection";
       continue;
     }
     if (!res || !res.ok || !res.body) {
+      // Only expose actionable categories. Never relay upstream bodies or identifiers.
+      failure = ({400:"unsupported",401:"authorization",403:"authorization",402:"capacity",
+        404:"configuration",422:"unsupported",429:"capacity"})[res?.status] || "temporarily_unavailable";
       try {
         res?.body?.cancel?.().catch(() => {});
       } catch {
@@ -812,7 +818,7 @@ async function reviewChatStream(configs, valid, send, req, signal) {
       headers: { ...headers, "Content-Type": "text/event-stream; charset=utf-8" },
     });
   }
-  return null;
+  return reply(503, { error: failure });
 }
 
 async function handleChat(req, env, valid, send) {
