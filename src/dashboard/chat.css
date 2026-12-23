@@ -1,0 +1,165 @@
+/* Report chat uses the embedded Vazirmatn font in both themes. */
+#vibelint-chat, #chat-preview-dialog {
+  --surface: #fff;
+  --quiet: #f7f7f6;
+  --edge: #e6e5e3;
+  --text: #232329;
+  --dim: #696973;
+  --accent: #bd430c;
+  --tint: #fff1e6;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--edge);
+  font-family: Vazir, Tahoma, sans-serif;
+  box-shadow: 0 4px 20px #211d1706;
+}
+[data-theme=dark] #vibelint-chat, [data-theme=dark] #chat-preview-dialog {
+  --surface: #202024;
+  --quiet: #2b2b30;
+  --edge: #404047;
+  --text: #f6f5f2;
+  --dim: #bdbdc6;
+  --accent: #ff9a61;
+  --tint: #402e25;
+  color-scheme: dark;
+}
+#vibelint-chat {
+  padding: 0 clamp(14px, 3vw, 36px) 10px;
+  border-radius: 20px;
+  position: relative;
+  scroll-margin-top: 85px;
+}
+#vibelint-chat [hidden] {display:none!important}
+.chatHead, .chatBrand, .chatTitleRow, .chatPrivacyPill, .chatComposerBar, .chatMeta {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.chatHead {justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--edge)}
+.chatBrand, .chatTitleWrap, .quickText {min-width:0}
+.chatTitleRow {flex-wrap:wrap;row-gap:2px}
+#chat-title {margin:0;font:750 19px/1.35 system-ui,sans-serif;letter-spacing:-.7px;color:var(--text)}
+.chatMark, .chatAvatar, .topicMark {
+  display:grid;
+  place-items:center;
+  flex:none;
+  color:var(--accent);
+  background:var(--tint);
+  border-radius:11px;
+  width:36px;
+  height:36px;
+}
+.chatMark {background:#ca4b11;color:white;border-radius:12px}
+.chatPrivacyPill {font-size:12px;gap:5px;color:var(--dim)}
+.chatThread, .quickActions, .chatComposer, .chatAdvanced, .chatStatus {
+  width:min(100%, 880px);
+  margin-inline:auto;
+  min-width:0;
+}
+#vibelint-chat .chatThread {background:transparent;padding:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;max-height:clamp(280px,58vh,680px)}
+.chatEmpty {text-align:center;padding:32px 0 22px}
+.chatEmpty strong {font-size:clamp(20px,2vw,26px);font-weight:750;line-height:1.55}
+.chatEmpty p {margin:4px 0;color:var(--dim);font-size:14px}
+.quickActions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.quickAction {
+  font:inherit;
+  text-align:start;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:14px;
+  border-radius:14px;
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid var(--edge);
+  cursor:pointer;
+  transition:background .15s, border-color .15s;
+}
+.quickAction:hover, .quickAction[aria-pressed=true] {border-color:var(--accent);background:var(--tint)}
+.quickAction[aria-pressed=true] .topicMark {background:var(--surface)}
+.quickText strong, .quickText span {display:block}
+.quickText strong {font-size:14px;font-weight:650}
+.quickText span {font-size:12px;color:var(--dim);line-height:1.65}
+.quickAction[data-action=security] .topicMark {background:#e2f5ee;color:#12654f}
+.quickAction[data-action=prompt] .topicMark {background:#f0eafe;color:#6643ae}
+.quickAction[data-action=performance] .topicMark {background:#fcf1d7;color:#945807}
+.quickAction[data-action=quality] .topicMark {background:#e6effe;color:#2559aa}
+.quickAction[data-action=fix] .topicMark {background:#ffe9e8;color:#ad3636}
+.hasMessages .quickActions {display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.hasMessages .quickAction {min-height:40px;padding:5px 12px;border-radius:22px;gap:6px}
+.hasMessages .quickText span, .hasMessages .topicMark {display:none}
+.hasMessages .quickText strong {font-size:12.5px;font-weight:500}
+.chatMsg {display:flex;align-items:flex-start;gap:12px;min-width:0;margin:22px 6px}
+.fromUser.chatMsg {justify-content:flex-end}
+.fromUser .chatMeta {display:none}
+#vibelint-chat .chatBubble {min-width:0;max-width:100%;background:transparent}
+#vibelint-chat .fromUser .chatBubble {padding:10px 16px;max-width:86%;background:var(--quiet);border-radius:16px;border-end-end-radius:4px}
+.fromUser p {white-space:pre-wrap}
+.fromAi .chatBubble {flex:1}
+.chatAvatar {width:30px;height:30px;border-radius:10px}
+.chatMeta {min-height:30px;margin-bottom:5px;color:var(--dim);font:13px system-ui,sans-serif}
+.chatContent {font-size:15px;line-height:1.95;overflow-wrap:anywhere;min-width:0}
+[lang=fa] .chatContent {font-size:16px;line-height:2.1}
+.chatContent[aria-busy=true] {white-space:pre-wrap}
+.chatContent[aria-busy=true]::after {content:"";display:inline-block;width:6px;height:1em;background:var(--accent);vertical-align:middle;border-radius:3px;margin-inline:4px}
+#vibelint-chat .chatMdHeading {font-size:1.12em;color:var(--text)}
+.chatContent .inlineCode {unicode-bidi:isolate;direction:ltr}
+.chatContent .chatCode {direction:ltr;text-align:left}
+.chatContent .chatCode pre {white-space:pre;tab-size:4;line-height:1.7}
+.chatComposer {margin-top:18px}
+.chatComposerBox {border:1px solid var(--edge);background:var(--surface);border-radius:18px;box-shadow:0 3px 14px #22160009;overflow:hidden;padding:4px}
+.chatComposerBox:focus-within {border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
+#chat-input {display:block;resize:none;width:100%;min-height:54px;max-height:180px;padding:13px;border:0;outline:none;box-shadow:none;background:transparent;color:var(--text);font:inherit;font-size:16px;line-height:1.8}
+#chat-input::placeholder {color:var(--dim)}
+[dir="rtl"] #chat-input:placeholder-shown {direction:rtl;text-align:right}
+.chatComposerBar {justify-content:space-between;padding:4px 7px 7px}
+.chatComposerHint {display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:12px;color:var(--dim);padding-inline-start:6px}
+.chatComposerHint kbd {font:12px system-ui;padding:2px 6px;border-radius:5px;background:var(--quiet);color:inherit;direction:ltr}
+.chatPrimary,.chatRetryBtn,.resumeAnswer {color:white;background:#bd430c;border:1px solid transparent;box-shadow:none}
+.chatPrimary:disabled {background:var(--quiet);color:var(--dim);opacity:1}
+.chatSecondary,.chatCopySmall,.chatJump {
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid var(--edge);
+  font-weight:550;
+  cursor:pointer;
+}
+.chatSecondary:hover,.chatCopySmall:hover,.chatJump:hover {color:var(--accent);border-color:var(--accent)}
+.chatPrimary:hover:not(:disabled) {background:#a53908}
+.chatMsgActions .resumeAnswer {background:var(--tint);color:var(--accent)}
+.chatCode .chatCopySmall {background:#403b39;border-color:#70655e;color:white}
+.chatJump {display:flex;align-items:center;gap:5px;margin:6px auto;min-height:40px;padding:5px 14px;border-radius:22px;font:inherit;font-size:13px}
+#vibelint-chat .chatAdvanced {margin:4px auto 0;padding:0;border:0;background:transparent}
+#vibelint-chat .chatAdvanced summary {color:var(--dim);font-size:13px;font-weight:500;gap:8px}
+.chatAdvanced summary::before {content:"+";font:18px system-ui}
+.chatAdvanced[open] summary::before {content:"−"}
+.chatAdvancedBody {padding:0 0 16px}
+#vibelint-chat .chatStatus {margin:0 auto 4px;color:var(--dim)}
+#vibelint-chat .chatStatus:empty {display:none}
+#vibelint-chat .chatStatus.error {color:var(--accent)}
+#chat-preview-dialog {border-radius:20px;padding:clamp(15px,3vw,26px);box-shadow:0 15px 70px #08080b33}
+#chat-preview-dialog :is(h2,h3) {color:var(--text)}
+#chat-preview-dialog :is(.aiHint,.chatPreviewSummary) {color:var(--dim)}
+#chat-preview-dialog pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:32vh;direction:ltr;text-align:left;unicode-bidi:plaintext}
+@media (max-width:900px) {
+  .quickActions {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:620px) {
+  .chatHead {gap:6px;padding:12px 0}
+  .chatBrand {gap:8px}
+  .chatPrivacyPill,.quickText span,.chatComposerHint,.chatAvatar {display:none}
+  .chatComposerBar {justify-content:flex-end}
+  .chatHead .chatNewBtn {padding:6px 9px;font-size:12px;gap:4px}
+  #chat-title {font-size:16px}
+  .chatMark {width:30px;height:30px}
+  .quickAction {padding:9px 7px;gap:6px;min-height:46px}
+  .topicMark {width:25px;height:26px;border-radius:7px}
+  .topicMark svg {width:16px}
+  .quickText strong {font-size:12px}
+  .quickActions {gap:6px}
+  .chatEmpty {padding:22px 0 14px}
+  .chatMsg {margin:18px 0}
+  .hasMessages .quickActions {flex-wrap:nowrap;overflow-x:auto;padding-block:4px}
+  .hasMessages .quickAction {flex:none}
+  #vibelint-chat .fromUser .chatBubble {max-width:95%}
+}

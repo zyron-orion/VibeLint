@@ -845,3 +845,39 @@ test("preserves split Persian bytes and the final stop event without newline", a
   assert.equal(events.at(-1).text, "سلام");
   assert.equal(events.at(-1).done, true);
 });
+
+test("long typed stream completes on stop even when upstream stays open", {timeout:3000}, async () => {
+  const {env} = setup();
+  const answer = "متن فارسی ".repeat(2400) + "\n\tfinal";
+  let cancelled = false;
+  const send = async () => new Response(new ReadableStream({
+    start(c) {
+      const push = choice => c.enqueue(new TextEncoder().encode("data: "+JSON.stringify({choices:[choice]})+"\n\n"));
+      for (const piece of ["a < b ", "<thi", "nk>inner<analysis>nested</analysis>private</think>"]) push({delta:{content:piece}});
+      for (let i=0;i<answer.length;i+=75) push({delta:{content:[{type:"text",text:answer.slice(i,i+75)}]}});
+      push({finish_reason:"stop"});
+    },
+    cancel() { cancelled = true; }
+  }));
+  const events = await readSse(await handle(req({...chat,stream:true}),env,send));
+  assert.equal(events.at(-1).done,true);
+  assert.equal(events.at(-1).text,"a < b "+answer);
+  assert.equal(events.map(e=>e.delta).join(""),events.at(-1).text);
+  assert.ok(cancelled);
+});
+
+test("JSON provider length and stream disconnect preserve safe partial text", async () => {
+  for (const json of [true,false]) {
+    const {env} = setup();
+    const send = async () => json
+      ? Response.json({choices:[{message:{content:"Part one"},finish_reason:"length"}]})
+      : new Response(new ReadableStream({
+          start(c) {c.enqueue(new TextEncoder().encode('data: {"choices":[{"delta":{"content":"Part one"}}]}\n\n'));},
+          pull(c) {c.error(new Error("network"));},
+        }));
+    const events = await readSse(await handle(req({...chat,stream:true}),env,send));
+    assert.equal(events.map(e=>e.delta).join(""),"Part one");
+    assert.equal(events.at(-1).error,"incomplete");
+    assert.equal(events.at(-1).reason,json?"length":"disconnected");
+  }
+});

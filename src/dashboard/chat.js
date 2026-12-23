@@ -94,7 +94,7 @@
   ];
 
   const state = {
-    action: "smart",
+    action: "custom",
     messages: [],
     loading: false,
     controller: null,
@@ -159,7 +159,7 @@
   const chatKey = "vibelint.chat.v1." + reportKey();
 
   function safeMessage(m) {
-    return {role:m.role, content:redact(m.content), error:Boolean(m.error || m.streaming), stopped:Boolean(m.stopped)};
+    return {role:m.role, content:redact(m.content), error:Boolean(m.error || m.streaming), stopped:Boolean(m.stopped), interrupted:Boolean(m.interrupted || m.streaming), action:m.action, continuation:Boolean(m.continuation)};
   }
   function loadPersisted() {
     state.persist = storageGet(STORE_PERSIST) === "1";
@@ -184,112 +184,8 @@
   // ---- DOM helpers ---------------------------------------------------------
 
 
-  let _icon3dSeq = 0;
-  function icon3d(kind, size = 38) {
-    const ns = "http://www.w3.org/2000/svg";
-    const mk = makeSvgNode;
-    const uid = "vl3d_" + (++_icon3dSeq) + "_" + kind;
-    const palettes = {
-      brand: ["#ffd08a", "#ff7421", "#a83605", "#4d1702"],
-      smart: ["#ffc470", "#f46319", "#a93506", "#5c1b03"],
-      fix: ["#ff9f94", "#ee4c3b", "#9e2217", "#4f0f09"],
-      prompt: ["#c4b5fd", "#7353ff", "#4328b8", "#221066"],
-      performance: ["#ffe680", "#f59e0b", "#b45309", "#5c2804"],
-      security: ["#6ee7d2", "#10b981", "#047857", "#023c2b"],
-      quality: ["#7dd3fc", "#2563eb", "#1e40af", "#0f2057"],
-      user: ["#e2d5c7", "#8f7a68", "#57473a", "#2b211a"],
-    };
-    const [top, mid, bot, deep] = palettes[kind] || palettes.brand;
-    const s = mk("svg", {
-      viewBox: "0 0 44 44",
-      width: size,
-      height: size,
-      class: "icon3d",
-      "aria-hidden": "true",
-    });
-    const defs = mk("defs");
-    const bodyGrad = mk("linearGradient", { id: uid + "_b", x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
-    bodyGrad.append(
-      mk("stop", { offset: "0%", "stop-color": top }),
-      mk("stop", { offset: "48%", "stop-color": mid }),
-      mk("stop", { offset: "100%", "stop-color": bot }),
-    );
-    const glossGrad = mk("linearGradient", { id: uid + "_g", x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
-    glossGrad.append(
-      mk("stop", { offset: "0%", "stop-color": "#ffffff", "stop-opacity": "0.52" }),
-      mk("stop", { offset: "100%", "stop-color": "#ffffff", "stop-opacity": "0" }),
-    );
-    const baseGrad = mk("linearGradient", { id: uid + "_d", x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
-    baseGrad.append(
-      mk("stop", { offset: "0%", "stop-color": bot }),
-      mk("stop", { offset: "100%", "stop-color": deep }),
-    );
-    const glyphGrad = mk("linearGradient", { id: uid + "_w", x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
-    glyphGrad.append(
-      mk("stop", { offset: "0%", "stop-color": "#ffffff" }),
-      mk("stop", { offset: "100%", "stop-color": "#fff5eb", "stop-opacity": "0.9" }),
-    );
-    defs.append(bodyGrad, glossGrad, baseGrad, glyphGrad);
-    s.append(defs);
-    // Soft ambient shadow
-    s.append(mk("ellipse", { cx: "22", cy: "39.5", rx: "14", ry: "2.8", fill: deep, opacity: "0.28" }));
-    // 3D extruded lower edge
-    s.append(mk("rect", { x: "4", y: "6.5", width: "36", height: "33.5", rx: "11", fill: `url(#${uid}_d)` }));
-    // Main glossy 3D face
-    s.append(mk("rect", { x: "4", y: "3", width: "36", height: "34", rx: "11", fill: `url(#${uid}_b)` }));
-    // Crisp top bevel rim
-    s.append(mk("rect", { x: "4.6", y: "3.6", width: "34.8", height: "32.8", rx: "10.4", fill: "none", stroke: "#ffffff", "stroke-opacity": "0.34", "stroke-width": "1" }));
-    // Glossy specular reflection arc
-    s.append(mk("path", { d: "M10 4.5h24a8 8 0 0 1 7.6 5.6c-4.8 4.4-12 7.2-19.6 7.2S7.2 14.5 2.4 10.1A8 8 0 0 1 10 4.5z", fill: `url(#${uid}_g)`, opacity: "0.75", "clip-path": `url(#${uid}_clip)` }));
-    const clip = mk("clipPath", { id: uid + "_clip" });
-    clip.append(mk("rect", { x: "4", y: "3", width: "36", height: "34", rx: "11" }));
-    defs.append(clip);
-    // Elevated glyph shadow + main 3D glyph
-    const addGlyph = (children) => {
-      const sh = mk("g", { transform: "translate(0 1.4)", opacity: "0.26", fill: deep, stroke: deep });
-      const fg = mk("g", { fill: `url(#${uid}_w)`, stroke: "#ffffff", "stroke-opacity": "0.85" });
-      for (const c of children) {
-        sh.append(mk(c.tag, c.attrs));
-        fg.append(mk(c.tag, c.attrs));
-      }
-      s.append(sh, fg);
-    };
-    if (kind === "brand" || kind === "smart") {
-      addGlyph([
-        { tag: "path", attrs: { d: "M22 9.5l2.8 7.2L32 19.5l-7.2 2.8L22 29.5l-2.8-7.2L12 19.5l7.2-2.8z", "stroke-width": "0.8", "stroke-linejoin": "round" } },
-        { tag: "path", attrs: { d: "M31.5 25l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1z", stroke: "none" } },
-      ]);
-    } else if (kind === "fix") {
-      addGlyph([
-        { tag: "path", attrs: { d: "M26.6 11.4a5.2 5.2 0 0 0-6.8 6.4l-7.4 7.4a2.8 2.8 0 1 0 4 4l7.4-7.4a5.2 5.2 0 0 0 6.4-6.8l-3.1 3.1-3.6-3.6z", "stroke-width": "0.8", "stroke-linejoin": "round" } },
-      ]);
-    } else if (kind === "prompt") {
-      addGlyph([
-        { tag: "path", attrs: { d: "M13 13.5h18a2.5 2.5 0 0 1 2.5 2.5v10A2.5 2.5 0 0 1 31 28.5H13a2.5 2.5 0 0 1-2.5-2.5V16a2.5 2.5 0 0 1 2.5-2.5z", fill: "none", "stroke-width": "2.4" } },
-        { tag: "path", attrs: { d: "M15.5 18l3.5 3-3.5 3M22.5 24h6", fill: "none", "stroke-width": "2.4", "stroke-linecap": "round", "stroke-linejoin": "round" } },
-      ]);
-    } else if (kind === "performance") {
-      addGlyph([
-        { tag: "path", attrs: { d: "M24.2 9.5L13.5 22.5h7.6l-1.3 8L30.5 17.5h-7.6z", "stroke-width": "0.9", "stroke-linejoin": "round" } },
-      ]);
-    } else if (kind === "security") {
-      addGlyph([
-        { tag: "path", attrs: { d: "M22 9.8l10 3.7v6.8c0 5.4-4 9.5-10 11.4-6-1.9-10-6-10-11.4v-6.8z", "stroke-width": "1", "stroke-linejoin": "round", "fill-opacity": "0.94" } },
-        { tag: "path", attrs: { d: "M18 20.5l2.8 2.8 5.6-5.8", fill: "none", stroke: bot, "stroke-width": "2.5", "stroke-linecap": "round", "stroke-linejoin": "round" } },
-      ]);
-    } else if (kind === "quality") {
-      addGlyph([
-        { tag: "rect", attrs: { x: "12.5", y: "21", width: "4.6", height: "8.8", rx: "1.6", stroke: "none" } },
-        { tag: "rect", attrs: { x: "19.7", y: "15.2", width: "4.6", height: "14.6", rx: "1.6", stroke: "none" } },
-        { tag: "rect", attrs: { x: "26.9", y: "10.5", width: "4.6", height: "19.3", rx: "1.6", stroke: "none" } },
-      ]);
-    } else if (kind === "user") {
-      addGlyph([
-        { tag: "circle", attrs: { cx: "22", cy: "15.5", r: "5", stroke: "none" } },
-        { tag: "path", attrs: { d: "M12.8 29.5a9.2 9.2 0 0 1 18.4 0c0 1-.8 1.5-1.8 1.5H14.6c-1 0-1.8-.5-1.8-1.5z", stroke: "none" } },
-      ]);
-    }
-    return s;
+  function spark(size) {
+    return svg(ACTIONS[0].icon, size);
   }
   function svg(spec, size) {
     const ns = "http://www.w3.org/2000/svg";
@@ -538,7 +434,15 @@
       omitted: Math.max(0, scopedActive().length - list.length),
     };
   }
-  function buildPayload(action, question, history) {
+  function historyText(message) {
+    const clean = stripControl(redact(message.content));
+    if (message.role !== "assistant" || clean.length <= MAX_MESSAGE_CHARS) return truncate(clean, MAX_MESSAGE_CHARS);
+    // Keep both the introduction and the end when a previous reply is long.
+    return clean.slice(0, 980).replace(/[\uD800-\uDBFF]$/, "") + "\n[…]\n" +
+      clean.slice(-3000).replace(/^[\uDC00-\uDFFF]/, "");
+  }
+
+  function buildPayload(action, question, history, continuing = false) {
     const ctx = buildContext(action, question);
     const messages = history
       .filter((m, i) => {
@@ -547,7 +451,7 @@
         return m.role !== "user" || !next || !(next.error || next.streaming || next.stopped);
       })
       .slice(-12)
-      .map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: truncate(stripControl(redact(m.content)), MAX_MESSAGE_CHARS) }))
+      .map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: historyText(m) }))
       .filter((m) => m.content.trim());
     const last = messages[messages.length - 1];
     if (!last || last.role !== "user") messages.push({ role: "user", content: truncate(redact(question), MAX_MESSAGE_CHARS) });
@@ -580,7 +484,7 @@
     const tooLarge = () => bytes.encode(JSON.stringify(obj)).length > 32768;
     const context = obj.context;
     const previous = messages.length;
-    while (messages.length > 1 && (messages[0].role !== "user" || tooLarge())) messages.shift();
+    while (messages.length > 1 && (messages[0].role !== "user" || (tooLarge() && (!continuing || messages.length > 3)))) messages.shift();
     const originalSnippets = context.snippets.length;
     const originalFindings = context.findings.length;
     while (context.snippets.length && tooLarge()) context.snippets.pop();
@@ -588,7 +492,7 @@
       context.findings.pop();
       ctx.omitted++;
     }
-    const reduced = history.length > 12 || previous !== messages.length || originalSnippets !== context.snippets.length ||
+    const reduced = history.some(m => m.content.length > MAX_MESSAGE_CHARS) || history.length > 12 || previous !== messages.length || originalSnippets !== context.snippets.length ||
       originalFindings !== context.findings.length;
     return { obj, action, json: JSON.stringify(obj), ctx, reduced, tooLarge: tooLarge() };
   }
@@ -812,6 +716,11 @@
       return;
     }
     const dlg = ensureDialog();
+    dlg.querySelector("#chat-preview-title").textContent = t("Review before sending", "پیش از ارسال بررسی کنید");
+    dlg.querySelector("h3").textContent = t("Exact request", "متن کامل درخواست");
+    dlg.querySelector(".chatSecondary").textContent = t("Back", "بازگشت");
+    dlg.querySelector(".chatIconBtn").setAttribute("aria-label",t("Close","بستن"));
+    payload.continuation = Boolean(meta?.continuation);
     payload.regenerate = !!(meta && meta.regenerate);
     state.pending = payload;
     state.consent.checked = false;
@@ -826,7 +735,7 @@
       ? t("Regenerate", "تولید دوباره")
       : actionLabel
         ? t(actionLabel.title[0], actionLabel.title[1])
-        : payload.action;
+        : t("Question", "پرسش");
     state.dialogSummary.textContent = t(
       `Action: ${label}. ${num(payload.obj.context.findings.length)} finding(s) and ${num(payload.obj.context.snippets.length)} code snippet(s) are included. ${num(ctx.omitted)} scoped finding(s) are omitted.`,
       `کار: ${label}. ${num(payload.obj.context.findings.length)} یافته و ${num(payload.obj.context.snippets.length)} قطعه کد در داده هستند. ${num(ctx.omitted)} یافتهٔ دیگر حذف شده است.`,
@@ -846,6 +755,7 @@
     state.consentLabel.textContent = meta && meta.regenerate
       ? t("I reviewed this payload and consent to sending it again.", "این داده را دیدم و با ارسال دوبارهٔ آن موافقم.")
       : t("I reviewed the exact data above and consent to sending it.", "دادهٔ دقیق بالا را دیدم و با ارسال آن موافقم.");
+    state.previewPre.scrollTop = 0;
     if (typeof dlg.showModal === "function") dlg.showModal();
     else dlg.setAttribute("open", "");
   }
@@ -861,7 +771,7 @@
     const hasError = !isUser && Boolean(msg.error);
     const hasContent = Boolean(msg.content && String(msg.content).trim());
     const wrap = el("article", "chatMsg " + (isUser ? "fromUser" : "fromAi") + (hasError ? " isError" : ""));
-    const avatar = el("span", "chatAvatar chatAvatar3d", icon3d(isUser ? "user" : "brand", 36));
+    const avatar = el("span", "chatAvatar", spark(19));
     avatar.setAttribute("aria-hidden", "true");
     const body = el("div", "chatBubble");
     const meta = el("div", "chatMeta", el("strong", "", isUser ? t("You", "شما") : "VibeLint AI"));
@@ -878,7 +788,7 @@
       content.append(el("p", "chatTyping", t("Thinking and reading the selected context…", "در حال فکر کردن و خواندن داده‌های انتخاب‌شده…")));
     }
     if (hasError) {
-      const errBox = el("div", "chatErrorBox", el("p", "", msg.errorText || streamErrorText("unavailable")));
+      const errBox = el("div", "chatErrorBox", el("p", "", msg.errorText || streamErrorText(msg.interrupted ? "incomplete" : "unavailable")));
       content.append(errBox);
     }
     if (msg.streaming) content.setAttribute("aria-busy", "true");
@@ -889,6 +799,9 @@
         const text = msg.content;
         const copyBtn = btn("chatCopySmall", () => copyText(text, copyBtn), t("Copy answer", "کپی پاسخ"));
         actions.append(copyBtn);
+      }
+      if (hasContent && (msg.interrupted || msg.stopped) && index === state.messages.length - 1) {
+        actions.append(btn("chatCopySmall resumeAnswer", () => continueAnswer(msg), t("Continue answer", "ادامهٔ پاسخ")));
       }
       const isLast = index === state.messages.length - 1 || (index === state.messages.length - 2 && state.messages[state.messages.length - 1].stopped);
       if (hasError && index === state.messages.length - 1) {
@@ -901,40 +814,41 @@
       if (actions.childNodes.length) body.append(actions);
     }
     if (!isUser && msg.stopped) body.append(el("p", "chatStoppedNote", t("Stopped. Partial answer kept locally.", "متوقف شد. پاسخ ناقص محلی نگه داشته شد.")));
-    wrap.append(avatar, body);
+    if (!isUser) wrap.append(avatar);
+    wrap.append(body);
     return wrap;
   }
   function renderThread() {
     if (!state.thread) return;
-    const nearBottom = state.thread.scrollHeight - state.thread.scrollTop - state.thread.clientHeight < 140;
+    const follow = atEnd();
+    const previousTop = state.thread.scrollTop;
+    state.root.classList.toggle("hasMessages", !!state.messages.length);
     state.thread.replaceChildren();
     if (!state.messages.length) {
-      const empty = el("div", "chatEmpty");
-      const emblem = el("div", "chatEmptyIcon3d", icon3d("brand", 54));
-      const trust = el("div", "chatTrustRow",
-        el("span", "chatTrustChip", svg("M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7z", 13), t("Local selection", "انتخاب محلی داده")),
-        el("span", "chatTrustChip", svg("M4 7h16M9 7V5h6v2m-5 4v6m4-6v6M6 7l1 12h10l1-12", 13), t("Secrets redacted", "پاک‌سازی اسرار")),
-        el("span", "chatTrustChip", svg("M20 6L9 17l-5-5", 13), t("Approval required", "تأیید پیش از ارسال")),
-      );
-      empty.append(
-        emblem,
-        el("strong", "", t("Ask about this project", "دربارهٔ این پروژه بپرسید")),
-        el("p", "", t(
-          "Pick a quick action above or type your own question below. VibeLint selects relevant counts, findings and redacted code snippets locally and waits for your approval before anything leaves this device.",
-          "یکی از کارهای سریع بالا را انتخاب کنید یا سؤال خود را بنویسید. VibeLint اطلاعات، یافته‌ها و قطعه‌کدهای پاک‌سازی‌شده را به‌صورت محلی آماده می‌کند و پیش از خروج هر چیزی از دستگاه منتظر تأیید شما می‌ماند.",
-        )),
-        trust,
-      );
+      const empty = el("div", "chatEmpty",
+        el("strong", "", t("Where should we start?", "از کجا شروع کنیم؟")),
+        el("p", "", t("Choose a topic or ask a question about this report.", "یک موضوع انتخاب کنید یا دربارهٔ گزارش بپرسید.")));
       state.thread.append(empty);
     } else {
       state.messages.forEach((m, i) => state.thread.append(messageNode(m, i)));
     }
-    if (nearBottom || state.loading) state.thread.scrollTop = state.thread.scrollHeight;
+    state.thread.scrollTop = follow ? state.thread.scrollHeight : previousTop;
+    syncJump();
+  }
+  function atEnd() {
+    const node = state.thread;
+    return node.scrollHeight - node.clientHeight - node.scrollTop < 50;
+  }
+  function syncJump() {
+    state.jump.hidden = !state.messages.length || atEnd();
   }
   function updateComposerState() {
     if (!state.input || !state.sendBtn) return;
     const hasText = state.input.value.trim().length > 0;
     state.sendBtn.disabled = state.loading || !hasText;
+    state.sendBtn.hidden = state.loading;
+    state.input.style.height = "auto";
+    state.input.style.height = Math.min(180, state.input.scrollHeight + 2) + "px";
     if (state.stopBtn) state.stopBtn.hidden = !state.loading;
     if (state.selectionChip) {
       const n = state.selected.size;
@@ -1002,6 +916,23 @@
     state.pendingQuestion = redact(question);
     openPreview(payload, { regenerate: false, appendUser: true });
   }
+  function continueAnswer(msg) {
+    if (state.loading || state.messages.at(-1) !== msg) return;
+    const question = t(
+      "Continue exactly from the end of the previous partial answer. Do not repeat earlier sections. Finish all remaining steps and code.",
+      "پاسخ ناتمام قبلی را دقیقاً از محل قطع شدن ادامه بده. قسمت‌های قبلی را تکرار نکن و همهٔ مراحل و کدهای باقی‌مانده را کامل کن."
+    );
+    // Only this explicit action may include a partial reply in the preview.
+    const history = state.messages.slice(0, -1);
+    history.push({role: "assistant", content: msg.content}, {role: "user", content: question});
+    const payload = buildPayload("custom", question, history, true);
+    if (!payload.obj.messages.some(m => m.role === "assistant")) {
+      setStatus(t("The previous answer is unavailable. Retry the original question.", "پاسخ قبلی در دسترس نیست. سؤال اصلی را دوباره بفرستید."), true);
+      return;
+    }
+    state.pendingQuestion = question;
+    openPreview(payload, { continuation: true });
+  }
   function regenerate() {
     if (state.loading) return;
     let history = state.messages.slice();
@@ -1009,7 +940,10 @@
     const lastUser = [...history].reverse().find((m) => m.role === "user");
     if (!lastUser) return;
     const question = lastUser.content;
-    const payload = buildPayload(state.action, question, history);
+    if (lastUser.continuation && history.at(-2)?.role === "assistant") {
+      history[history.length - 2] = {role:"assistant", content:history.at(-2).content};
+    }
+    const payload = buildPayload(state.messages.at(-1)?.action || "custom", question, history, lastUser.continuation);
     state.pendingQuestion = redact(question);
     openPreview(payload, { regenerate: true, appendUser: false, question });
   }
@@ -1019,14 +953,18 @@
     const dlg = state.dialog;
     const appendUser = !payload.regenerate;
     if (appendUser) {
-      state.messages.push({ role: "user", content: state.pendingQuestion || "" });
+      state.messages.push({ role: "user", continuation:payload.continuation, content: state.pendingQuestion || "" });
     } else if (state.messages.length && state.messages[state.messages.length - 1].role === "assistant") {
       state.messages.pop();
     }
-    const assistant = { role: "assistant", content: "", streaming: true, error: false, stopped: false };
+    const assistant = { role: "assistant", action: payload.action, content: "", streaming: true, error: false, stopped: false };
     state.messages.push(assistant);
     savePersisted();
-    if (state.input) state.input.value = "";
+    if (state.input && !payload.continuation && !payload.regenerate) {
+      state.input.value = "";
+      state.action = "custom";
+      state.quickButtons.forEach(b => b.setAttribute("aria-pressed", "false"));
+    }
     updateComposerState();
     state.confirming = true;
     if (dlg.open) dlg.close();
@@ -1046,7 +984,8 @@
     if (code === "limit") return t("AI request limit reached. Try again later. Your local report is unchanged.", "سهمیه یا محدودیت درخواست هوش مصنوعی پر شده است. بعداً دوباره امتحان کنید. گزارش محلی شما تغییری نکرد.");
     if (code === "origin") return t("This page origin is not allowed by the AI gateway. Open the saved HTML report directly or from the official VibeLint site.", "مبدأ این صفحه توسط دروازهٔ هوش مصنوعی مجاز نیست. فایل گزارش HTML را مستقیماً یا از سایت رسمی VibeLint باز کنید.");
     if (code === "invalid") return t("The AI gateway rejected this request. Try a shorter question or less context.", "دروازهٔ هوش مصنوعی این درخواست را نپذیرفت. سؤال کوتاه‌تر یا دادهٔ کمتری امتحان کنید.");
-    if (code === "incomplete") return t("The AI response was incomplete. Try again or reduce the selected context.", "پاسخ هوش مصنوعی ناقص بود. دوباره تلاش کنید یا دادهٔ انتخابی را کم کنید.");
+    if (code === "length") return t("The model reached its response limit.", "مدل به سقف پاسخ این درخواست رسید.");
+    if (code === "incomplete") return t("Incomplete reply. The connection ended before completion was confirmed.", "ارتباط پیش از تأیید پایان پاسخ قطع شد.");
     if (code === "cancelled") return t("Response stopped. The partial answer stays in this conversation.", "پاسخ متوقف شد. بخش ناقص در همین گفتگو می‌ماند.");
     if (code === "empty") return t("VibeLint AI returned an empty response. Try again.", "VibeLint AI پاسخ خالی برگرداند. دوباره تلاش کنید.");
     return t("VibeLint AI is unavailable right now. Your local report is unchanged.", "سرویس VibeLint AI در حال حاضر در دسترس نیست. گزارش محلی شما تغییری نکرد.");
@@ -1066,7 +1005,7 @@
     } catch {
       throw chatFailure("incomplete");
     }
-    if (event?.error) throw chatFailure(String(event.error));
+    if (event?.error) throw chatFailure(event.reason === "length" ? "length" : String(event.error));
     if (typeof event?.delta !== "string" && event?.done !== true) throw chatFailure("incomplete");
     return event;
   }
@@ -1092,7 +1031,7 @@
         if (done) throw chatFailure("incomplete");
       }
     } finally {
-      await reader.cancel().catch(() => {});
+      reader.cancel().catch(() => {});
     }
   }
 
@@ -1121,30 +1060,38 @@
   }
 
   function streamRenderer(assistant) {
-    let full = "";
-    let frameQueued = false;
-    const paint = () => {
-      frameQueued = false;
-      if (!assistant.streaming) return;
-      const nodes = state.thread ? state.thread.querySelectorAll(".chatMsg.fromAi .chatContent") : [];
-      const node = nodes[nodes.length - 1];
-      if (node) renderMarkdown(node, full || t("Thinking…", "در حال فکر کردن…"));
-      if (state.thread) state.thread.scrollTop = state.thread.scrollHeight;
-    };
-    const appendDelta = (delta) => {
-      full += delta;
-      assistant.content = full;
-      if (!frameQueued) {
-        frameQueued = true;
+    let queued = false;
+    let displayed = 0;
+    let liveText;
+    function paint() {
+      queued = false;
+      if (!assistant.streaming || state.messages.at(-1) !== assistant) return;
+      const node = state.thread.querySelector(".fromAi:last-child .chatContent");
+      if (!node) return;
+      const follow = atEnd();
+      if (liveText?.parentNode !== node) {
+        liveText = document.createTextNode("");
+        node.replaceChildren(liveText);
+        displayed = 0;
+      }
+      liveText.appendData(assistant.content.slice(displayed));
+      displayed = assistant.content.length;
+      if (follow) state.thread.scrollTop = state.thread.scrollHeight;
+      syncJump();
+    }
+    return delta => {
+      assistant.content += delta;
+      if (!queued) {
+        queued = true;
         requestAnimationFrame(paint);
       }
     };
-    return appendDelta;
   }
 
   function failureCode(err, partial) {
     if (err?.name === "AbortError") return "cancelled";
-    if (partial) return "incomplete";
+    if (err?.code === "length") return "length";
+    if (partial && (!err?.code || err.code === "incomplete")) return "incomplete";
     if (err instanceof TypeError) return "network";
     return err?.code || "unavailable";
   }
@@ -1157,15 +1104,20 @@
     state.lastPayload = payload;
     const appendDelta = streamRenderer(assistant);
     renderThread();
+    state.thread.scrollTop = state.thread.scrollHeight;
     try {
-      assistant.content = (await requestAnswer(payload, controller, appendDelta)).trim();
+      const answer = await requestAnswer(payload, controller, appendDelta);
+      if (state.controller !== controller) return;
+      assistant.content = answer.trim();
       assistant.streaming = false;
       assistant.error = false;
       savePersisted();
       renderThread();
-      setStatus(t("Answer received. Context was chosen locally from this report.", "پاسخ دریافت شد. داده‌های زمینه به‌صورت محلی از همین گزارش انتخاب شدند."), false);
+      setStatus(t("Answer received", "پاسخ دریافت شد"), false);
     } catch (err) {
+      if (state.controller !== controller) return;
       const code = failureCode(err, assistant.content);
+      assistant.interrupted = code === "length" || code === "incomplete";
       const aborted = code === "cancelled";
       assistant.streaming = false;
       assistant.stopped = aborted;
@@ -1177,9 +1129,10 @@
       renderThread();
       setStatus(streamErrorText(code), code !== "cancelled");
     } finally {
-      if (state.controller === controller) state.controller = null;
-      setLoading(false);
-      updateComposerState();
+      if (state.controller === controller) {
+        state.controller = null;
+        setLoading(false);
+      }
     }
   }
   function stopStreaming() {
@@ -1200,7 +1153,7 @@
     panel.setAttribute("aria-labelledby", "chat-title");
     const head = el("div", "chatHead");
     const brandWrap = el("div", "chatBrand");
-    const brandMark = el("div", "chatBrandMark3d", icon3d("brand", 44));
+    const brandMark = el("div", "chatMark", spark(24));
     const titleWrap = el("div", "chatTitleWrap");
     const titleRow = el("div", "chatTitleRow");
     const h2 = el("h2", "");
@@ -1210,13 +1163,9 @@
     h2.append(brandName);
     const pill = el("span", "chatPrivacyPill", svg("M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7z", 12), t("Consent-first", "تأیید پیش از ارسال"));
     titleRow.append(h2, pill);
-    const sub = el("p", "muted chatSub");
-    sub.dataset.en = "Ask anything about this project. You always review the exact payload before it leaves this device.";
-    sub.dataset.fa = "هر سؤالی دربارهٔ این پروژه بپرسید؛ همیشه دادهٔ دقیق را پیش از خروج از دستگاه می‌بینید و تأیید می‌کنید.";
-    sub.textContent = state.fa ? sub.dataset.fa : sub.dataset.en;
-    titleWrap.append(titleRow, sub);
+    titleWrap.append(titleRow);
     brandWrap.append(brandMark, titleWrap);
-    const newChat = btn("chatSecondary chatNewBtn", () => clearConversation(), svg("M5 7h14M9 7V4h6v3m-8 0 1 13h10l1-13M10 11v5m4-5v5", 15), el("span", "", t("New chat", "گفتگوی تازه")));
+    const newChat = btn("chatSecondary chatNewBtn", () => clearConversation(), svg("M12 5v14M5 12h14", 17), el("span", "", t("New chat", "گفتگوی تازه")));
     newChat.dataset.en = "New chat";
     newChat.dataset.fa = "گفتگوی تازه";
     head.append(brandWrap, newChat);
@@ -1227,11 +1176,11 @@
     quick.setAttribute("role", "group");
     quick.setAttribute("aria-label", t("Quick actions", "کارهای سریع"));
     ACTIONS.forEach((a) => {
-      const iconBox = el("span", "quickIcon3d", icon3d(a.id, 40));
+      const iconBox = el("span", "topicMark", svg(a.icon, 20));
       const b = btn("quickAction", () => {
         state.action = a.id;
         state.quickButtons.forEach((x, id) => x.setAttribute("aria-pressed", String(id === a.id)));
-        if (!state.input.value.trim()) state.input.value = t(a.prompt[0], a.prompt[1]);
+        if (!state.input.value.trim() || ACTIONS.some(x => x.prompt.includes(state.input.value.trim()))) state.input.value = t(a.prompt[0], a.prompt[1]);
         updateComposerState();
         state.input.focus();
       }, iconBox);
@@ -1246,7 +1195,7 @@
       state.quickButtons.set(a.id, b);
       quick.append(b);
     });
-    panel.append(quick);
+
 
     // Thread
     const thread = el("div", "chatThread");
@@ -1254,33 +1203,46 @@
     thread.setAttribute("aria-live", "polite");
     thread.setAttribute("aria-label", t("Conversation", "گفتگو"));
     state.thread = thread;
-    panel.append(thread);
+    state.jump = btn("chatJump", () => {
+      thread.scrollTop = thread.scrollHeight;
+      syncJump();
+    }, svg("M12 4v16m-6-6 6 6 6-6", 16), t("Latest", "آخرین پیام"));
+    thread.onscroll = syncJump;
+    panel.append(thread, state.jump, quick);
 
     // Composer
     const input = el("textarea", "chatInput");
     input.id = "chat-input";
-    input.rows = 2;
+    input.rows = 1;
+    input.dir = "auto";
+    input.value = state.input?.value || "";
     input.maxLength = MAX_MESSAGE_CHARS;
     input.placeholder = t("Ask about this project…", "سؤال خود را دربارهٔ این پروژه بنویسید…");
     input.dataset.enPlaceholder = "Ask about this project…";
     input.dataset.faPlaceholder = "سؤال خود را دربارهٔ این پروژه بنویسید…";
     input.setAttribute("aria-label", t("Ask VibeLint AI a question", "سؤال خود را از VibeLint AI بپرسید"));
-    input.oninput = updateComposerState;
+    input.oninput = () => {
+      if (!input.value.trim()) {
+        state.action = "custom";
+        state.quickButtons.forEach(b => b.setAttribute("aria-pressed", "false"));
+      }
+      updateComposerState();
+    };
     input.onkeydown = (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
         requestSend(state.action);
       }
     };
     state.input = input;
-    state.sendBtn = btn("chatPrimary chatSend", () => requestSend(state.action), svg("M5 12h14M13 6l6 6-6 6", 16), el("span", "", t("Ask", "ارسال")));
+    state.sendBtn = btn("chatPrimary chatSend", () => requestSend(state.action), svg("M5 12h14M13 6l6 6-6 6", 16), el("span", "", t("Preview", "پیش‌نمایش")));
     state.sendBtn.id = "chat-send";
     state.stopBtn = btn("chatSecondary chatStop", () => stopStreaming(), el("span", "", t("Stop", "توقف")));
     state.stopBtn.hidden = true;
     state.selectionChip = el("div", "chatSelectionChip");
     state.selectionChip.hidden = true;
     const composerHintInline = el("span", "chatComposerHint",
-      el("kbd", "", "Enter"), " ", t("send", "ارسال"),
+      el("kbd", "", "Enter"), " ", t("preview", "پیش‌نمایش"),
       " · ",
       el("kbd", "", "Shift+Enter"), " ", t("new line", "خط جدید"),
     );
@@ -1291,13 +1253,12 @@
       e.preventDefault();
       requestSend(state.action);
     };
-    const composerNote = el("p", "muted chatComposerNote", t("Context is chosen automatically unless you select findings.", "داده‌های مرتبط به‌صورت خودکار انتخاب می‌شوند مگر این‌که یافته‌هایی را انتخاب کرده باشید."));
-    composer.append(state.selectionChip, composerBox, composerNote);
+    composer.append(state.selectionChip, composerBox);
     panel.append(composer);
 
     // Advanced settings
     const adv = el("details", "chatAdvanced");
-    const advSummary = el("summary", "", t("Advanced settings", "تنظیمات پیشرفته"));
+    const advSummary = el("summary", "", t("Context & privacy", "داده‌ها و حریم خصوصی"));
     const advBody = el("div", "chatAdvancedBody");
     const field = (label, control) => {
       const lab = el("label", "chatField", el("span", "", label), control);
@@ -1368,8 +1329,8 @@
     }, t("Export conversation JSON", "خروجی JSON گفتگو"));
     advBody.append(
       el("p", "muted", t(
-        "Analysis level menus are gone. The chat selects context from your question, quick action and selected findings; adjust limits here only when needed.",
-        "منوهای انتخاب سطح تحلیل حذف شدند. چت داده‌های موردنیاز را از سؤال، کار سریع و یافته‌های انتخابی برمی‌گزیند؛ محدودیت‌ها را فقط در صورت نیاز اینجا تنظیم کنید.",
+        "Choose which findings and excerpts to include. You can review the exact request before sending.",
+        "محدودهٔ یافته‌ها و قطعه‌کدها را انتخاب کنید. پیش از ارسال می‌توانید متن کامل درخواست را ببینید.",
       )),
       el("div", "chatAdvancedGrid",
         field(t("Project scope", "محدودهٔ پروژه"), projectSel),
@@ -1381,6 +1342,9 @@
       persistLabel,
       el("div", "chatAdvancedActions", exportBtn),
     );
+    projectSel.value = state.project;
+    langSel.value = state.language;
+    modInput.value = state.module;
     adv.append(advSummary, advBody);
     panel.append(adv);
 
@@ -1388,7 +1352,7 @@
     status.id = "chat-status";
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
-    status.textContent = t("Offline until you confirm. Nothing is sent when this report opens.", "تا زمانی که تأیید نکنید آفلاین است. با باز شدن گزارش چیزی ارسال نمی‌شود.");
+    status.textContent = state.loading ? t("Receiving…", "در حال دریافت…") : "";
     state.status = status;
     panel.append(status);
     state.root = panel;
@@ -1400,6 +1364,11 @@
 
   function clearConversation() {
     if (state.loading) stopStreaming();
+    state.controller = null;
+    state.action = "custom";
+    state.quickButtons.forEach(b => b.setAttribute("aria-pressed", "false"));
+    state.input.value = "";
+    setLoading(false);
     state.messages = [];
     state.lastPayload = null;
     storageSet(chatKey, null);
@@ -1415,6 +1384,7 @@
     // Remove old chat mounted on a previous render, keep the conversation.
     const old = document.getElementById("vibelint-chat");
     if (old) old.remove();
+    if (state.dialog && !state.dialog.open) state.dialog.remove();
     const shouldBuild = !state.root || !state.root.isConnected;
     const panel = shouldBuild ? buildPanel() : state.root;
     const faNow = isFa();
@@ -1429,10 +1399,11 @@
     if (findingsPanel && findingsPanel.parentNode === main) main.insertBefore(panel, findingsPanel);
     else if (studio && studio.parentNode === main) main.insertBefore(panel, studio);
     else main.append(panel);
+    syncJump();
     // Keep nav link pointing at the new chat anchor.
     const nav = document.querySelector("nav.jump");
     if (nav && !nav.querySelector('[data-target="vibelint-chat"]')) {
-      const link = btn("navlink", () => document.getElementById("vibelint-chat")?.scrollIntoView({ block: "start" }), typeof window.vlIcon3d === "function" ? window.vlIcon3d("chat", 20) : icon3d("brand", 20), t("AI chat", "چت AI"));
+      const link = btn("navlink", () => document.getElementById("vibelint-chat")?.scrollIntoView({ block: "start" }), typeof window.vlIcon3d === "function" ? window.vlIcon3d("chat", 20) : spark(20), t("AI chat", "چت AI"));
       link.dataset.target = "vibelint-chat";
       nav.append(link);
     }

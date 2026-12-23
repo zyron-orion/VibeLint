@@ -1,4 +1,4 @@
-name: Attach verified binaries to a draft
+name: Attach verified binaries or stage replacements
 on:
   workflow_dispatch:
     inputs:
@@ -6,8 +6,12 @@ on:
         description: Successful main CI run ID
         required: true
         type: string
+      stage_refresh:
+        description: Stage uniquely named replacements on an existing public release
+        type: boolean
+        default: false
       tag:
-        description: Existing draft tag
+        description: Existing release tag
         required: true
         type: string
 permissions:
@@ -51,16 +55,22 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       RUN_ID: ${{ inputs.run_id }}
+      STAGE: ${{ inputs.stage_refresh }}
       TAG: ${{ inputs.tag }}
     steps:
-      - name: Verify source, checksums and draft before upload
+      - name: Verify source, checksums and release before upload
         shell: bash
         run: |
           set -euo pipefail
           [[ "$RUN_ID" =~ ^[0-9]+$ && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           sha=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq 'select(.path == ".github/workflows/ci.yml" and .head_branch == "main" and .event == "push" and .conclusion == "success") | .head_sha')
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
-          test "$(gh release view "$TAG" --json isDraft,targetCommitish --jq 'select(.isDraft) | .targetCommitish')" = "$sha"
+          if [[ "$STAGE" == true ]]; then
+            test "$sha" = "$GITHUB_SHA"
+            test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = false
+          else
+            test "$(gh release view "$TAG" --json isDraft,targetCommitish --jq 'select(.isDraft) | .targetCommitish')" = "$sha"
+          fi
           mkdir assets
           # Native bundles include dist/ alongside reports. Single-glob
           # cross builds upload the contents of dist/ at the artifact root.
@@ -104,4 +114,11 @@ jobs:
           cd assets
           sha256sum vibelint-* > SHA256SUMS
           sha256sum -c SHA256SUMS
-          gh release upload "$TAG" vibelint-* SHA256SUMS
+          if [[ "$STAGE" == true ]]; then
+            for file in vibelint-* SHA256SUMS; do
+              mv "$file" "pending-$RUN_ID-$file"
+            done
+            gh release upload "$TAG" pending-*
+          else
+            gh release upload "$TAG" vibelint-* SHA256SUMS
+          fi

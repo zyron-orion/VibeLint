@@ -317,7 +317,8 @@ fn mode_label(m: Mode) -> &'static str {
 // ---------------------------------------------------------------------------
 const CSS: &str = concat!(
     include_str!("dashboard/font.css"),
-    include_str!("dashboard/dashboard.css")
+    include_str!("dashboard/dashboard.css"),
+    include_str!("dashboard/chat.css")
 );
 const JS: &str = include_str!("dashboard/dashboard.js");
 const ENHANCE_JS: &str = include_str!("dashboard/enhance.js");

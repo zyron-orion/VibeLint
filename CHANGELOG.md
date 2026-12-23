@@ -6,6 +6,12 @@ algorithm (`health.algorithm_version`).
 
 ## [0.4.0] - 2026-12-23
 
+### Chat update within 0.4.0
+
+- Stream long replies more efficiently and finish on an explicit provider stop.
+- Keep interrupted replies visible. Continue with a new preview and consent, including the end of the previous answer.
+- Simplify the bilingual chat layout, composer and navigation. Generate a fresh report for the updated UI.
+
 ### Review corrections
 
 - Protect chat previews and local history, enforce the serialized request budget, and report interrupted streams and provider limits.

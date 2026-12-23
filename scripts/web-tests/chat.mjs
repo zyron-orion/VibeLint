@@ -431,6 +431,31 @@ try {
     await ctx.close();
   }
 
+  {
+    const { ctx, page } = await newPage(1280, 900);
+    await mockGateway(page);
+    await page.goto(reportUrl);
+    const partial = "شروع " + "پاسخ طولانی ".repeat(1200) + "TAIL123";
+    reply = { frames: "data: " + JSON.stringify({delta:partial}) + "\n\ndata: " + JSON.stringify({error:"incomplete",reason:"length"}) + "\n\n" };
+    await page.fill("#chat-input", "Explain the report");
+    await page.click("#chat-send");
+    await page.check("#ai-consent");
+    await page.click("#ai-submit");
+    await page.waitForSelector(".resumeAnswer");
+    check((await page.textContent(".fromAi:last-child")).includes(partial), "chat: full received partial preserved");
+    const count = posts.length;
+    await page.click(".resumeAnswer");
+    const preview = JSON.parse(await page.textContent("#ai-preview"));
+    check(posts.length === count && !await page.isChecked("#ai-consent"), "chat: continuation requires fresh consent");
+    check(preview.messages.at(-2).content.endsWith("TAIL123"), "chat: continuation includes tail");
+    reply = {text:"Completed next step."};
+    await page.check("#ai-consent");
+    await page.click("#ai-submit");
+    await page.waitForSelector(".fromAi:last-child .chatMsgActions");
+    check((await page.textContent(".fromAi:last-child")).includes("Completed next step."), "chat: continuation visible");
+    await ctx.close();
+  }
+
   // Offline file:// report with mocked online reply still requires consent.
   {
     const { ctx, page, errors } = await newPage(1280, 900);
