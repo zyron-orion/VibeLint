@@ -409,7 +409,7 @@ fn partial_analysis_exits_3_and_reports_partial_status() {
     std::fs::create_dir_all(&ws).unwrap();
     std::fs::create_dir_all(&rt).unwrap();
     write_clean_project(&ws);
-    std::fs::write(ws.join("src/broken.ts"), [0xffu8, 0xfe, 0x00, 0x80]).unwrap();
+    std::fs::write(ws.join("src/broken.ts"), [0xffu8, 0xfe, 0x00, 0xd8]).unwrap();
     let r = run_action(&ws, &rt, &[]);
     assert_eq!(r.code(), 3, "{}", r.log());
     assert_eq!(r.output("analysis-status"), Some("partial"));

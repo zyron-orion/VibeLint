@@ -153,6 +153,14 @@ Other bundled examples (reproducible with `vibelint scan tests/fixtures/showcase
 - **Diff mode** scores the **current working tree**. Findings with status `resolved` are ignored; `unknown` comparisons make the score provisional. `unknown` findings are not counted as present issues.
 - **Deterministic.** Inputs, sums and rounding are fixed and independent of traversal order or `--threads`. The same tree and settings always produce the same `health` object.
 
+## Changes in VibeLint 0.4.0 (algorithm remains `health-v1.0`)
+
+- **Coverage-aware provisional scores.** `health.inputs` now includes `coverage_ratio` (analyzed files divided by analyzed + failed + excluded files) and `failed_ratio`. If files were excluded or skipped and fewer than 50% of discovered files were actually analyzed, the status becomes `partial`, the score is provisionally capped at 94, and a **Low coverage** note explains the skipped count. VCS metadata (`.git`, `.hg`, `.svn`) is not counted as excluded project files. This stops a repository full of excluded output from presenting a complete score.
+- **Generated/minified code separation.** `generated_mode = "separate"` tags findings in generated, minified, bundled or third-party files with `source-class` evidence and excludes them from the aggregate and per-project health scores. `exclude` removes them before scoring; `include` counts them normally. `generated_summary` reports counts by class.
+- **Per-project scores.** When project boundaries are detected from manifests/workspaces, `report.projects[]` contains an independent health score per project (same categories, formulas and coverage gating). `report.health` remains the aggregate repository score. Empty or tiny member projects are `insufficient` rather than 100.
+- Structural format checks such as JSON and TOML validation do not contribute function metrics. Files with only language identification are excluded from analysis counts. The new C, C++, C#, PHP and Ruby parsers contribute function complexity and duplicate metrics.
+- `health.algorithm_version` remains `"1.0"` because weights, saturation, smoothing and grade thresholds are unchanged; the additional coverage gating and project scoping are additive inputs/states.
+
 ## Limitations
 
 - Only the six built-in rules contribute. Security vulnerabilities, test coverage, type errors, performance, documentation quality and runtime behavior are out of scope.

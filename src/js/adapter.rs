@@ -22,7 +22,7 @@ use oxc_syntax::operator::LogicalOperator;
 use std::collections::HashMap;
 
 /// How a module-level binding is declared in its module.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
 pub enum BindingDecl {
     Function,
     ConstFn,
@@ -43,7 +43,7 @@ pub enum BindingDecl {
     Other,
 }
 
-#[derive(Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 pub struct JsBinding {
     pub name: String,
     pub decl: BindingDecl,
@@ -61,7 +61,7 @@ pub struct JsBinding {
     pub self_refs: u32,
 }
 
-#[derive(Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 pub struct DynamicImport {
     pub specifier: Option<String>,
     pub line: u32,
@@ -70,7 +70,7 @@ pub struct DynamicImport {
     pub type_only: bool,
 }
 
-#[derive(Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 pub struct RawSpecifier {
     pub specifier: String,
     pub type_only: bool,
@@ -82,7 +82,7 @@ pub struct RawSpecifier {
     pub is_reexport: bool,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Default)]
 pub struct JsExtras {
     pub bindings: Vec<JsBinding>,
     pub dynamic_imports: Vec<DynamicImport>,
@@ -113,6 +113,7 @@ impl JsExtras {
     }
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct ParsedJs {
     pub facts: ModuleFacts,
     pub extras: JsExtras,
@@ -2829,8 +2830,36 @@ fn declaration_exports(
         }
     }
 }
+/// Parse a JS/TS/JSX/TSX file, or the inline script blocks of a Vue, Svelte
+/// or HTML file. Templates and styles are masked out before parsing; source
+/// positions stay aligned with the original file.
 pub fn parse_js(path: &str, src: &str) -> Result<ParsedJs, String> {
-    let source_type = source_type_for(path);
+    if crate::embedded::is_embedded_path(path) {
+        let extracted = crate::embedded::extract_scripts(path, src).ok_or_else(|| {
+            "no inline JavaScript/TypeScript block found (template-only file)".to_string()
+        })?;
+        let source_type = match extracted.flavor {
+            crate::embedded::ScriptFlavor::JavaScript => oxc_span::SourceType::mjs(),
+            crate::embedded::ScriptFlavor::Jsx => oxc_span::SourceType::jsx(),
+            crate::embedded::ScriptFlavor::TypeScript => oxc_span::SourceType::ts(),
+            crate::embedded::ScriptFlavor::Tsx => oxc_span::SourceType::tsx(),
+        };
+        return parse_js_with(
+            path,
+            &extracted.masked,
+            source_type,
+            Some(extracted.language),
+        );
+    }
+    parse_js_with(path, src, source_type_for(path), language_for_path(path))
+}
+
+fn parse_js_with(
+    path: &str,
+    src: &str,
+    source_type: oxc_span::SourceType,
+    language: Option<crate::model::Language>,
+) -> Result<ParsedJs, String> {
     let allocator = Allocator::default();
     let ret = Parser::new(&allocator, src, source_type).parse();
     if ret.fatal_error || !ret.diagnostics.is_empty() {
@@ -2879,7 +2908,6 @@ pub fn parse_js(path: &str, src: &str) -> Result<ParsedJs, String> {
             column: r.column,
         });
     }
-    let language = language_for_path(path);
     let mut functions = std::mem::take(&mut ctx.functions);
     functions.sort_by(|a, b| {
         (a.line, a.column, &a.name, &a.scope).cmp(&(b.line, b.column, &b.name, &b.scope))

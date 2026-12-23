@@ -1,0 +1,22 @@
+{
+  "repo": "repo-100000",
+  "threads": 4,
+  "memory_mb": 64,
+  "seconds": 53.6111,
+  "peak_mb": 614.9,
+  "exit_code": 0,
+  "findings": 1035,
+  "analyzed": 100001,
+  "scan_stats": {
+    "candidate_files": 100002,
+    "analyzed_files": 100001,
+    "excluded_files": 0,
+    "failed_files": 0,
+    "source_bytes_loaded": 20034490,
+    "batches": 391,
+    "memory_budget_bytes": 67108864,
+    "max_batch_bytes": 163326,
+    "analysis_coverage_ratio": 1.0,
+    "failed_ratio": 0.0
+  }
+}

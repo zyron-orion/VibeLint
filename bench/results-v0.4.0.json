@@ -1,0 +1,201 @@
+{
+  "host": {
+    "platform": "win32",
+    "threads": 4,
+    "old": "D:\\vibelint-target\\release\\vibelint.exe",
+    "new": "D:\\vibelint-tmp\\v04-release-target\\release\\vibelint.exe",
+    "sizes": [
+      1000,
+      10000,
+      50000,
+      100000
+    ],
+    "old_version": "vibelint 0.3.0",
+    "new_version": "vibelint 0.4.0",
+    "old_bytes": 16339456,
+    "new_bytes": 18300928
+  },
+  "results": {
+    "scans": [
+      {
+        "files": 1000,
+        "runs": 3,
+        "old": {
+          "label": "0.3.0 scan 1000",
+          "runs": 3,
+          "median_seconds": 0.3081,
+          "min_seconds": 0.308,
+          "max_seconds": 0.3158,
+          "median_peak_mb": 18.9,
+          "exit_code": 0
+        },
+        "new": {
+          "label": "0.4.0 scan 1000",
+          "runs": 3,
+          "median_seconds": 0.3479,
+          "min_seconds": 0.3461,
+          "max_seconds": 0.3499,
+          "median_peak_mb": 20.7,
+          "exit_code": 0
+        },
+        "speedup": 0.89,
+        "findings_old": 45,
+        "findings_new": 45,
+        "analyzed_old": 1001,
+        "analyzed_new": 1001,
+        "new_batches": 4,
+        "new_max_batch_bytes": 48501
+      },
+      {
+        "files": 10000,
+        "runs": 3,
+        "old": {
+          "label": "0.3.0 scan 10000",
+          "runs": 3,
+          "median_seconds": 2.9247,
+          "min_seconds": 2.8894,
+          "max_seconds": 3.0157,
+          "median_peak_mb": 70.1,
+          "exit_code": 0
+        },
+        "new": {
+          "label": "0.4.0 scan 10000",
+          "runs": 3,
+          "median_seconds": 3.363,
+          "min_seconds": 3.2869,
+          "max_seconds": 3.4065,
+          "median_peak_mb": 77.3,
+          "exit_code": 0
+        },
+        "speedup": 0.87,
+        "findings_old": 135,
+        "findings_new": 135,
+        "analyzed_old": 10001,
+        "analyzed_new": 10001,
+        "new_batches": 40,
+        "new_max_batch_bytes": 49769
+      },
+      {
+        "files": 50000,
+        "runs": 2,
+        "old": {
+          "label": "0.3.0 scan 50000",
+          "runs": 2,
+          "median_seconds": 17.394,
+          "min_seconds": 16.9265,
+          "max_seconds": 17.8614,
+          "median_peak_mb": 287.6,
+          "exit_code": 0
+        },
+        "new": {
+          "label": "0.4.0 scan 50000",
+          "runs": 2,
+          "median_seconds": 19.321,
+          "min_seconds": 19.316,
+          "max_seconds": 19.3259,
+          "median_peak_mb": 313.7,
+          "exit_code": 0
+        },
+        "speedup": 0.9,
+        "findings_old": 535,
+        "findings_new": 535,
+        "analyzed_old": 50001,
+        "analyzed_new": 50001,
+        "new_batches": 196,
+        "new_max_batch_bytes": 80990
+      },
+      {
+        "files": 100000,
+        "runs": 1,
+        "old": null,
+        "new": {
+          "label": "0.4.0 scan 100000",
+          "runs": 1,
+          "median_seconds": 241.3156,
+          "min_seconds": 241.3156,
+          "max_seconds": 241.3156,
+          "median_peak_mb": 614.9,
+          "exit_code": 0
+        },
+        "speedup": null,
+        "findings_old": null,
+        "findings_new": 1035,
+        "analyzed_old": null,
+        "analyzed_new": 100001,
+        "new_batches": 391,
+        "new_max_batch_bytes": 163326
+      }
+    ],
+    "zip": {
+      "new": {
+        "label": "0.4.0 scan zip 1000",
+        "runs": 3,
+        "median_seconds": 0.9531,
+        "min_seconds": 0.9516,
+        "max_seconds": 0.9659,
+        "median_peak_mb": 21.3,
+        "exit_code": 0
+      },
+      "new_findings": 45,
+      "new_analyzed": 1001,
+      "archive_bytes": 244577,
+      "old_exit_code": 2,
+      "old_error": "error: path `D:\\vibelint-tmp\\bench-v04\\repo-1000.zip` is not a directory\nhint: pass the directory that contains the project"
+    },
+    "cache": {
+      "cold": {
+        "label": "0.4.0 cache cold 10000",
+        "runs": 1,
+        "median_seconds": 26.8415,
+        "min_seconds": 26.8415,
+        "max_seconds": 26.8415,
+        "median_peak_mb": 77.8,
+        "exit_code": 0
+      },
+      "hit": {
+        "label": "0.4.0 cache hit 10000",
+        "runs": 3,
+        "median_seconds": 3.2882,
+        "min_seconds": 3.1499,
+        "max_seconds": 3.3863,
+        "median_peak_mb": 23.8,
+        "exit_code": 0
+      },
+      "changed": {
+        "label": "0.4.0 cache changed 10000",
+        "runs": 1,
+        "median_seconds": 5.2618,
+        "min_seconds": 5.2618,
+        "max_seconds": 5.2618,
+        "median_peak_mb": 77.1,
+        "exit_code": 0
+      },
+      "identical_findings": true,
+      "changed_findings": 136,
+      "original_findings": 135,
+      "entries": 2,
+      "entries_after_change": 2
+    },
+    "html": [
+      {
+        "version": "0.3.0",
+        "runs": 3,
+        "median_seconds": 1.6123,
+        "min_seconds": 1.5807,
+        "max_seconds": 1.6459,
+        "size_bytes": 4852260
+      },
+      {
+        "version": "0.4.0",
+        "runs": 3,
+        "median_seconds": 1.8074,
+        "min_seconds": 1.7783,
+        "max_seconds": 1.8102,
+        "size_bytes": 4917585
+      }
+    ],
+    "notes": [
+      "0.3.0 baseline skipped for 100000 files (--old-max 50000); final-run baseline process stalled at low CPU on 100000 files."
+    ]
+  }
+}

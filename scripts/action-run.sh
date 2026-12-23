@@ -52,7 +52,7 @@ INPUT_FORMAT="$(lower "${INPUT_FORMAT:-html}")"
 INPUT_UPLOAD_ARTIFACT="$(lower "${INPUT_UPLOAD_ARTIFACT:-true}")"
 INPUT_PR_COMMENT="$(lower "${INPUT_PR_COMMENT:-false}")"
 INPUT_VIBELINT_BIN="${INPUT_VIBELINT_BIN:-}"
-INPUT_VERSION="${INPUT_VERSION:-${INPUT_VIBELINT_VERSION:-v0.3.0}}"
+INPUT_VERSION="${INPUT_VERSION:-${INPUT_VIBELINT_VERSION:-v0.4.0}}"
 
 [ -n "${GITHUB_WORKSPACE:-}" ] || die "GITHUB_WORKSPACE is not set; this script is meant to run inside GitHub Actions."
 WORKSPACE="$GITHUB_WORKSPACE"
@@ -124,7 +124,7 @@ if [ -n "$INPUT_VIBELINT_BIN" ]; then
 else
   VERSION="$INPUT_VERSION"
   case "$VERSION" in v*) ;; *) VERSION="v$VERSION" ;; esac
-  [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]] || die "invalid version '${INPUT_VERSION}'. Use a release tag such as v0.3.0."
+  [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]] || die "invalid version '${INPUT_VERSION}'. Use a release tag such as v0.4.0."
   ASSET="vibelint-Linux-X64"
   BASE_URL="https://github.com/zyron-orion/VibeLint/releases/download/${VERSION}"
   mkdir -p "$BIN_DIR" || die "could not create $BIN_DIR"

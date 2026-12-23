@@ -6,13 +6,16 @@
 //! tree and settings always produce the same score.
 
 use crate::model::*;
-use serde::{Serialize, Serializer};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::BTreeMap;
 
 pub const HEALTH_ALGORITHM_VERSION: &str = "1.0";
 pub const MIN_LOGICAL_LINES: u64 = 30;
 pub const PARTIAL_SCORE_CAP: u32 = 94;
 pub const SMOOTHING: f64 = 10.0;
+/// Below this share of discovered files actually analyzed (when files were
+/// excluded/skipped), the score is provisional and capped like partial analysis.
+pub const MIN_COVERAGE_RATIO: f64 = 0.5;
 
 pub const CATEGORY_WEIGHTS: [(Category, u32); 4] = [
     (Category::Dead, 30),
@@ -68,13 +71,30 @@ impl HealthGrade {
     }
 }
 
+impl<'de> Deserialize<'de> for HealthGrade {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let raw = String::deserialize(deserializer)?;
+        match raw.as_str() {
+            "A+" => Ok(HealthGrade::APlus),
+            "A" => Ok(HealthGrade::A),
+            "B" => Ok(HealthGrade::B),
+            "C" => Ok(HealthGrade::C),
+            "D" => Ok(HealthGrade::D),
+            "F" => Ok(HealthGrade::F),
+            other => Err(serde::de::Error::custom(format!(
+                "unknown health grade `{other}`"
+            ))),
+        }
+    }
+}
+
 impl Serialize for HealthGrade {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         serializer.serialize_str(self.as_str())
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum HealthStatus {
     Scored,
@@ -93,7 +113,7 @@ pub struct HealthMetrics {
     pub unmeasurable_dep_packages: u64,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthInputs {
     pub analyzed_files: u32,
     pub source_files: u64,
@@ -106,9 +126,13 @@ pub struct HealthInputs {
     pub measurable_dependencies: u64,
     pub unmeasurable_dep_packages: u64,
     pub languages: BTreeMap<String, u32>,
+    /// analyzed / (analyzed + failed + excluded), rounded to 3 decimals.
+    pub coverage_ratio: f64,
+    /// failed / (analyzed + failed), rounded to 3 decimals.
+    pub failed_ratio: f64,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthRuleScore {
     pub rule_id: String,
     pub applicable: bool,
@@ -124,7 +148,7 @@ pub struct HealthRuleScore {
     pub note: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthCategory {
     pub category: Category,
     pub applicable: bool,
@@ -138,7 +162,7 @@ pub struct HealthCategory {
     pub suggestions: Vec<String>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthReport {
     pub algorithm_version: String,
     pub status: HealthStatus,
@@ -608,7 +632,32 @@ fn category_score(cat_rules: &[HealthRuleScore]) -> Option<u32> {
     Some(((sum / total_w as f64).round() as u32).min(100))
 }
 
+fn coverage_ratios(coverage: &Coverage) -> (f64, f64) {
+    let analyzed = coverage.analyzed as f64;
+    let failed = coverage.failed as f64;
+    let excluded = coverage.excluded as f64;
+    let discovered = analyzed + failed + excluded;
+    let coverage_ratio = if discovered > 0.0 {
+        (analyzed / discovered * 1000.0).round() / 1000.0
+    } else {
+        0.0
+    };
+    let in_scope = analyzed + failed;
+    let failed_ratio = if in_scope > 0.0 {
+        (failed / in_scope * 1000.0).round() / 1000.0
+    } else {
+        0.0
+    };
+    (coverage_ratio, failed_ratio)
+}
+
+fn low_coverage(coverage: &Coverage) -> bool {
+    let (ratio, _) = coverage_ratios(coverage);
+    coverage.excluded > 0 && coverage.analyzed > 0 && ratio < MIN_COVERAGE_RATIO
+}
+
 fn build_inputs(metrics: &HealthMetrics, coverage: &Coverage) -> HealthInputs {
+    let (coverage_ratio, failed_ratio) = coverage_ratios(coverage);
     HealthInputs {
         analyzed_files: coverage.analyzed,
         source_files: metrics.source_files,
@@ -621,6 +670,8 @@ fn build_inputs(metrics: &HealthMetrics, coverage: &Coverage) -> HealthInputs {
         measurable_dependencies: metrics.measurable_dependencies,
         unmeasurable_dep_packages: metrics.unmeasurable_dep_packages,
         languages: coverage.languages.clone(),
+        coverage_ratio,
+        failed_ratio,
     }
 }
 
@@ -739,6 +790,15 @@ fn push_partial_notes(coverage: &Coverage, unknown_comparisons: u32, notes: &mut
             unknown_comparisons, PARTIAL_SCORE_CAP
         ));
     }
+    if low_coverage(coverage) {
+        let (ratio, _) = coverage_ratios(coverage);
+        notes.push(format!(
+            "Low coverage: only {:.0}% of discovered files were analyzed ({} excluded/skipped); the score is provisional and capped at {}.",
+            ratio * 100.0,
+            coverage.excluded,
+            PARTIAL_SCORE_CAP
+        ));
+    }
 }
 
 fn apply_overall(
@@ -751,7 +811,7 @@ fn apply_overall(
     let total_weight: f64 = weights.iter().map(|&w| w as f64).sum();
     let raw_scaled: Vec<f64> = raw.iter().map(|score_w| score_w / total_weight).collect();
     let raw_sum: f64 = raw_scaled.iter().sum();
-    let partial = coverage.failed > 0 || unknown_comparisons > 0;
+    let partial = coverage.failed > 0 || unknown_comparisons > 0 || low_coverage(coverage);
     if partial {
         push_partial_notes(coverage, unknown_comparisons, &mut report.notes);
     }

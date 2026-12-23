@@ -10,6 +10,12 @@
     roast,
     roast_catalog: roastCatalog,
   } = data;
+  const projects = Array.isArray(data.projects) ? data.projects : [];
+  const generatedSummary = data.generated_summary || null;
+  const scanStats = data.scan_stats || null;
+  const scopeSummary = data.scope || null;
+  const comparison = data.comparison || null;
+  const codeSnippets = data.snippets || {};
   const diff = data.mode === "diff";
   const root = document.getElementById("app"),
     $ = (id) => document.getElementById(id);
@@ -52,6 +58,22 @@
       javascript: "JavaScript",
       jsx: "JSX",
       tsx: "TSX",
+      vue: "Vue",
+      svelte: "Svelte",
+      html: "HTML",
+      css: "CSS",
+      scss: "SCSS",
+      sql: "SQL",
+      json: "JSON",
+      yaml: "YAML",
+      toml: "TOML",
+      xml: "XML",
+      markdown: "Markdown",
+      dockerfile: "Dockerfile",
+      csharp: "C#",
+      cpp: "C++",
+      powershell: "PowerShell",
+      shell: "Shell",
     })[k] || k.charAt(0).toUpperCase() + k.slice(1);
   const catTitle = (k) =>
     ({
@@ -114,21 +136,278 @@
     svg.append(path);
     return svg;
   }
-  function el(tag, cls, ...kids) {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    n.append(...kids);
-    return n;
+  let _vlIcon3dSeq = 0;
+  const VL_ICON3D_PALETTES = {
+    brand: ["#ffd08a", "#ff7421", "#a83605", "#4d1702"],
+    smart: ["#ffc470", "#f46319", "#a93506", "#5c1b03"],
+    fix: ["#ff9f94", "#ee4c3b", "#9e2217", "#4f0f09"],
+    prompt: ["#c4b5fd", "#7353ff", "#4328b8", "#221066"],
+    performance: ["#ffe680", "#f59e0b", "#b45309", "#5c2804"],
+    security: ["#6ee7d2", "#10b981", "#047857", "#023c2b"],
+    quality: ["#7dd3fc", "#2563eb", "#1e40af", "#0f2057"],
+    user: ["#e2d5c7", "#8f7a68", "#57473a", "#2b211a"],
+    dead: ["#ffc470", "#f26419", "#aa3705", "#521a02"],
+    duplicates: ["#c4b5fd", "#7c5cf5", "#4c2fc4", "#241366"],
+    complexity: ["#6ee7d2", "#0f9f82", "#066653", "#03362c"],
+    deps: ["#93c5fd", "#3b82f6", "#1d4ed8", "#10286e"],
+    health: ["#ffc470", "#f46319", "#a93506", "#5c1b03"],
+    pie: ["#fda4af", "#f43f5e", "#be123c", "#59081d"],
+    bars: ["#a5b4fc", "#6366f1", "#4338ca", "#1f1a6b"],
+    files: ["#93c5fd", "#3b82f6", "#1d4ed8", "#10286e"],
+    list: ["#fdba74", "#ea580c", "#9a3412", "#4d1a08"],
+    share: ["#d8b4fe", "#9333ea", "#6b21a8", "#350d54"],
+    roast: ["#fca5a5", "#ef4444", "#b91c1c", "#590b0b"],
+    compare: ["#7dd3fc", "#0284c7", "#075985", "#042c44"],
+    languages: ["#fcd34d", "#d97706", "#92400e", "#471e04"],
+    scope: ["#6ee7b7", "#059669", "#065f46", "#033023"],
+    folder: ["#fde68a", "#f59e0b", "#b45309", "#5c2804"],
+    history: ["#c4b5fd", "#7c3aed", "#5b21b6", "#2b0d59"],
+    grid: ["#a5b4fc", "#6366f1", "#4338ca", "#1e1b4b"],
+    chat: ["#ffd08a", "#f97316", "#c2410c", "#5c1b03"],
+    sun: ["#fef08a", "#f59e0b", "#d97706", "#78350f"],
+    moon: ["#c7d2fe", "#6366f1", "#3730a3", "#1e1b4b"],
+    summary: ["#99f6e4", "#14b8a6", "#0f766e", "#042f2e"],
+    download: ["#bae6fd", "#0ea5e9", "#0369a1", "#082f49"],
+    print: ["#cbd5e1", "#64748b", "#334155", "#0f172a"],
+    warning: ["#fed7aa", "#f97316", "#dc2626", "#5c1108"],
+    skipped: ["#e2e8f0", "#94a3b8", "#475569", "#1e293b"],
+    ok: ["#a7f3d0", "#10b981", "#047857", "#022c22"],
+  };
+  const VL_ICON3D_GLYPHS = {
+    brand: () => [
+      { tag: "path", attrs: { d: "M22 9.5l2.8 7.2L32 19.5l-7.2 2.8L22 29.5l-2.8-7.2L12 19.5l7.2-2.8z", "stroke-width": "0.8", "stroke-linejoin": "round" } },
+      { tag: "path", attrs: { d: "M31.5 25l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1z", stroke: "none" } },
+    ],
+    fix: () => [{ tag: "path", attrs: { d: "M26.6 11.4a5.2 5.2 0 0 0-6.8 6.4l-7.4 7.4a2.8 2.8 0 1 0 4 4l7.4-7.4a5.2 5.2 0 0 0 6.4-6.8l-3.1 3.1-3.6-3.6z", "stroke-width": "0.8", "stroke-linejoin": "round" } }],
+    prompt: () => [
+      { tag: "path", attrs: { d: "M13 13.5h18a2.5 2.5 0 0 1 2.5 2.5v10A2.5 2.5 0 0 1 31 28.5H13a2.5 2.5 0 0 1-2.5-2.5V16a2.5 2.5 0 0 1 2.5-2.5z", fill: "none", "stroke-width": "2.4" } },
+      { tag: "path", attrs: { d: "M15.5 18l3.5 3-3.5 3M22.5 24h6", fill: "none", "stroke-width": "2.4", "stroke-linecap": "round", "stroke-linejoin": "round" } },
+    ],
+    performance: () => [{ tag: "path", attrs: { d: "M24.2 9.5L13.5 22.5h7.6l-1.3 8L30.5 17.5h-7.6z", "stroke-width": "0.9", "stroke-linejoin": "round" } }],
+    security: (bot) => [
+      { tag: "path", attrs: { d: "M22 9.8l10 3.7v6.8c0 5.4-4 9.5-10 11.4-6-1.9-10-6-10-11.4v-6.8z", "stroke-width": "1", "stroke-linejoin": "round", "fill-opacity": "0.95" } },
+      { tag: "path", attrs: { d: "M18 20.5l2.8 2.8 5.6-5.8", fill: "none", stroke: bot, "stroke-width": "2.6", "stroke-linecap": "round", "stroke-linejoin": "round" } },
+    ],
+    quality: () => [
+      { tag: "rect", attrs: { x: "12.5", y: "21", width: "4.6", height: "8.8", rx: "1.6", stroke: "none" } },
+      { tag: "rect", attrs: { x: "19.7", y: "15.2", width: "4.6", height: "14.6", rx: "1.6", stroke: "none" } },
+      { tag: "rect", attrs: { x: "26.9", y: "10.5", width: "4.6", height: "19.3", rx: "1.6", stroke: "none" } },
+    ],
+    user: () => [
+      { tag: "circle", attrs: { cx: "22", cy: "15.5", r: "5", stroke: "none" } },
+      { tag: "path", attrs: { d: "M12.8 29.5a9.2 9.2 0 0 1 18.4 0c0 1-.8 1.5-1.8 1.5H14.6c-1 0-1.8-.5-1.8-1.5z", stroke: "none" } },
+    ],
+    dead: () => [{ tag: "path", attrs: { d: "M16.5 14.5L10.5 20.5l6 6M27.5 14.5l6 6-6 6M24 12.5l-4 16", fill: "none", "stroke-width": "2.6", "stroke-linecap": "round", "stroke-linejoin": "round" } }],
+    duplicates: () => [
+      { tag: "rect", attrs: { x: "15.5", y: "11", width: "14.5", height: "14.5", rx: "3", fill: "none", "stroke-width": "2.4" } },
+      { tag: "rect", attrs: { x: "12.5", y: "15.5", width: "14.5", height: "14.5", rx: "3", stroke: "none", "fill-opacity": "0.95" } },
+    ],
+    complexity: () => [{ tag: "path", attrs: { d: "M10.5 21h4.5l3-7.5 4.2 14 3.3-6.5h8", fill: "none", "stroke-width": "2.8", "stroke-linecap": "round", "stroke-linejoin": "round" } }],
+    deps: () => [
+      { tag: "rect", attrs: { x: "18.5", y: "10", width: "7", height: "6", rx: "1.8", stroke: "none" } },
+      { tag: "rect", attrs: { x: "11", y: "23.5", width: "7", height: "6", rx: "1.8", stroke: "none" } },
+      { tag: "rect", attrs: { x: "26", y: "23.5", width: "7", height: "6", rx: "1.8", stroke: "none" } },
+      { tag: "path", attrs: { d: "M22 16v4M14.5 23.5v-3.5h15v3.5", fill: "none", "stroke-width": "2.2", "stroke-linecap": "round", "stroke-linejoin": "round" } },
+    ],
+    health: () => [{ tag: "path", attrs: { d: "M22 29.5s-9.5-5.6-9.5-12a5.3 5.3 0 0 1 9.5-3.2 5.3 5.3 0 0 1 9.5 3.2c0 6.4-9.5 12-9.5 12z", stroke: "none" } }],
+    pie: () => [
+      { tag: "path", attrs: { d: "M21 11.2v10.2h10.2A10.2 10.2 0 1 1 21 11.2z", stroke: "none" } },
+      { tag: "path", attrs: { d: "M24 9.5a10 10 0 0 1 9.2 9.2H24z", stroke: "none", "fill-opacity": "0.85" } },
+    ],
+    files: (bot) => [
+      { tag: "path", attrs: { d: "M15 10.5h9l6 6V29a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2V12.5a2 2 0 0 1 2-2z", stroke: "none" } },
+      { tag: "path", attrs: { d: "M16.5 21h9M16.5 25h6.5", fill: "none", stroke: bot, "stroke-width": "2.1", "stroke-linecap": "round" } },
+    ],
+    list: () => [
+      { tag: "circle", attrs: { cx: "13.5", cy: "14.5", r: "1.9", stroke: "none" } },
+      { tag: "circle", attrs: { cx: "13.5", cy: "20.5", r: "1.9", stroke: "none" } },
+      { tag: "circle", attrs: { cx: "13.5", cy: "26.5", r: "1.9", stroke: "none" } },
+      { tag: "rect", attrs: { x: "18", y: "13.2", width: "13.5", height: "2.6", rx: "1.3", stroke: "none" } },
+      { tag: "rect", attrs: { x: "18", y: "19.2", width: "13.5", height: "2.6", rx: "1.3", stroke: "none" } },
+      { tag: "rect", attrs: { x: "18", y: "25.2", width: "10", height: "2.6", rx: "1.3", stroke: "none" } },
+    ],
+    share: () => [
+      { tag: "rect", attrs: { x: "11.5", y: "12", width: "21", height: "16", rx: "3", fill: "none", "stroke-width": "2.4" } },
+      { tag: "circle", attrs: { cx: "17.5", cy: "17.5", r: "2", stroke: "none" } },
+      { tag: "path", attrs: { d: "M13 25l5.2-5 4 3.8 3.2-3 5.2 4.2", fill: "none", "stroke-width": "2.2", "stroke-linecap": "round", "stroke-linejoin": "round" } },
+    ],
+    roast: () => [{ tag: "path", attrs: { d: "M22 9.5c2.2 3.2 7.5 6.8 7.5 12.2a7.5 7.5 0 0 1-15 0c0-2.6 1.2-5 2.8-6.8.2 1.9 1.2 3.2 2.4 3.6C19 15 20 12.2 22 9.5z", stroke: "none" } }],
+    compare: () => [{ tag: "path", attrs: { d: "M12 16.5h17M25 12.5l4 4-4 4M32 24.5H15M19 20.5l-4 4 4 4", fill: "none", "stroke-width": "2.5", "stroke-linecap": "round", "stroke-linejoin": "round" } }],
+    scope: () => [
+      { tag: "rect", attrs: { x: "11.5", y: "14", width: "21", height: "15", rx: "3", stroke: "none" } },
+      { tag: "path", attrs: { d: "M17.5 14v-2.2a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2V14", fill: "none", "stroke-width": "2.3" } },
+    ],
+    folder: () => [{ tag: "path", attrs: { d: "M11.5 14.5a2.2 2.2 0 0 1 2.2-2.2h5l2.6 2.8h9a2.2 2.2 0 0 1 2.2 2.2v9.5a2.2 2.2 0 0 1-2.2 2.2H13.7a2.2 2.2 0 0 1-2.2-2.2z", stroke: "none" } }],
+    history: () => [
+      { tag: "circle", attrs: { cx: "22", cy: "20.5", r: "9.5", fill: "none", "stroke-width": "2.6" } },
+      { tag: "path", attrs: { d: "M22 15.2v5.6l3.8 2.4", fill: "none", "stroke-width": "2.6", "stroke-linecap": "round", "stroke-linejoin": "round" } },
+    ],
+    grid: () => [
+      { tag: "rect", attrs: { x: "11.5", y: "10.5", width: "8.8", height: "8.8", rx: "2.4", stroke: "none" } },
+      { tag: "rect", attrs: { x: "23.7", y: "10.5", width: "8.8", height: "8.8", rx: "2.4", stroke: "none", "fill-opacity": "0.86" } },
+      { tag: "rect", attrs: { x: "11.5", y: "22.7", width: "8.8", height: "8.8", rx: "2.4", stroke: "none", "fill-opacity": "0.86" } },
+      { tag: "rect", attrs: { x: "23.7", y: "22.7", width: "8.8", height: "8.8", rx: "2.4", stroke: "none" } },
+    ],
+    chat: (bot) => [
+      { tag: "path", attrs: { d: "M12 12.5h20a2.8 2.8 0 0 1 2.8 2.8v10.2a2.8 2.8 0 0 1-2.8 2.8H20l-5.8 4.4v-4.4H12a2.8 2.8 0 0 1-2.8-2.8V15.3A2.8 2.8 0 0 1 12 12.5z", stroke: "none" } },
+      { tag: "circle", attrs: { cx: "16.5", cy: "20.4", r: "1.7", fill: bot, stroke: "none" } },
+      { tag: "circle", attrs: { cx: "22", cy: "20.4", r: "1.7", fill: bot, stroke: "none" } },
+      { tag: "circle", attrs: { cx: "27.5", cy: "20.4", r: "1.7", fill: bot, stroke: "none" } },
+    ],
+    sun: () => [
+      { tag: "circle", attrs: { cx: "22", cy: "20.5", r: "5.2", stroke: "none" } },
+      { tag: "path", attrs: { d: "M22 10.2v2.6M22 28.2v2.6M11.7 20.5h2.6M29.7 20.5h2.6M14.7 13.2l1.9 1.9M27.4 25.9l1.9 1.9M29.3 13.2l-1.9 1.9M16.6 25.9l-1.9 1.9", fill: "none", "stroke-width": "2.4", "stroke-linecap": "round" } },
+    ],
+    moon: () => [
+      { tag: "path", attrs: { d: "M28.8 24.4A9.2 9.2 0 0 1 17.6 13.2a9.2 9.2 0 1 0 11.2 11.2z", stroke: "none" } },
+      { tag: "circle", attrs: { cx: "28", cy: "13.5", r: "1.6", stroke: "none", "fill-opacity": "0.85" } },
+    ],
+    summary: (bot) => [
+      { tag: "path", attrs: { d: "M15 10.5h9.5l5.5 5.5V29a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2V12.5a2 2 0 0 1 2-2z", stroke: "none" } },
+      { tag: "path", attrs: { d: "M16.5 20.5h9M16.5 24.8h6.2", fill: "none", stroke: bot, "stroke-width": "2.2", "stroke-linecap": "round" } },
+    ],
+    download: () => [{ tag: "path", attrs: { d: "M22 10.5v13M16.5 18.5L22 24l5.5-5.5M12.5 25.5v3a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2v-3", fill: "none", "stroke-width": "2.8", "stroke-linecap": "round", "stroke-linejoin": "round" } }],
+    print: (bot) => [
+      { tag: "path", attrs: { d: "M15.5 15v-4.2a1.5 1.5 0 0 1 1.5-1.5h10a1.5 1.5 0 0 1 1.5 1.5V15", fill: "none", "stroke-width": "2.3" } },
+      { tag: "rect", attrs: { x: "11", y: "15", width: "22", height: "10.5", rx: "2.6", stroke: "none" } },
+      { tag: "rect", attrs: { x: "15.5", y: "22", width: "13", height: "8.2", rx: "1.6", fill: "#fff", stroke: bot, "stroke-width": "1.6" } },
+    ],
+    warning: (bot) => [
+      { tag: "path", attrs: { d: "M22 10.2l11.2 19.6a1.6 1.6 0 0 1-1.4 2.4H12.2a1.6 1.6 0 0 1-1.4-2.4z", stroke: "none", "stroke-linejoin": "round" } },
+      { tag: "rect", attrs: { x: "20.7", y: "16.8", width: "2.6", height: "7.2", rx: "1.3", fill: bot, stroke: "none" } },
+      { tag: "circle", attrs: { cx: "22", cy: "27.4", r: "1.6", fill: bot, stroke: "none" } },
+    ],
+    skipped: (bot) => [
+      { tag: "circle", attrs: { cx: "22", cy: "20.5", r: "10", stroke: "none" } },
+      { tag: "rect", attrs: { x: "16.2", y: "19", width: "11.6", height: "3", rx: "1.5", fill: bot, stroke: "none" } },
+    ],
+    ok: (bot) => [
+      { tag: "circle", attrs: { cx: "22", cy: "20.5", r: "10", stroke: "none" } },
+      { tag: "path", attrs: { d: "M17.2 20.6l3.3 3.3 6.5-6.6", fill: "none", stroke: bot, "stroke-width": "2.8", "stroke-linecap": "round", "stroke-linejoin": "round" } },
+    ],
+  };
+  VL_ICON3D_GLYPHS.smart = VL_ICON3D_GLYPHS.brand;
+  VL_ICON3D_GLYPHS.bars = VL_ICON3D_GLYPHS.quality;
+  VL_ICON3D_GLYPHS.languages = VL_ICON3D_GLYPHS.quality;
+
+  function vlIcon3d(kind, size = 34) {
+    const ns = "http://www.w3.org/2000/svg";
+    const mk = makeSvgNode;
+    const uid = "vl3d_" + (++_vlIcon3dSeq) + "_" + kind;
+    const [top, mid, bot, deep] = VL_ICON3D_PALETTES[kind] || VL_ICON3D_PALETTES.brand;
+    const s = mk("svg", { viewBox: "0 0 44 44", width: size, height: size, class: "icon3d", "aria-hidden": "true" });
+    const defs = mk("defs");
+    const bodyGrad = mk("linearGradient", { id: uid + "_b", x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
+    bodyGrad.append(mk("stop", { offset: "0%", "stop-color": top }), mk("stop", { offset: "48%", "stop-color": mid }), mk("stop", { offset: "100%", "stop-color": bot }));
+    const glossGrad = mk("linearGradient", { id: uid + "_g", x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
+    glossGrad.append(mk("stop", { offset: "0%", "stop-color": "#fff", "stop-opacity": "0.52" }), mk("stop", { offset: "100%", "stop-color": "#fff", "stop-opacity": "0" }));
+    const baseGrad = mk("linearGradient", { id: uid + "_d", x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
+    baseGrad.append(mk("stop", { offset: "0%", "stop-color": bot }), mk("stop", { offset: "100%", "stop-color": deep }));
+    const glyphGrad = mk("linearGradient", { id: uid + "_w", x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
+    glyphGrad.append(mk("stop", { offset: "0%", "stop-color": "#fff" }), mk("stop", { offset: "100%", "stop-color": "#fff5eb", "stop-opacity": "0.92" }));
+    const clip = mk("clipPath", { id: uid + "_clip" });
+    clip.append(mk("rect", { x: "4", y: "3", width: "36", height: "34", rx: "11" }));
+    defs.append(bodyGrad, glossGrad, baseGrad, glyphGrad, clip);
+    s.append(
+      defs,
+      mk("ellipse", { cx: "22", cy: "39.5", rx: "14", ry: "2.8", fill: deep, opacity: "0.28" }),
+      mk("rect", { x: "4", y: "6.5", width: "36", height: "33.5", rx: "11", fill: `url(#${uid}_d)` }),
+      mk("rect", { x: "4", y: "3", width: "36", height: "34", rx: "11", fill: `url(#${uid}_b)` }),
+      mk("rect", { x: "4.6", y: "3.6", width: "34.8", height: "32.8", rx: "10.4", fill: "none", stroke: "#fff", "stroke-opacity": "0.34", "stroke-width": "1" }),
+      mk("path", { d: "M10 4.5h24a8 8 0 0 1 7.6 5.6c-4.8 4.4-12 7.2-19.6 7.2S7.2 14.5 2.4 10.1A8 8 0 0 1 10 4.5z", fill: `url(#${uid}_g)`, opacity: "0.75", "clip-path": `url(#${uid}_clip)` }),
+    );
+    const builder = VL_ICON3D_GLYPHS[kind];
+    if (builder) {
+      const sh = mk("g", { transform: "translate(0 1.4)", opacity: "0.26", fill: deep, stroke: deep });
+      const fg = mk("g", { fill: `url(#${uid}_w)`, stroke: "#fff", "stroke-opacity": "0.9" });
+      for (const c of builder(bot)) { sh.append(mk(c.tag, c.attrs)); fg.append(mk(c.tag, c.attrs)); }
+      s.append(sh, fg);
+    }
+    return s;
   }
+  window.vlIcon3d = vlIcon3d;
+  function vlBrandLogo3d(size = 50) {
+    const ns = "http://www.w3.org/2000/svg";
+    const mk = makeSvgNode;
+    const uid = "vlLogo3d_" + (++_vlIcon3dSeq);
+    const s = mk("svg", {
+      viewBox: "0 0 64 64",
+      width: size,
+      height: size,
+      class: "brandLogo3d",
+      "aria-hidden": "true",
+    });
+    const defs = mk("defs");
+    // Warm soft 3D shadow
+    const shadow = mk("filter", { id: uid + "_sh", x: "-20%", y: "-20%", width: "140%", height: "150%" });
+    shadow.append(mk("feDropShadow", { dx: "0", dy: "4", stdDeviation: "4", "flood-color": "#b83e06", "flood-opacity": "0.28" }));
+    // Signature VibeLint warm amber -> tangerine -> burnt orange face
+    const faceGrad = mk("linearGradient", { id: uid + "_face", x1: "12%", y1: "0%", x2: "88%", y2: "100%" });
+    faceGrad.append(
+      mk("stop", { offset: "0%", "stop-color": "#ffc978" }),
+      mk("stop", { offset: "45%", "stop-color": "#ff741e" }),
+      mk("stop", { offset: "100%", "stop-color": "#c93f06" }),
+    );
+    // Sculpted extruded bottom slab
+    const baseGrad = mk("linearGradient", { id: uid + "_base", x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
+    baseGrad.append(
+      mk("stop", { offset: "0%", "stop-color": "#b53706" }),
+      mk("stop", { offset: "100%", "stop-color": "#6e1f03" }),
+    );
+    // Silky glass specular sheen
+    const glossGrad = mk("linearGradient", { id: uid + "_gloss", x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
+    glossGrad.append(
+      mk("stop", { offset: "0%", "stop-color": "#ffffff", "stop-opacity": "0.46" }),
+      mk("stop", { offset: "100%", "stop-color": "#ffffff", "stop-opacity": "0" }),
+    );
+    // Elevated ivory-white glyph gradient
+    const glyphGrad = mk("linearGradient", { id: uid + "_w", x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
+    glyphGrad.append(
+      mk("stop", { offset: "0%", "stop-color": "#ffffff" }),
+      mk("stop", { offset: "100%", "stop-color": "#fff1e0" }),
+    );
+    const clip = mk("clipPath", { id: uid + "_clip" });
+    clip.append(mk("rect", { x: "6", y: "5", width: "52", height: "50", rx: "16" }));
+    defs.append(shadow, faceGrad, baseGrad, glossGrad, glyphGrad, clip);
+    s.append(defs);
+
+    const g = mk("g", { filter: `url(#${uid}_sh)`, stroke: "none" });
+    // Extruded 3D bottom lip
+    g.append(mk("rect", { x: "6", y: "10", width: "52", height: "49", rx: "16", fill: `url(#${uid}_base)` }));
+    // Main glossy squircle body
+    g.append(mk("rect", { x: "6", y: "5", width: "52", height: "50", rx: "16", fill: `url(#${uid}_face)` }));
+    // Top glass reflection arc
+    g.append(mk("path", { d: "M16 6.5h32a12 12 0 0 1 11.2 7.8C52 21.5 42.5 25 32 25S12 21.5 4.8 14.3A12 12 0 0 1 16 6.5z", fill: `url(#${uid}_gloss)`, "clip-path": `url(#${uid}_clip)` }));
+    // Crisp subtle inner bevel rim
+    g.append(mk("rect", { x: "7", y: "6", width: "50", height: "48", rx: "15", fill: "none", stroke: "#ffffff", "stroke-opacity": "0.38", "stroke-width": "1.2" }));
+
+    // Cohesive 3D shadow for the signature V// mark
+    const sh = mk("g", { transform: "translate(0 2)", fill: "#7d2604", opacity: "0.3", stroke: "none" });
+    sh.append(
+      mk("path", { d: "M16.5 19.8a3.1 3.1 0 0 1 5.8-1.3L30.2 39l6.7-19.5a3.1 3.1 0 0 1 5.9 2L33.2 44.2a3.3 3.3 0 0 1-6.2.1z" }),
+      mk("path", { d: "M43.2 21.2a2.5 2.5 0 0 1 4.7 1.8l-7.2 19.2a2.5 2.5 0 0 1-4.7-1.8z" }),
+    );
+    g.append(sh);
+
+    // Signature crisp white 3D V// mark
+    g.append(mk("path", {
+      d: "M16.5 19.8a3.1 3.1 0 0 1 5.8-1.3L30.2 39l6.7-19.5a3.1 3.1 0 0 1 5.9 2L33.2 44.2a3.3 3.3 0 0 1-6.2.1z",
+      fill: `url(#${uid}_w)`,
+    }));
+    g.append(mk("path", {
+      d: "M43.2 21.2a2.5 2.5 0 0 1 4.7 1.8l-7.2 19.2a2.5 2.5 0 0 1-4.7-1.8z",
+      fill: `url(#${uid}_w)`,
+      opacity: "0.86",
+    }));
+
+    s.append(g);
+    return s;
+  }
+
   function box(cls, ...kids) {
     return el("div", cls, ...kids);
   }
-  function btn(cls, fn, ...kids) {
-    const b = el("button", cls, ...kids);
-    b.type = "button";
-    b.onclick = fn;
-    return b;
-  }
+
   function code(text) {
     return el("bdi", "mono", text);
   }
@@ -147,7 +426,8 @@
     sort = "default",
     page = 1,
     expanded = new Set(),
-    limit = 40;
+    limit = 40,
+    projectLimit = 60;
   const ui = {
     cardTheme: "light",
     cardSize: "social",
@@ -158,7 +438,16 @@
     aiMode: "summary",
     aiFinding: "",
     aiGoal: "explain",
+    aiProject: "",
+    aiLanguage: "",
+    aiModule: "",
+    theme: "light",
   };
+  const selectedFindings = new Set();
+  function findingClass(f) {
+    if (f.severity === "high" || (f.confidence === "high" && f.severity === "medium")) return "issue";
+    return "suggestion";
+  }
   const aiState = {
     loading: false,
     controller: null,
@@ -188,6 +477,26 @@
   }
   const path = (f) => f.location.path,
     loc = (l) => l.path + ":" + l.line + ":" + l.column;
+
+  // Nearest detected project root for a repository-relative path.
+  function projectRootFor(filePath) {
+    let best = null;
+    for (const p of projects) {
+      const r = p.root || "";
+      const inside = !r || filePath === r || filePath.startsWith(r + "/");
+      if (inside && (best === null || r.length > (best.root || "").length)) best = p;
+    }
+    return best ? best.root || "." : "";
+  }
+  function projectOptionValue(p) {
+    return p.root || ".";
+  }
+  function projectLabel(root) {
+    if (!root) return t("All projects", "همهٔ پروژه‌ها");
+    const p = projects.find((x) => (x.root || ".") === root || (x.root || "") === root);
+    if (!p) return root;
+    return p.root ? `${p.name} · ${p.root}` : `${p.name} · .`;
+  }
 
   function faPick(m, rtlValue, ltrValue) {
     if (m.fa) return rtlValue;
@@ -506,10 +815,21 @@
   }
   function catMetaText(cat, sc) {
     if (sc == null) return t("Not scored", "ارزیابی نشد");
-    return t(
-      `+${cat.contribution} points · weight ${cat.weight} · ${cat.findings} finding(s)`,
-      `+${num(cat.contribution)} امتیاز · وزن ${num(cat.weight)} · ${num(cat.findings)} یافته`,
-    );
+    const delta = el("bdi", "scoreDelta", "+" + (fa ? num(cat.contribution) : String(cat.contribution)));
+    delta.dir = "ltr";
+    const span = el("span", "");
+    if (fa) {
+      span.append(
+        delta,
+        document.createTextNode(` امتیاز · وزن ${num(cat.weight)} · ${num(cat.findings)} یافته`),
+      );
+    } else {
+      span.append(
+        delta,
+        document.createTextNode(` points · weight ${cat.weight} · ${cat.findings} finding(s)`),
+      );
+    }
+    return span;
   }
   function healthCatCard(cat) {
     const sc = cat.applicable && cat.score != null ? cat.score : null;
@@ -522,7 +842,7 @@
         "hcatHead",
         box(
           "hcatTitle",
-          box("catIcon " + cat.category, icon("cat" + cat.category)),
+          box("catIcon3d " + cat.category, vlIcon3d(cat.category, 36)),
           el("strong", "", catTitle(cat.category)),
         ),
         box(
@@ -531,7 +851,7 @@
           box("miniGrade" + gradeClass, gradeText),
         ),
       ),
-      box("hcatMeta", el("span", "", catMetaText(cat, sc))),
+      box("hcatMeta", catMetaText(cat, sc)),
     );
     const track = box("hbar");
     const fill = box("hfill");
@@ -601,7 +921,7 @@
     const wrap = identified(el("section", "panel health"), "health");
     if (!health) {
       wrap.append(
-        box("heading", el("h2", "", icon("bars"), t("Health score", "امتیاز سلامت"))),
+        box("heading", el("h2", "", vlIcon3d("health", 32), t("Health score", "امتیاز سلامت"))),
         box("empty", healthMissingText()),
       );
       return wrap;
@@ -612,7 +932,7 @@
     wrap.append(
       box(
         "heading healthHeading",
-        el("h2", "", icon("bars"), t("Health score", "امتیاز سلامت")),
+        el("h2", "", vlIcon3d("health", 32), t("Health score", "امتیاز سلامت")),
         box(
           "healthTags",
           box("statusChip " + h.status, healthStatusLabel(h)),
@@ -634,14 +954,7 @@
   }
 
   // ---------- Roast engine (mirrors src/roast.rs) ----------
-  function fnv1a32(str) {
-    let h = 0x811c9dc5;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i) & 0xff;
-      h = Math.imul(h, 0x01000193) >>> 0;
-    }
-    return h >>> 0;
-  }
+
   function isActiveFinding(f) {
     return f.status !== "resolved" && f.status !== "unknown";
   }
@@ -1578,7 +1891,7 @@
     const wrap = identified(el("section", "studio"), "studio");
     const head = box(
       "studioHead",
-      el("h2", "", icon("files"), t("Shareable result card", "کارت نتیجهٔ قابل اشتراک")),
+      el("h2", "", vlIcon3d("share", 30), t("Shareable result card", "کارت نتیجهٔ قابل اشتراک")),
       el(
         "p",
         "muted",
@@ -1661,7 +1974,7 @@
   function roastSection() {
     const rc = identified(el("section", "card roastCard"), "roast-card");
     rc.append(
-      el("h2", "", icon("list"), t("Roast My Code", "رست کد")),
+      el("h2", "", vlIcon3d("roast", 30), t("Roast My Code", "رست کد")),
       el(
         "p",
         "muted",
@@ -1721,21 +2034,22 @@
   // ---------- Existing dashboard ----------
   function overview() {
     const stats = [
-      [t("Findings", "یافته‌ها"), all.length, "fail"],
-      [t("Files analyzed", "فایل‌های تحلیل‌شده"), c.analyzed, "files"],
-      [t("Excluded", "فایل‌های مستثنا"), c.excluded, "skip"],
+      [t("Findings", "یافته‌ها"), all.length, "fail", "warning"],
+      [t("Files analyzed", "فایل‌های تحلیل‌شده"), c.analyzed, "files", "files"],
+      [t("Excluded", "فایل‌های مستثنا"), c.excluded, "skip", "skipped"],
       [
         t("Failed files", "خطا در تحلیل"),
         c.failed,
         c.failed ? "fail" : "check",
+        c.failed ? "warning" : "ok",
       ],
     ];
     const strip = box("stats");
-    for (const [title, value, i] of stats)
+    for (const [title, value, i, k3d] of stats)
       strip.append(
         box(
           "metric",
-          box("glyph " + i, icon(i)),
+          box("glyph glyph3d " + i, vlIcon3d(k3d, 38)),
           box("", el("span", "muted", title), el("strong", "", num(value))),
         ),
       );
@@ -1783,13 +2097,13 @@
     if (stops.length) ring.style.background = "conic-gradient(" + stops.join(",") + ")";
     return box(
       "card",
-      el("h2", "", icon("pie"), t("Severity distribution", "شدت یافته‌ها")),
+      el("h2", "", vlIcon3d("pie", 30), t("Severity distribution", "شدت یافته‌ها")),
       box("distribution", ring, legend),
     );
   }
   function barCard(key, title, rows) {
     const file = key === "file";
-    const card = box("card", el("h2", "", icon(file ? "files" : "bars"), title));
+    const card = box("card", el("h2", "", vlIcon3d(file ? "files" : "bars", 30), title));
     for (const [k, n] of rows) {
       const name = file ? box("filename", icon("files"), code(k.split("/").pop())) : el("span", "", label(k));
       const fill = box("fill");
@@ -1848,12 +2162,38 @@
     );
     return b;
   }
+  function snippetNode(snip) {
+    const wrap = box("codeSnippet");
+    const head = box(
+      "codeSnippetHead",
+      code(snip.path + ":" + snip.start_line),
+      el("span", "muted", language(snip.language || "text")),
+    );
+    const pre = el("pre", "", el("code"));
+    const ol = el("ol", "codeLines");
+    (snip.lines || []).forEach((line) => {
+      const li = el("li", "", line);
+      li.dir = "ltr";
+      ol.append(li);
+    });
+    ol.start = Number(snip.start_line) || 1;
+    pre.dir = "ltr";
+    pre.append(ol);
+    wrap.append(head, pre);
+    if (snip.truncated)
+      wrap.append(el("p", "muted codeTruncated", t("Excerpt is truncated for display.", "نمایش قطعهٔ کد کوتاه شده است.")));
+    return wrap;
+  }
   function detail(f) {
     const d = box(
       "detail",
       el("h3", "", t("Recommendation", "پیشنهاد اصلاح")),
       el("p", "", (fa && tips[f.rule_id]) || f.suggestion),
     );
+    const snip = codeSnippets[f.id];
+    if (snip) {
+      d.append(el("h3", "", t("Relevant code", "قطعه کد مرتبط")), snippetNode(snip));
+    }
     if (f.related_locations.length) {
       d.append(el("h3", "", t("Related locations", "محل‌های مرتبط")));
       for (const l of f.related_locations) d.append(box("", code(loc(l))));
@@ -1897,7 +2237,7 @@
       );
     }
     const td = el("td", "", d);
-    td.colSpan = 5;
+    td.colSpan = 6;
     return el("tr", "", td);
   }
   function select(id, title, values, selected, fn) {
@@ -1931,6 +2271,17 @@
       "filters",
       el("label", "search", icon("search"), input, el("kbd", "", "/")),
     );
+    if (projects.length > 1) {
+      const projectValues = [
+        ["", t("All projects", "همهٔ پروژه‌ها")],
+        ...projects.map((p) => [projectOptionValue(p), projectLabel(projectOptionValue(p))]),
+      ];
+      row.append(
+        select("project", t("All projects", "همهٔ پروژه‌ها"), projectValues, filters.project || "", (v) =>
+          pick("project", v),
+        ),
+      );
+    }
     for (const [key, title] of [
       ["severity", t("All severities", "همهٔ شدت‌ها")],
       ["rule_id", t("All rules", "همهٔ قوانین")],
@@ -1948,6 +2299,31 @@
         ),
       );
     }
+    row.append(
+      select(
+        "confidence",
+        t("All confidence levels", "همهٔ سطوح اطمینان"),
+        [
+          ["", t("All confidence levels", "همهٔ سطوح اطمینان")],
+          ["high", label("high")],
+          ["medium", label("medium")],
+          ["low", label("low")],
+        ],
+        filters.confidence || "",
+        (v) => pick("confidence", v),
+      ),
+      select(
+        "kind",
+        t("All finding types", "همهٔ انواع یافته"),
+        [
+          ["", t("All finding types", "همهٔ انواع یافته")],
+          ["issue", t("Potential issues", "مشکلات احتمالی")],
+          ["suggestion", t("Quality suggestions", "پیشنهادهای کیفیت")],
+        ],
+        filters.kind || "",
+        (v) => pick("kind", v),
+      ),
+    );
     row.append(
       identified(
         btn(
@@ -1968,9 +2344,14 @@
     return row;
   }
   function findingMatches(f, query) {
-    const passFilters = Object.entries(filters).every(
-      ([key, v]) => !v || (key === "file" ? path(f) : f[key]) === v,
-    );
+    const passFilters = Object.entries(filters).every(([key, v]) => {
+      if (!v) return true;
+      if (key === "file") return path(f) === v;
+      if (key === "project") return (projectRootFor(path(f)) || ".") === v;
+      if (key === "kind") return findingClass(f) === v;
+      if (key === "pathPrefix") return path(f).startsWith(v);
+      return f[key] === v;
+    });
     if (!passFilters) return false;
     if (!query) return true;
     return [f.message, describe(f), f.rule_id, label(f.rule_id), loc(f.location), f.language, f.id]
@@ -1979,14 +2360,31 @@
       .includes(query);
   }
   function sortFindings(list) {
-    const rank = (f) => sev.indexOf(f.severity);
+    const rank = (f) => {
+      const idx = sev.indexOf(f.severity);
+      return idx < 0 ? sev.length : idx;
+    };
+    const confRank = (f) => {
+      const order = ["high", "medium", "low"];
+      const idx = order.indexOf(f.confidence);
+      return idx < 0 ? order.length : idx;
+    };
     if (sort === "file") {
       list.sort((a, b) => path(a).localeCompare(path(b)) || a.location.line - b.location.line);
-    }
-    if (sort === "severity") list.sort((a, b) => rank(a) - rank(b));
-    if (sort === "rule") list.sort((a, b) => a.rule_id.localeCompare(b.rule_id));
-    if (sort === "default" && diff) {
-      list.sort((a, b) => Number(b.status === "introduced") - Number(a.status === "introduced"));
+    } else if (sort === "severity") {
+      list.sort((a, b) => rank(a) - rank(b) || confRank(a) - confRank(b) || path(a).localeCompare(path(b)) || a.location.line - b.location.line);
+    } else if (sort === "rule") {
+      list.sort((a, b) => a.rule_id.localeCompare(b.rule_id) || rank(a) - rank(b));
+    } else {
+      list.sort((a, b) => {
+        const severity = rank(a) - rank(b);
+        if (severity) return severity;
+        if (diff) {
+          const intro = Number(b.status === "introduced") - Number(a.status === "introduced");
+          if (intro) return intro;
+        }
+        return confRank(a) - confRank(b) || a.rule_id.localeCompare(b.rule_id) || path(a).localeCompare(path(b)) || a.location.line - b.location.line;
+      });
     }
     return list;
   }
@@ -2003,10 +2401,34 @@
     b.setAttribute("aria-expanded", String(opened));
     b.setAttribute("aria-label", t("Details for ", "جزئیات ") + loc(f.location));
     const message = el("td", "message", el("b", "", label(f.rule_id)), box("muted", describe(f)));
+    const kindBadge = el("span", "status kind " + findingClass(f), findingClass(f) === "issue" ? t("Potential issue", "مشکل احتمالی") : t("Quality suggestion", "پیشنهاد کیفیت"));
+    message.append(el("span", "status confidence " + f.confidence, t("confidence: ", "اطمینان: ") + label(f.confidence)), kindBadge);
     if (diff) message.prepend(el("span", "status " + f.status, label(f.status)));
+    const sourceClass = (f.evidence || []).find((e) => e.kind === "source-class");
+    if (sourceClass) {
+      const badge = el(
+        "span",
+        "status source-class",
+        t("generated", "تولیدشده"),
+      );
+      badge.title = sourceClass.detail || "";
+      message.append(badge);
+    }
+    const selectBox = el("input", "findingSelect");
+    selectBox.type = "checkbox";
+    selectBox.dataset.findingSelect = f.id;
+    selectBox.checked = selectedFindings.has(f.id);
+    selectBox.setAttribute("aria-label", t("Select finding for AI chat: ", "انتخاب یافته برای چت AI: ") + loc(f.location));
+    selectBox.onclick = (e) => e.stopPropagation();
+    selectBox.onchange = () => {
+      if (selectBox.checked) selectedFindings.add(f.id);
+      else selectedFindings.delete(f.id);
+      document.dispatchEvent(new CustomEvent("vibelint:selection", { detail: Array.from(selectedFindings) }));
+    };
     const row = el(
       "tr",
       "finding",
+      el("td", "selectCell", selectBox),
       el("td", "", el("span", "pill " + f.severity, label(f.severity))),
       el("td", "", code(f.rule_id)),
       message,
@@ -2028,6 +2450,7 @@
   function tableHead() {
     const header = el("tr");
     const titles = [
+      t("Select", "انتخاب"),
       t("Severity", "شدت"),
       t("Rule", "قانون"),
       t("Finding", "شرح یافته"),
@@ -2133,11 +2556,13 @@
     return switcher;
   }
   function buildTopbar(switcher) {
-    const brand = box("brand", box("mark", icon("logo")), "VibeLint", code("v" + data.tool_version));
+    const wordmark = el("bdi", "brandWord", el("span", "brandVibe", "Vibe"), el("span", "brandLint", "Lint"));
+    wordmark.dir = "ltr";
+    const brand = box("brand", box("mark mark3d", vlBrandLogo3d(50)), wordmark, code("v" + data.tool_version));
     const printBtn = btn(
       "action print",
       () => window.print(),
-      icon("print"),
+      vlIcon3d("print", 20),
       el("span", "", t("Print / PDF", "چاپ / PDF")),
     );
     printBtn.setAttribute("aria-label", t("Print / PDF", "چاپ / PDF"));
@@ -2251,9 +2676,25 @@
       return [active, introduced];
     });
   }
+  function aiInScope(f) {
+    const p = path(f);
+    if (ui.aiProject) {
+      const target = projects.find(
+        (x) => (x.root || ".") === ui.aiProject || x.id === ui.aiProject || x.name === ui.aiProject,
+      );
+      if (!target) return false;
+      if ((projectRootFor(p) || ".") !== (target.root || ".")) return false;
+    }
+    if (ui.aiLanguage && aiLanguageFor(p) !== ui.aiLanguage) return false;
+    const mod = String(ui.aiModule || "").trim().replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+$/, "");
+    if (mod && mod !== "." && !(p === mod || p.startsWith(mod + "/"))) return false;
+    return true;
+  }
+  function aiScopedFindings(list) {
+    return list.filter(aiInScope);
+  }
   function aiSortedActive() {
-    return all
-      .filter(aiActive)
+    return aiScopedFindings(all.filter(aiActive))
       .slice()
       .sort((a, b) => {
         const intro = Number(b.status === "introduced") - Number(a.status === "introduced");
@@ -2376,7 +2817,7 @@
       rule: f.rule_id,
       severity: f.severity,
       confidence: f.confidence,
-      category: f.category || ruleCategoryForAi(f.rule_id),
+      category: f.category || categoryFor(f.rule_id),
       status: f.status,
       evidence,
     };
@@ -2384,12 +2825,7 @@
     if (measurements) out.measurements = measurements;
     return out;
   }
-  function ruleCategoryForAi(rule) {
-    if (rule === "DUP001") return "duplicates";
-    if (rule === "CPLX001") return "complexity";
-    if (rule === "DEP001" || rule === "DEP002") return "deps";
-    return "dead";
-  }
+
   const AI_LANGUAGE_SUFFIXES = [
     [".rs", "rust"],
     [".tsx", "tsx"],
@@ -2401,11 +2837,55 @@
     [".mjs", "javascript"],
     [".cjs", "javascript"],
     [".py", "python"],
+    [".pyi", "python"],
     [".go", "go"],
     [".java", "java"],
+    [".vue", "vue"],
+    [".svelte", "svelte"],
+    [".html", "html"],
+    [".htm", "html"],
+    [".css", "css"],
+    [".scss", "css"],
+    [".sass", "css"],
+    [".less", "css"],
+    [".sql", "sql"],
+    [".json", "json"],
+    [".jsonc", "json"],
+    [".yaml", "yaml"],
+    [".yml", "yaml"],
+    [".toml", "toml"],
+    [".xml", "xml"],
+    [".xsd", "xml"],
+    [".md", "markdown"],
+    [".markdown", "markdown"],
+    [".c", "c"],
+    [".h", "c"],
+    [".cpp", "cpp"],
+    [".cxx", "cpp"],
+    [".hh", "cpp"],
+    [".hxx", "cpp"],
+    [".phtml", "php"],
+    [".gemspec", "ruby"],
+    [".cc", "cpp"],
+    [".hpp", "cpp"],
+    [".cs", "csharp"],
+    [".php", "php"],
+    [".kt", "kotlin"],
+    [".kts", "kotlin"],
+    [".swift", "swift"],
+    [".rb", "ruby"],
+    [".dart", "dart"],
+    [".lua", "lua"],
+    [".scala", "scala"],
+    [".sh", "shell"],
+    [".bash", "shell"],
+    [".ps1", "powershell"],
   ];
   function aiLanguageFor(filePath) {
     const lower = String(filePath || "").toLowerCase();
+    const name = lower.split("/").pop() || "";
+    if (name === "dockerfile" || name.startsWith("dockerfile.")) return "dockerfile";
+    if (["makefile", "gnumakefile", "cmakelists.txt"].includes(name)) return "build";
     const found = AI_LANGUAGE_SUFFIXES.find(([suffix]) => lower.endsWith(suffix));
     return found ? found[1] : "text";
   }
@@ -2444,7 +2924,7 @@
     return { object: null, json: "", error: code, hint: "" };
   }
   function aiSummaryPayload(lang, mode) {
-    const obj = { mode, lang, counts: aiCounts(all) };
+    const obj = { mode, lang, counts: aiCounts(aiScopedFindings(all)) };
     return {
       object: obj,
       json: JSON.stringify(obj),
@@ -2468,14 +2948,46 @@
     );
   }
   function aiFindingsPayload(active, lang, mode) {
+    const scoped = aiScopedFindings(all);
+    const aggregated = [];
+    const seenDup = new Map();
+    for (const f of active) {
+      const payload = aiFindingPayload(f);
+      if (f.rule_id === "DUP001") {
+        const key = JSON.stringify(payload);
+        if (seenDup.has(key)) {
+          seenDup.get(key).count += 1;
+          continue;
+        }
+        const entry = { payload, count: 1 };
+        seenDup.set(key, entry);
+        aggregated.push(entry);
+      } else {
+        aggregated.push({ payload, count: 1 });
+      }
+      if (aggregated.length >= AI_MAX_FINDINGS) break;
+    }
+    for (const entry of aggregated) {
+      if (entry.count > 1 && entry.payload.evidence.length) {
+        const suffix = ` [aggregated: ${entry.count} identical duplicate findings]`;
+        entry.payload.evidence[0] = aiTruncate(entry.payload.evidence[0], 200 - suffix.length) + suffix;
+      }
+    }
     const obj = {
       level: "findings",
       lang,
       mode,
-      counts: aiCounts(all),
-      findings: active.slice(0, AI_MAX_FINDINGS).map(aiFindingPayload),
+      counts: aiCounts(scoped),
+      findings: aggregated.map((x) => x.payload),
     };
-    return aiWrapPayload(obj, aiFindingsHint(active.length));
+    const hint =
+      aggregated.length < active.length
+        ? t(
+            `Only ${num(aggregated.length)} grouped summaries of ${num(active.length)} active scoped findings are included. Evidence is redacted and truncated; no paths or source code are sent.`,
+            `فقط ${num(aggregated.length)} خلاصه از ${num(active.length)} یافتهٔ فعال در محدودهٔ انتخابی ارسال می‌شود. شواهد پاک‌سازی و کوتاه شده‌اند؛ مسیر و کد سورس ارسال نمی‌شود.`,
+          )
+        : aiFindingsHint(active.length);
+    return aiWrapPayload(obj, hint);
   }
   function aiNormalizeSnippet(raw) {
     const text = String(raw || "");
@@ -2609,25 +3121,19 @@
     return body;
   }
   function openAiContext(id, goal) {
-    if (!aiControls) return;
-    aiControls.setContext(id, goal);
-    const panel = $("ai-panel");
-    if (panel) {
-      panel.open = true;
-      panel.scrollIntoView({ block: "start" });
-    }
-    setTimeout(() => $("ai-snippet")?.focus({ preventScroll: true }), 60);
+    document.dispatchEvent(new CustomEvent("vibelint:open-ai", { detail: { id, goal } }));
   }
   function aiSection() {
-    const active = aiSortedActive();
+    let active = aiSortedActive();
+    const anyActive = all.some(aiActive);
     const wrap = identified(el("details", "aiPanel"), "ai-panel");
     wrap.append(el("summary", "", "✦  " + t("VibeLint AI · Optional online review", "وایب‌لینت AI · بررسی آنلاین اختیاری")));
-    if (!active.length) {
+    if (!anyActive) {
       wrap.append(el("p", "", t("No active findings to review.", "یافتهٔ فعالی برای بررسی وجود ندارد.")));
       aiControls = null;
       return wrap;
     }
-    if (!ui.aiFinding || !active.some((f) => f.id === ui.aiFinding)) ui.aiFinding = active[0].id;
+    if (!ui.aiFinding || !active.some((f) => f.id === ui.aiFinding)) ui.aiFinding = active[0]?.id || "";
     const intro = el(
       "p",
       "",
@@ -2679,6 +3185,32 @@
     );
     snippetInput.setAttribute("aria-label", t("Source snippet for context review", "قطعهٔ کد برای بررسی زمینه"));
     const field = (label, control) => el("label", "aiField", el("span", "", label), control);
+    const scopeFields = box("aiScopeFields");
+    const scopeProjectSel = identified(el("select"), "ai-scope-project");
+    scopeProjectSel.setAttribute("aria-label", t("AI project scope", "محدودهٔ پروژه برای AI"));
+    scopeProjectSel.add(new Option(t("All projects", "همهٔ پروژه‌ها"), "", false, !ui.aiProject));
+    for (const p of projects) {
+      const value = projectOptionValue(p);
+      scopeProjectSel.add(new Option(projectLabel(value), value, false, ui.aiProject === value));
+    }
+    const scopeLanguageSel = identified(el("select"), "ai-scope-language");
+    scopeLanguageSel.setAttribute("aria-label", t("AI language scope", "محدودهٔ زبان برای AI"));
+    scopeLanguageSel.add(new Option(t("All languages", "همهٔ زبان‌ها"), "", false, !ui.aiLanguage));
+    const scopeLanguages = [...new Set(all.filter(aiActive).map((f) => aiLanguageFor(path(f))))].sort();
+    for (const lang of scopeLanguages) {
+      scopeLanguageSel.add(new Option(language(lang), lang, false, ui.aiLanguage === lang));
+    }
+    const scopeModuleInput = identified(el("input"), "ai-scope-module");
+    scopeModuleInput.type = "text";
+    scopeModuleInput.dir = "ltr";
+    scopeModuleInput.placeholder = t("Module prefix, e.g. src/feature", "پیشوند ماژول، مثلاً src/feature");
+    scopeModuleInput.value = ui.aiModule;
+    scopeModuleInput.setAttribute("aria-label", t("AI module path prefix", "پیشوند مسیر ماژول برای AI"));
+    scopeFields.append(
+      field(t("Project scope", "محدودهٔ پروژه"), scopeProjectSel),
+      field(t("Language scope", "محدودهٔ زبان"), scopeLanguageSel),
+      field(t("Module prefix", "پیشوند ماژول"), scopeModuleInput),
+    );
     const contextFields = identified(box("aiContextFields"), "ai-context-fields");
     contextFields.append(
       field(t("Finding", "یافته"), findingSel),
@@ -2694,7 +3226,7 @@
         ),
       ),
     );
-    fields.append(field(t("Review level", "سطح بررسی"), modeSel), contextFields);
+    fields.append(scopeFields, field(t("Review level", "سطح بررسی"), modeSel), contextFields);
     const preview = identified(el("pre"), "ai-preview");
     preview.dir = "ltr";
     const hint = identified(box("aiHint"), "ai-hint");
@@ -2715,8 +3247,29 @@
     const result = identified(box("aiResult"), "ai-result");
     result.setAttribute("role", "status");
     result.setAttribute("aria-live", "polite");
-    const lockable = [modeSel, findingSel, goalSel, startInput, snippetInput];
+    const lockable = [scopeProjectSel, scopeLanguageSel, scopeModuleInput, modeSel, findingSel, goalSel, startInput, snippetInput];
     let built = { object: null, json: "", error: "", hint: "" };
+
+    function refreshScopedFindings() {
+      active = aiSortedActive();
+      if (!ui.aiFinding || !active.some((f) => f.id === ui.aiFinding)) ui.aiFinding = active[0]?.id || "";
+      findingSel.replaceChildren();
+      for (const f of active) {
+        const label = `${f.rule_id} · ${loc(f.location)} · ${aiTruncate(describe(f), 70)}`;
+        findingSel.add(new Option(label, f.id, false, ui.aiFinding === f.id));
+      }
+      findingSel.value = ui.aiFinding;
+    }
+    function applyScope() {
+      ui.aiProject = scopeProjectSel.value;
+      ui.aiLanguage = scopeLanguageSel.value;
+      ui.aiModule = scopeModuleInput.value;
+      refreshScopedFindings();
+      payloadChanged(true);
+    }
+    scopeProjectSel.onchange = applyScope;
+    scopeLanguageSel.onchange = applyScope;
+    scopeModuleInput.onchange = applyScope;
 
     function clearResult() {
       result.replaceChildren();
@@ -2917,7 +3470,7 @@
     }
     modeSel.onchange = () => {
       ui.aiMode = modeSel.value;
-      if (ui.aiMode === "context" && !active.some((f) => f.id === ui.aiFinding)) ui.aiFinding = active[0].id;
+      if (ui.aiMode === "context" && !active.some((f) => f.id === ui.aiFinding)) ui.aiFinding = active[0]?.id || "";
       findingSel.value = ui.aiFinding;
       payloadChanged(false);
     };
@@ -2935,6 +3488,13 @@
     aiControls = {
       setContext(id, goal) {
         if (aiState.loading) return;
+        ui.aiProject = "";
+        ui.aiLanguage = "";
+        ui.aiModule = "";
+        scopeProjectSel.value = "";
+        scopeLanguageSel.value = "";
+        scopeModuleInput.value = "";
+        refreshScopedFindings();
         ui.aiMode = "context";
         ui.aiFinding = id;
         ui.aiGoal = goal;
@@ -2960,11 +3520,11 @@
   }
   function buildNav(brand) {
     const nav = el("nav", "jump");
-    for (const [key, caption, target] of [
-      ["grid", t("Overview", "نمای کلی"), "top"],
-      ["bars", t("Health", "سلامت"), "health"],
-      ["files", t("Cards", "کارت‌ها"), "studio"],
-      ["list", t("Findings", "یافته‌ها"), "findings"],
+    for (const [key, caption, target, k3d] of [
+      ["grid", t("Overview", "نمای کلی"), "top", "grid"],
+      ["bars", t("Health", "سلامت"), "health", "health"],
+      ["files", t("Cards", "کارت‌ها"), "studio", "share"],
+      ["list", t("Findings", "یافته‌ها"), "findings", "list"],
     ]) {
       const link = btn(
         "navlink",
@@ -2972,7 +3532,7 @@
           if (target === "top") window.scrollTo(0, 0);
           else $(target)?.scrollIntoView();
         },
-        icon(key),
+        vlIcon3d(k3d, 20),
         caption,
       );
       link.dataset.target = target;
@@ -3017,6 +3577,216 @@
     }
     return warn;
   }
+  function projectHealthLabel(p) {
+    const h = p.health;
+    if (!h || h.score == null) return t("n/a", "نامشخص");
+    return `${num(h.score)}/100 · ${h.grade || "?"}`;
+  }
+  function projectsSection() {
+    const panel = identified(el("section", "panel projectsPanel"), "projects");
+    const heading = box(
+      "heading",
+      el(
+        "h2",
+        "",
+        vlIcon3d("grid", 30),
+        t("Projects", "پروژه‌ها"),
+        el("span", "count", num(projects.length)),
+      ),
+    );
+    panel.append(heading);
+    panel.append(
+      el(
+        "p",
+        "muted panelNote",
+        t(
+          "Findings, duplicate groups and health scores are scoped per detected project. The aggregate score above is the repository score.",
+          "یافته‌ها، گروه‌های تکراری و امتیاز سلامت برای هر پروژهٔ شناسایی‌شده جدا محاسبه می‌شوند. امتیاز بالا، امتیاز کل مخزن است.",
+        ),
+      ),
+    );
+    const list = box("projectList");
+    function paintProjects() {
+      list.replaceChildren();
+      for (const p of projects.slice(0, projectLimit)) {
+        const h = p.health || {};
+        const statusKey = h.status || "insufficient";
+        const statusLabel =
+          statusKey === "partial"
+            ? t("provisional", "موقت")
+            : statusKey === "scored"
+              ? t("scored", "امتیازدار")
+              : t("insufficient data", "دادهٔ ناکافی");
+        const ecosystems = (p.ecosystems || []).join(", ");
+        const metaParts = [
+          p.root ? p.root : ".",
+          ecosystems || t("no manifest", "بدون مانیفست"),
+          `${num(p.files)} ${t("files", "فایل")}`,
+          `${num(p.findings)} ${t("findings", "یافته")}`,
+        ];
+        if (p.generated_files) {
+          metaParts.push(`${num(p.generated_files)} ${t("generated", "تولیدشده")}`);
+        }
+        const view = btn(
+          "action",
+          () => {
+            filters = { ...filters, project: projectOptionValue(p) };
+            page = 1;
+            render();
+            $("findings")?.scrollIntoView({ block: "start" });
+          },
+          t("View findings", "نمایش یافته‌ها"),
+        );
+        view.setAttribute(
+          "aria-label",
+          t("Show findings for ", "نمایش یافته‌های ") + (p.name || p.root || "."),
+        );
+        list.append(
+          box(
+            "projectCard",
+            box(
+              "projectHead",
+              el("b", "", p.name || p.root || "."),
+              code(p.root || "."),
+            ),
+            el("p", "muted", metaParts.join(" · ")),
+            box(
+              "projectStats",
+              el("span", "projectScore " + statusKey, `${t("Health", "سلامت")}: ${projectHealthLabel(p)} (${statusLabel})`),
+              view,
+            ),
+          ),
+        );
+      }
+      if (projects.length > projectLimit) {
+        list.append(
+          btn(
+            "action moreProjects",
+            () => {
+              projectLimit += 60;
+              paintProjects();
+            },
+            t("Show more projects", "نمایش پروژه‌های بیشتر"),
+          ),
+        );
+      }
+    }
+    paintProjects();
+    panel.append(list);
+    return panel;
+  }
+  function bytesLabel(n) {
+    const v = Number(n) || 0;
+    if (v >= 1024 * 1024) return `${fmt(v / (1024 * 1024), 1)} MiB`;
+    if (v >= 1024) return `${fmt(v / 1024, 1)} KiB`;
+    return `${num(v)} B`;
+  }
+  function coverageSection() {
+    const panel = identified(el("section", "panel coveragePanel"), "coverage");
+    const heading = box(
+      "heading",
+      el(
+        "h2",
+        "",
+        vlIcon3d("files", 30),
+        t("Coverage and inputs", "پوشش و ورودی‌ها"),
+      ),
+    );
+    panel.append(heading);
+    const cards = box("covStats");
+    const ratio = scanStats ? scanStats.analysis_coverage_ratio : null;
+    const items = [
+      [t("Analyzed", "تحلیل‌شده"), num(c.analyzed), "ok"],
+      [t("Skipped", "ردشده"), num(c.excluded), "skip"],
+      [t("Failed", "ناموفق"), num(c.failed), c.failed ? "bad" : ""],
+    ];
+    if (ratio != null) {
+      items.push([t("Actual coverage", "پوشش واقعی"), `${fmt(ratio * 100, 1)}%`, ratio < 0.5 ? "bad" : "ok"]);
+    }
+    for (const [name, value, tone] of items) {
+      cards.append(
+        box("covCard " + tone, el("span", "muted", name), el("strong", "", value)),
+      );
+    }
+    panel.append(cards);
+    const langNames = Object.keys(c.languages || {}).sort();
+    if (langNames.length) {
+      const langs = box("covLangs");
+      langs.append(el("span", "muted", t("Languages analyzed:", "زبان‌های تحلیل‌شده:")));
+      for (const key of langNames) {
+        langs.append(el("span", "langTag", `${language(key)} ${num(c.languages[key])}`));
+      }
+      panel.append(langs);
+    }
+    if (generatedSummary) {
+      const g = generatedSummary;
+      panel.append(
+        el(
+          "p",
+          "covLine",
+          `${t("Generated mode", "حالت کد تولیدشده")}: ${g.mode} · ` +
+            `${t("authored", "نوشته‌شده")} ${num(g.authored)} · ` +
+            `${t("generated", "تولیدشده")} ${num(g.generated)} · ` +
+            `${t("minified", "فشرده")} ${num(g.minified)} · ` +
+            `${t("bundled", "بسته‌بندی‌شده")} ${num(g.bundled)} · ` +
+            `${t("third-party", "شخص ثالث")} ${num(g.third_party)}` +
+            (g.separate_findings_tagged
+              ? ` · ${num(g.separate_findings_tagged)} ${t("findings tagged as generated-separate", "یافته با برچسب تولیدشده")}`
+              : ""),
+        ),
+      );
+    }
+    if (scanStats) {
+      panel.append(
+        el(
+          "p",
+          "covLine muted",
+          `${t("Streaming batches", "دسته‌های پردازش")}: ${num(scanStats.batches)} · ` +
+            `${t("source bytes loaded", "بایت منبع بارگذاری‌شده")}: ${bytesLabel(scanStats.source_bytes_loaded)} · ` +
+            `${t("batch budget", "سقف حافظهٔ هر دسته")}: ${bytesLabel(scanStats.memory_budget_bytes)}`,
+        ),
+      );
+    }
+    const skipped = c.unsupported || [];
+    if (skipped.length || diagnostics.length) {
+      const details = el(
+        "details",
+        c.failed ? "warn failure rawDetails" : "warn rawDetails",
+        el(
+          "summary",
+          "",
+          `${t("Skipped, unsupported and unanalyzed paths", "مسیرهای ردشده، پشتیبانی‌نشده و تحلیل‌نشده")} (${num(skipped.length + diagnostics.length)})`,
+        ),
+      );
+      details.open = !!c.failed;
+      let shown = 0;
+      for (const d of diagnostics) {
+        details.append(
+          box("raw", [d.path, d.code, diagnosticText(d)].filter(Boolean).join(" · ")),
+        );
+        shown += 1;
+      }
+      for (const d of skipped) {
+        if (shown >= 150) break;
+        details.append(box("raw", [d.path, diagnosticText(d)].filter(Boolean).join(" · ")));
+        shown += 1;
+      }
+      if (skipped.length + diagnostics.length > shown) {
+        details.append(
+          el(
+            "p",
+            "muted",
+            t(
+              `Showing the first ${num(shown)} entries; the JSON report contains all ${num(skipped.length + diagnostics.length)}.`,
+              `فقط ${num(shown)} مورد نخست نمایش داده شده است؛ گزارش JSON همهٔ ${num(skipped.length + diagnostics.length)} مورد را دارد.`,
+            ),
+          ),
+        );
+      }
+      panel.append(details);
+    }
+    return panel;
+  }
   function buildFindingsPanel() {
     const counts = identified(el("span", "count"), "counts");
     counts.setAttribute("aria-live", "polite");
@@ -3024,7 +3794,7 @@
       "sort",
       t("Sort", "مرتب‌سازی"),
       [
-        ["default", t("Default order", "ترتیب پیش‌فرض")],
+        ["default", t("Priority (worst first)", "اولویت (شدیدترین تا کم)")],
         ["severity", t("Severity first", "براساس شدت")],
         ["file", t("File path", "براساس مسیر")],
         ["rule", t("Rule ID", "براساس قانون")],
@@ -3047,7 +3817,7 @@
     );
     const heading = box(
       "heading",
-      el("h2", "", icon("list"), t("Findings", "یافته‌ها"), counts),
+      el("h2", "", vlIcon3d("list", 30), t("Findings", "یافته‌ها"), counts),
       box("actions", order, exportBtn),
     );
     const panel = identified(el("section", "panel", heading, search()), "findings");
@@ -3085,7 +3855,8 @@
       if (c.failed) main.append(warn);
       else hero.after(warn);
     }
-    main.append(healthSection(), aiSection(), studioSection(), roastSection());
+    if (projects.length) main.append(projectsSection());
+    main.append(healthSection(), coverageSection(), aiSection(), studioSection(), roastSection());
     if (all.length && health && health.status !== "insufficient") main.append(charts());
     const notice = main.querySelector(".warn:not(.failure)");
     if (notice) main.append(notice);

@@ -45,7 +45,7 @@ fn help_and_version_exit_zero() {
 
     let o = run(&["--version"]);
     assert_eq!(code(&o), 0);
-    assert!(stdout(&o).contains("vibelint 0.3.0"), "{}", stdout(&o));
+    assert!(stdout(&o).contains("vibelint 0.4.0"), "{}", stdout(&o));
 
     // Subcommand help also works.
     let o = run(&["scan", "--help"]);
@@ -384,7 +384,7 @@ fn all_formats_render_one_consistent_model() {
         if fmt == "json" {
             let v = json(&o);
             assert_eq!(v["schema_version"], "1.0");
-            assert_eq!(v["tool_version"], "0.3.0");
+            assert_eq!(v["tool_version"], "0.4.0");
             assert_eq!(v["mode"], "scan");
             assert!(v["base_revision"].is_null());
             assert!(v["findings"].as_array().unwrap().len() == 1);

@@ -4,6 +4,83 @@ All notable changes to VibeLint are documented in this file. The format follows 
 and the project uses semantic versioning for its CLI, JSON schema, rule IDs and health score
 algorithm (`health.algorithm_version`).
 
+## [0.4.0] - 2026-12-23
+
+### Review corrections
+
+- Protect chat previews and local history, enforce the serialized request budget, and report interrupted streams and provider limits.
+- Restore optional desktop history and folder/archive comparisons. Sort diff results by severity before change status.
+- Upgrade the ZIP reader to 9.10.1 in both lockfiles. Retain the existing streaming and path checks.
+- Restore complete readiness scanning for large text files and test synthetic credentials without embedding whole example tokens.
+
+
+### Completion pass before public release
+
+#### Added
+
+- **VibeLint AI chat workspace**: dashboard chat interface replacing the level-select menu, six quick action cards (smart analysis, fix, prompt, performance, security, quality), free-form questions, multi-turn conversation memory, true SSE streaming through the gateway `/v1/review` chat level, safe Markdown rendering, syntax-highlighted code blocks, copy answer/code, stop, regenerate, optional report-scoped local history, export conversation JSON, automatic context selection, advanced Project/Language/Module/limit settings and exact payload preview with explicit consent for every send.
+- **Gateway chat level**: strict `chat` payload validation (messages, action, counts, findings, snippets, stream), provider streaming SSE relay (`data: {"delta":...}` and final `done`), reasoning-tag stripping across chunks, backup fallback before the first byte, sensitive-text checks, and no fixed response deadline or output-token cap.
+- **Smart, full and custom scan scope**: `--scan-mode smart|full|custom`, `--include GLOB`, `--language LANG`, `--ignore SELECTOR`, config keys `scan_mode`, `include`, `languages`, `ignore`, report `scope` summary with visible groups and excluded paths, desktop smart default, dashboard scope panel with include-command builder. Smart mode separates tests, fixtures, benchmarks, samples, generated HTML reports and third-party trees from the main score without lowering coverage or marking scores partial. Scope and ignore settings participate in cache keys.
+- **Findings workflow**: confidence and issue/quality badges, advanced filters (confidence and finding kind), multi-select checkboxes with selection bar, bounded code snippets keyed by finding id (`report.snippets`) attached from local files within a 160 KB / 120 finding cap, and finding AI actions that open the chat with the selected finding.
+- **Snapshot comparison without Git**: `vibelint compare BASE CURRENT` for folders, archives or a mix, with before/after health and category counts, new/fixed/remaining findings using line-independent matching, added/removed/changed file lists from content hashes, deterministic impact summary and HTML dashboard comparison panel. Archive workspaces clean up on every path.
+- **Release readiness**: `vibelint readiness PATH [--advisory-db FILE] [--format text|json|markdown|html]` with weighted checks for documentation, license, ignore/.env configuration, dependencies and lockfiles, secrets, release hygiene, optional local advisory matching, tests and smart-scope code health. Blocked reports exit 1.
+- **Language adapters**: tree-sitter AST complexity and duplicate-body adapters for Kotlin, Swift, Dart, Lua, Scala, Shell and PowerShell join C, C++, C#, PHP and Ruby. These twelve syntax adapters do not claim dead-code or dependency inference. Framework convention detection (`framework.rs`) adds Next.js pages/app routes, SvelteKit, Remix, Nuxt and common SPA bootstrap entries as reachability roots; projects report detected `frameworks`.
+- **Progress and desktop**: live throughput/ETA via progress events (kept out of serialized reports so output stays deterministic); desktop scan mode/include/memory/threads controls, recent analyses and real health trend from bounded local `history.json`, dark theme, health score in the result summary, and a `scan_history` Tauri command.
+- **Dashboard additions**: dark mode, recent report history and real SVG health trend in local storage (when available), language share bar and legend, referenced file tree (1500 paths, full-path filter), comparison panel, scope panel, print-to-PDF styling with reduced whitespace, and summary Markdown + full JSON downloads.
+- **Tests**: `tests/new_features.rs` (seven end-to-end tests for scope/full/custom modes, ignore selectors, folder/ZIP comparison parity, readiness with secret/advisory matches, twelve language adapters, framework entry roots and scope cache keys), `scripts/web-tests/chat.mjs` (Playwright checks for chat preview/consent, streaming, markdown/code, copy, stop, regenerate, errors, context redaction, persistence, selection, RTL, mobile 360px, dark mode, comparison panel and offline `file://`), four gateway chat tests (30 total), and expanded desktop Playwright checks for mode/memory/threads/history/trend/theme/ETA.
+
+#### Changed
+
+- `Report` adds optional additive `scope`, `comparison` and `snippets`; `Mode` adds `"compare"`; `projects[]` adds optional `frameworks`. The JSON schema documents all additions. Live throughput/ETA stays on progress events instead of serialized report counters so report bytes remain deterministic across runs and thread counts. Existing scan/diff consumers stay compatible.
+- CLI help, README/README.fa, `docs/ai.md`, `docs/desktop.md`, `docs/archives.md`, `docs/languages.md`, `LANGUAGE_SUPPORT.md`, `SECURITY_REVIEW.md`, `ACCURACY_REPORT.md`, `ARCHITECTURE_AUDIT.md`, `IMPLEMENTATION_STATUS.md` and release notes describe the completion pass and honest limits.
+- New dependencies: `tree-sitter-kotlin-ng`, `tree-sitter-swift`, `tree-sitter-dart`, `tree-sitter-lua`, `tree-sitter-scala`, `tree-sitter-bash`, `tree-sitter-powershell`, `regex`; desktop adds `serde_json`.
+
+### Fixed
+
+- Files with only inventory support remain excluded from repository and project analysis counts. Reports still list the paths and reasons; the twelve syntax-adapter languages are analyzed rather than inventoried.
+- Desktop archive selection omits RAR from the supported filter. The scan and cancel buttons stay visible. Archive size presets apply to preview and extraction.
+- Release uploads accept both GNU binary and text checksum markers while checking the exact digest and filename.
+
+### Added
+
+- Per-file syntax caching for CLI and desktop scans, including tree-sitter, Rust and JS/TS parsers. Resolution and rules always run again after a report cache miss.
+
+- **Direct archive inputs (CLI, MCP, desktop)**: `vibelint scan ARCHIVE` accepts ZIP/ZIP64, TAR, TAR.GZ/TGZ, TAR.XZ, TAR.BZ2, TAR.ZST, GZIP and 7Z detected by signature. RAR is detected and rejected explicitly. Secure extraction uses a private temporary workspace, path normalization and Windows reserved-name checks, symlink/hardlink/special-entry skipping, encryption rejection, duplicate first-wins handling (including a raw ZIP central-directory filter that prevents later duplicates from replacing earlier entries), nested-archive depth control, single-root unwrapping and streaming budgets for entries, per-entry bytes, total bytes, expansion ratio, path length and 7z decoder memory. Limits are operator-controlled only through `--archive-*` flags and `VIBELINT_ARCHIVE_*` environment variables; `vibelint.toml` cannot relax them. Archive metadata and skipped entries are reported with original relative paths; temporary paths never enter reports. Docs: `docs/archives.md`.
+- **Large-scale streaming scan path**: metadata-only parallel discovery, parallel batch reads/classification/parsing with a configurable memory budget (`--memory-mb`, default 64 MiB) and a fixed 256-file batch cap so JSON reports remain byte-identical across `--threads`, batch progress/cancellation hooks and per-file panic/read-error isolation. `scan_stats` records batch counts, loaded bytes, budget, coverage ratio and failed ratio.
+- **Persistent content-addressed report cache**: whole-report cache keyed by tool/schema version, settings fingerprint, category filter, memory budget, root name, discovery metadata and parallel streaming content hashes, with envelope validation, corrupt-entry miss behavior, atomic writes and entry/byte pruning. Controlled by `--no-cache`, `--cache-dir`, `VIBELINT_CACHE_DIR`, `VIBELINT_NO_CACHE`, `VIBELINT_CACHE_MAX_MB` and `VIBELINT_CACHE_MAX_ENTRIES`.
+- **Monorepo and project model**: project roots detected from Cargo, package.json plus pnpm/turbo/nx workspace files, Go modules/workspaces, Python, Maven/Gradle, Composer, .NET, CMake, Dart, Ruby and Swift manifests. `DUP001` groups are scoped per project to prevent cross-project false duplicates; `projects[]` carries per-project files, lines, languages, manifests, ecosystems, findings, generated counts and an independent `health` score while top-level `health` stays aggregate. Manifest names (package.json, Cargo.toml, pyproject.toml, composer.json, pubspec.yaml) are extracted for display.
+- **Generated/minified source classification and modes**: filename, directory, marker, source-map, bundle-marker, line-length and whitespace heuristics classify authored, generated, minified, bundled and third-party files. `generated_mode = "exclude" | "separate" | "include"` (CLI `--generated-mode`) replaces unconditional skipping of `dist`, `build`, `vendor`, `target`, `coverage` and similar directories; `separate` tags findings with `source-class` evidence and keeps them out of health, and `generated_summary` summarizes counts and lines by class.
+- **Coverage-aware health gating**: `health.inputs.coverage_ratio` and `failed_ratio`; fewer than 50% analyzed among discovered non-VCS files marks the score `partial` (provisional, capped at 94) with a Low coverage note. VCS metadata is no longer counted as excluded project files. Per-project health uses the same rules and coverage gating.
+- **Broader language and format support**: inline JavaScript/TypeScript extraction from Vue, Svelte and HTML script blocks with masks that preserve original line/column positions; real JSON and TOML syntax validation; bounded XML tag-balance, CSS/SCSS delimiter, YAML tab-indentation and inventory checks for Markdown, SQL, Dockerfile and build metadata. Tree-sitter checks named functions for complexity and duplicate bodies in C, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Lua, Scala, Shell and PowerShell (the last seven were added in the completion pass; they do not claim dead-code or dependency inference). UTF-16 LE/BE with or without BOM decoding alongside UTF-8 and UTF-8 BOM. Honest matrix in `LANGUAGE_SUPPORT.md`.
+- **Dashboard upgrades**: project overview cards with independent scores, a project filter, a coverage and inputs panel (analyzed/skipped/failed, actual coverage, language counts, generated summary, streaming stats, bounded skip/diagnostic details), `source-class` badges on findings, and local-only Project/Language/Module controls in the optional AI chat workspace. Bounded rendering limits: 40 findings per page, 60 projects initially (Show more in 60s), 150 coverage entries, 1500 file-tree paths, and 12 findings plus 3 snippets per chat request.
+- **AI scoping and aggregation**: `--ai-project`, `--ai-language` and `--ai-module` local-only filters (traversal/absolute paths rejected, scope flags require `--ai`); scoped summary counts and prioritized findings; identical sanitized `DUP001` payloads aggregated with an explicit count; scope text appears only in the local preview and never in the wire payload. Preview, explicit consent, redaction, gateway schemas, server-side provider settings and quotas are unchanged; no fixed 45-second deadline or fixed model output-token limit was added. Dashboard AI panel mirrors project/language/module scoping.
+- **Desktop 0.4.0 workflow**: Tauri commands `choose_folder`, `choose_archive` (`pick_file` with archive filters plus All Files fallback), `inspect_target`, `analyze_target`, `cancel_scan`, `reopen`; explicit **Open Folder** / **Open Archive** / **Drag & Drop** UI in English and Persian; preview metadata from signature inspection; real progress phases and cancel button; single active job; atomic report output preserving the previous report on error, empty or cancel; private workspace cleanup; bilingual stable error codes for every archive error. Updated desktop integration and mocked Playwright frontend tests.
+- **New reports and docs**: `ARCHITECTURE_AUDIT.md`, `PERFORMANCE_REPORT.md`, `ACCURACY_REPORT.md`, `SECURITY_REVIEW.md`, `LANGUAGE_SUPPORT.md`, `IMPLEMENTATION_STATUS.md`, `docs/archives.md`, `docs/languages.md`, `docs/release-v0.4.0.md`; updated README/README.fa, CHANGELOG, health-score, AI and desktop docs, JSON schema, website copy and version references.
+- **Tests**: `tests/archives.rs` (16 tests across formats, signature detection, ZIP64, traversal, links/special files, duplicates, encryption, corruption, limits, ratio bombs, nesting, Persian/Unicode long paths, cleanup, cancellation), `tests/languages_monorepo.rs` (monorepo boundaries/health, generated modes, embedded scripts and structural formats, UTF-16 encodings, thread determinism, cache hit/invalidation, low-coverage gating), `tests/ai_scope.rs`, MCP archive test, expanded `tests/desktop.rs`, AI scope/aggregation unit tests and rewritten desktop Playwright checks.
+
+### Changed
+
+- Tool and desktop versions bumped to `0.4.0` in Cargo manifests, lockfiles, Tauri config, documentation examples and CLI tests. `schema_version` stays `"1.0"` and `health.algorithm_version` stays `"1.0"`.
+- JSON report adds optional additive fields `projects`, `generated_summary`, `scan_stats` (later extended with `scope`, `comparison`, `snippets` and `projects[].frameworks`) and optional health input ratios `coverage_ratio`/`failed_ratio`; the JSON Schema documents them. `coverage.languages` now includes `vue`, `svelte`, `html`, structural format labels and the twelve syntax adapters. Inventory-only files are excluded with reasons.
+- CLI scan uses the streaming plan/cache path and accepts archive paths; archive scans may write `-o/--card/--badge` outside the private extraction root while directory scans keep the inside-root rule. MCP `vibelint_scan` uses the streaming path and content-stamp key, accepts archives inside the fixed root and returns `archive-no-git` for archive diff.
+- `vibelint.toml` receives the optional `generated_mode` key; unknown keys remain rejected. `scan` help, `docs/health-score.md`, README and FAQ copy describe coverage gating and project scores.
+- Discovery is split into metadata-only candidate discovery and pure per-file loading shared by eager and streaming paths, yielding identical coverage, diagnostics and finding objects.
+- Dependency additions: `tempfile`, `tar`, `flate2`, `bzip2`, `xz2`, `zstd`, `zip 9.10.1`, `sevenz-rust2 0.28.0`, `encoding_rs`; desktop gains `tokio-util` for the shared cancellation token. All are compiled into the binaries; no runtime extraction tools are required.
+- Development builds set `debug = 0` for the `vibelint` package to keep link memory bounded; release profile remains unchanged.
+
+### Fixed
+
+- Duplicate ZIP entries can no longer let a later entry replace an earlier one in the ZIP reader; first occurrence wins and later duplicates are reported as skipped.
+- Archive skipped-entry paths are rebased after single top-level archive roots are unwrapped, so diagnostics use project-relative names.
+- Content-based minified detection no longer flags ordinary files with one long import line; thresholds now require dense whitespace/line profiles.
+- `record_skips` no longer counts `.git`/`.hg`/`.svn` metadata as excluded project files, preventing false low-coverage provisional scores on every Git repository.
+- An over-broad ratio allowance was removed from the actual-bytes expansion check so compression-ratio limits take effect on real payloads; stream allowance is bounded to 16 MiB for decoder/container overhead.
+- `Cargo.lock` version metadata, desktop Tauri version and schema docs now match 0.4.0.
+
+### Security
+
+- See `SECURITY_REVIEW.md` for archive threat controls, cache validation, MCP root confinement, AI scope privacy, desktop CSP/error handling and residual risks (native interactive desktop verification status, retained parsed facts, eager diff base, Latin-1 not supported, ZIP64 duplicate >4 GiB not exercised).
+
 ## [0.3.0] - 2026-12-19
 
 ### Added

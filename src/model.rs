@@ -2,11 +2,11 @@
 //! edges, findings and the report contract.
 
 use crate::text::Position;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// Source languages analyzed by v0.2.0.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Language {
     Rust,
@@ -17,6 +17,25 @@ pub enum Language {
     Python,
     Go,
     Java,
+    C,
+    Cpp,
+    Csharp,
+    Php,
+    Ruby,
+    Kotlin,
+    Swift,
+    Dart,
+    Lua,
+    Scala,
+    Shell,
+    PowerShell,
+
+    /// Inline script extracted from a Vue single-file component.
+    Vue,
+    /// Inline script extracted from a Svelte component.
+    Svelte,
+    /// Inline script extracted from an HTML document.
+    Html,
 }
 
 impl Language {
@@ -30,6 +49,22 @@ impl Language {
             Language::Python => "python",
             Language::Go => "go",
             Language::Java => "java",
+            Language::C => "c",
+            Language::Cpp => "cpp",
+            Language::Csharp => "csharp",
+            Language::Php => "php",
+            Language::Ruby => "ruby",
+            Language::Kotlin => "kotlin",
+            Language::Swift => "swift",
+            Language::Dart => "dart",
+            Language::Lua => "lua",
+            Language::Scala => "scala",
+            Language::Shell => "shell",
+            Language::PowerShell => "powershell",
+
+            Language::Vue => "vue",
+            Language::Svelte => "svelte",
+            Language::Html => "html",
         }
     }
 
@@ -41,21 +76,28 @@ impl Language {
             Language::Python => "python",
             Language::Go => "go",
             Language::Java => "java",
-            _ => "js-ts",
+            _ if self.is_js_ts() => "js-ts",
+            _ => self.as_str(),
         }
     }
 
     pub fn is_js_ts(self) -> bool {
         matches!(
             self,
-            Language::JavaScript | Language::TypeScript | Language::Jsx | Language::Tsx
+            Language::JavaScript
+                | Language::TypeScript
+                | Language::Jsx
+                | Language::Tsx
+                | Language::Vue
+                | Language::Svelte
+                | Language::Html
         )
     }
 }
 
 /// Severity and confidence levels. They measure different things: severity is
 /// how much the issue matters, confidence is how certain the evidence is.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Level {
     Low,
@@ -80,7 +122,7 @@ impl Level {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Category {
     Dead,
@@ -109,7 +151,7 @@ impl Category {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Status {
     Introduced,
@@ -131,7 +173,7 @@ impl Status {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Side {
     Base,
@@ -147,15 +189,16 @@ impl Side {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Mode {
     Scan,
     Diff,
+    Compare,
 }
 
 /// Root-relative, slash-separated path with an explicit side.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct Location {
     pub path: String,
     pub side: Side,
@@ -182,7 +225,7 @@ impl Location {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct EvidenceItem {
     pub kind: String,
     pub detail: String,
@@ -197,7 +240,7 @@ impl EvidenceItem {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Finding {
     pub id: String,
     pub rule_id: String,
@@ -282,7 +325,7 @@ pub fn status_rank(s: Status) -> u8 {
 // ---------------------------------------------------------------------------
 
 /// What a local import refers to.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
 pub enum ImportTarget {
     /// A module file in the project (root-relative path; relative or alias-resolved).
     Local(String),
@@ -294,7 +337,7 @@ pub enum ImportTarget {
 }
 
 /// A single import, re-export, dynamic import or require edge from a module.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct ImportEdge {
     pub specifier: String,
     pub target: ImportTarget,
@@ -308,14 +351,14 @@ pub struct ImportEdge {
 }
 
 /// How a module symbol is exported.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
 pub enum ExportKind {
     Named,
     Default,
 }
 
 /// A symbol exported by a module.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct ExportEntry {
     pub name: String,
     pub kind: ExportKind,
@@ -323,7 +366,7 @@ pub struct ExportEntry {
 }
 
 /// A named binding imported from a module.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct Binding {
     /// Name in the exporting module (`default` for default imports).
     pub imported: String,
@@ -333,7 +376,7 @@ pub struct Binding {
 }
 
 /// A function-like definition in a source file.
-#[derive(Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 pub struct FunctionFact {
     /// Function name (`<anonymous>` for unnamed function expressions).
     pub name: String,
@@ -346,7 +389,7 @@ pub struct FunctionFact {
     pub clone: Option<CloneEntry>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 pub struct CloneEntry {
     /// Hash of the canonical token sequence (hex).
     pub hash: String,
@@ -370,7 +413,7 @@ impl CloneEntry {
 
 /// An unresolved reference inside a module that could not be resolved to a
 /// local symbol (reported explicitly, never silently dropped).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct UnknownRef {
     pub name: String,
     pub line: u32,
@@ -379,7 +422,7 @@ pub struct UnknownRef {
 }
 
 /// Facts emitted by a language adapter for one file. Everything here is owned.
-#[derive(Debug, Clone, Default)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Default)]
 pub struct ModuleFacts {
     pub path: String,
     pub language: Option<Language>,
@@ -391,7 +434,7 @@ pub struct ModuleFacts {
 }
 
 /// A module-level (or class/package-level) name that may be exported.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct ExportFact {
     pub name: String,
     pub line: u32,
@@ -400,7 +443,7 @@ pub struct ExportFact {
 
 /// A callable or method declared in a Python/Go/Java file, with the syntax
 /// facts needed by the DEAD002, DEP001 and CPLX001 rules.
-#[derive(Debug, Clone, Default)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Default)]
 pub struct CallableDef {
     /// Simple name (`foo`, `(T).method`, `Type.method`, or a constructor name).
     pub name: String,
@@ -436,7 +479,7 @@ pub struct CallableDef {
 }
 
 /// A candidate import edge for the Python/Go/Java liveness and cycle graph.
-#[derive(Debug, Clone, Default)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Default)]
 pub struct ModuleEdge {
     /// Raw specifier: Python module name or relative prefix, Go import path,
     /// Java fully qualified name or package with `.*`.
@@ -461,7 +504,7 @@ pub struct ModuleEdge {
 // Report contract
 // ---------------------------------------------------------------------------
 
-#[derive(Debug, Clone, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Coverage {
     /// Files that were parsed and analyzed.
     pub analyzed: u32,
@@ -475,13 +518,13 @@ pub struct Coverage {
     pub unsupported: Vec<CoverageReason>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CoverageReason {
     pub path: String,
     pub reason: String,
 }
 
-#[derive(Debug, Clone, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Summary {
     /// Findings that were produced before category filtering.
     pub total: u32,
@@ -494,14 +537,14 @@ pub struct Summary {
     pub by_severity: BTreeMap<String, u32>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum SeverityKind {
     Warning,
     Error,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Diagnostic {
     /// `warning` (normal) or `error` (fatal / partial-analysis reason).
     pub level: SeverityKind,
@@ -534,8 +577,60 @@ impl Diagnostic {
     }
 }
 
+/// Counts and logical lines by source class, plus generated-separate tagging.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct GeneratedSummary {
+    pub mode: String,
+    pub authored: u32,
+    pub generated: u32,
+    pub minified: u32,
+    pub bundled: u32,
+    pub third_party: u32,
+    pub authored_lines: u64,
+    pub generated_lines: u64,
+    pub minified_lines: u64,
+    pub bundled_lines: u64,
+    pub third_party_lines: u64,
+    pub separate_findings_tagged: u32,
+}
+
+/// Deterministic performance and coverage counters for a streaming scan.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScanStats {
+    pub candidate_files: u64,
+    pub analyzed_files: u64,
+    pub excluded_files: u64,
+    pub failed_files: u64,
+    pub source_bytes_loaded: u64,
+    pub batches: u64,
+    pub memory_budget_bytes: u64,
+    pub max_batch_bytes: u64,
+    /// analyzed / (analyzed + failed + excluded), rounded to 3 decimals.
+    pub analysis_coverage_ratio: f64,
+    /// failed / (analyzed + failed), rounded to 3 decimals.
+    pub failed_ratio: f64,
+    /// Runtime-only measured wall-clock analysis time in milliseconds. Excluded
+    /// from JSON so reports stay byte-identical across runs and thread counts.
+    #[serde(skip)]
+    pub elapsed_ms: u64,
+    /// Runtime-only processing rate. Excluded from serialized reports for the
+    /// same determinism reason; live progress events carry throughput and ETA.
+    #[serde(skip)]
+    pub files_per_second: f64,
+}
+
+/// Bounded source excerpt attached to a finding for dashboard display.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CodeSnippet {
+    pub path: String,
+    pub language: String,
+    pub start_line: u32,
+    pub lines: Vec<String>,
+    pub truncated: bool,
+}
+
 /// The single typed report model rendered by every output format.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Report {
     pub schema_version: String,
     pub tool_version: String,
@@ -552,6 +647,24 @@ pub struct Report {
     /// "Roast My Code" output; only present when roast mode was requested.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub roast: Option<crate::roast::RoastReport>,
+    /// Detected projects/workspace members with per-project health (v0.4.0).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub projects: Vec<crate::projects::ProjectReport>,
+    /// Generated/minified/bundled/third-party classification summary.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub generated_summary: Option<GeneratedSummary>,
+    /// Streaming scan counters and actual coverage ratios.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scan_stats: Option<ScanStats>,
+    /// Smart/custom scan scope: selected mode, groups and excluded paths.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scope: Option<crate::scope::ScopeSummary>,
+    /// Folder/archive comparison summary for `vibelint compare`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub comparison: Option<crate::compare::CompareSummary>,
+    /// Bounded code excerpts keyed by finding id (local report data).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub snippets: BTreeMap<String, CodeSnippet>,
 }
 
 /// Stable rule identifiers for v0.3.0.
@@ -642,7 +755,7 @@ pub const RULE_DOCS: &[RuleDoc] = &[
         purpose: "Nontrivial function bodies in the same language family with the same canonical token sequence.",
         severity: "medium",
         category: "duplicates",
-        languages: &["rust", "javascript", "typescript", "jsx", "tsx", "python", "go", "java"],
+        languages: &["rust", "javascript", "typescript", "jsx", "tsx", "python", "go", "java", "c", "cpp", "csharp", "php", "ruby"],
         evidence: &[
             "structural match: verification note stating that behavior may differ",
             "tokens: significant body token count and the configured minimum",
@@ -651,7 +764,7 @@ pub const RULE_DOCS: &[RuleDoc] = &[
         ],
         limitations: &[
             "Structural match only: behavior may differ",
-            "Consistently bound parameter/local names, comments and formatting are normalized; operators, literals, free names, member names and call targets are preserved",
+            "The C, C++, C#, PHP and Ruby adapters preserve identifiers. In the original adapters consistently bound parameter/local names, comments and formatting are normalized; operators, literals, free names, member names and call targets are preserved",
             "Shadowed bindings and bodies that cannot be normalized safely are excluded",
             "Each language family is compared separately",
         ],
@@ -663,7 +776,7 @@ pub const RULE_DOCS: &[RuleDoc] = &[
         purpose: "Approximate cyclomatic complexity per function, reported when strictly above max_complexity (default 10).",
         severity: "low",
         category: "complexity",
-        languages: &["rust", "javascript", "typescript", "jsx", "tsx", "python", "go", "java"],
+        languages: &["rust", "javascript", "typescript", "jsx", "tsx", "python", "go", "java", "c", "cpp", "csharp", "php", "ruby"],
         evidence: &[
             "complexity: raw score and the limit",
             "function: qualified function identity",

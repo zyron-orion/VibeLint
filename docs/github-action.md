@@ -32,7 +32,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: zyron-orion/VibeLint@v0.3.0
+      - uses: zyron-orion/VibeLint@v0.4.0
         with:
           path: .
           mode: diff
@@ -40,7 +40,7 @@ jobs:
           roast: false
 ```
 
-The action downloads `vibelint-Linux-X64` and `SHA256SUMS` for the `version` input (default `v0.3.0`), verifies the SHA-256 checksum and refuses to run an unverified binary. Until the `v0.3.0` release assets are published, use the `vibelint-bin` input with a locally built binary (see "Local development and testing").
+The action downloads `vibelint-Linux-X64` and `SHA256SUMS` for the `version` input (default `v0.4.0`), verifies the SHA-256 checksum and refuses to run an unverified binary. Until the `v0.4.0` release assets are published, use the `vibelint-bin` input with a locally built binary (see "Local development and testing").
 
 ## Inputs
 
@@ -56,7 +56,7 @@ The action downloads `vibelint-Linux-X64` and `SHA256SUMS` for the `version` inp
 | `format` | `html` | Report format: `html`, `markdown`, `json`, `text`, `compact` or `prompt`. |
 | `upload-artifact` | `true` | Upload the generated report as the `vibelint-report` artifact. |
 | `pr-comment` | `false` | Post or update a pull request comment with the result. Requires `pull-requests: write` on the job. |
-| `version` | `v0.3.0` | Release tag to download. Ignored when `vibelint-bin` is set. |
+| `version` | `v0.4.0` | Release tag to download. Ignored when `vibelint-bin` is set. |
 | `vibelint-bin` | empty | Path to an existing executable. Skips download and checksum verification; intended for local testing before release assets exist. |
 
 ## Outputs
@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: zyron-orion/VibeLint@v0.3.0
+      - uses: zyron-orion/VibeLint@v0.4.0
         with:
           path: .
           mode: scan
@@ -119,7 +119,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: zyron-orion/VibeLint@v0.3.0
+      - uses: zyron-orion/VibeLint@v0.4.0
         with:
           mode: diff
           fail-on: medium
@@ -141,7 +141,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: zyron-orion/VibeLint@v0.3.0
+      - uses: zyron-orion/VibeLint@v0.4.0
         id: vibelint
         with:
           mode: diff
@@ -162,7 +162,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: zyron-orion/VibeLint@v0.3.0
+      - uses: zyron-orion/VibeLint@v0.4.0
         with:
           format: html
           upload-artifact: "true"
@@ -184,7 +184,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: zyron-orion/VibeLint@v0.3.0
+      - uses: zyron-orion/VibeLint@v0.4.0
         with:
           mode: diff
           fail-on: high
@@ -205,7 +205,7 @@ The comment is marked with `<!-- vibelint-action -->`; reruns update the same co
 
 ## Local development and testing
 
-Before the v0.3.0 tag exists, reference the action from a branch or a local checkout and pass a local binary. Keep the tool checkout outside the scanned `path` (here the project lives in `app/`):
+Before the v0.4.0 tag exists, reference the action from a branch or a local checkout and pass a local binary. Keep the tool checkout outside the scanned `path` (here the project lives in `app/`):
 
 ```yaml
       - uses: actions/checkout@v4
@@ -237,4 +237,4 @@ scripts/test-action-locally.sh . diff INPUT_BASE=HEAD INPUT_FORMAT=markdown
 
 - `tests/github_action.rs` validates the `action.yml` contract and runs `scripts/action-run.sh` for: scan mode, markdown/JSON formats, `fail-on` gating, `min-health-score` gating (including insufficient data), partial analysis (exit 3), roast/language inputs, diff mode with explicit base, push `before` auto-detection, missing base, missing Git worktree, pull request without a local base, invalid inputs and injection attempts, unsupported runners, hostile repository file names and a failing/forked PR comment (graceful warning).
 - The Rust tests run on this machine's Git Bash with the real compiled binary; the same suite runs on Linux in CI once executed there.
-- **Not verified here:** execution on GitHub-hosted runners, actual release asset download from GitHub Releases (the v0.3.0 release is not published), real PR comment creation against GitHub's API, and the artifact upload step. These are documented as implemented but unverified in `REVIEW.md`.
+- **Not verified here:** execution on GitHub-hosted runners, actual release asset download from GitHub Releases (the v0.4.0 release is not published), real PR comment creation against GitHub's API, and the artifact upload step. These are documented as implemented but unverified in `REVIEW.md`.

@@ -1,6 +1,6 @@
 # Website and GitHub Pages
 
-The product landing page is a static site in [`site/`](../site). It uses semantic HTML, modern CSS and vanilla JavaScript with no framework, no build step and no external runtime resources.
+The product landing page is a static site in [`site/`](../site). It uses semantic HTML, modern CSS and vanilla JavaScript with no framework, no build step and no external runtime resources. The 0.4.0 source updates the visible brand version, install command examples and copy to 0.4.0; the bundled interactive demo reports remain recorded with the 0.3.0 engine and are labelled that way rather than being presented as regenerated 0.4.0 output. The 0.4.0 features (archive inputs, streaming/cache, project scopes, language matrix) are documented in the README, `docs/archives.md`, `LANGUAGE_SUPPORT.md` and the release notes.
 
 ## Structure
 

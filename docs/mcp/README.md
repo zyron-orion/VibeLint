@@ -1,6 +1,6 @@
 # Connect a local coding agent
 
-Build with `cargo build --release --locked`. Use an absolute path to the resulting executable and to one trusted project directory. Keep the client and the executable on the same machine.
+Build with `cargo build --release --locked`. Use an absolute path to the resulting executable and to one trusted project directory. Keep the client and the executable on the same machine. In 0.4.0, `vibelint_scan` also accepts a supported archive file relative to the fixed root (for example `{"path": "bundle.zip"}`); archives are signature-validated, extracted into a private temporary workspace with the same budgets and path checks as the CLI, and cleaned after the report. RAR, encrypted, corrupted, unsafe or over-budget archives return explicit tool errors. `vibelint_diff` on an archive returns `archive-no-git` because archives contain no Git history.
 
 Choose the JSON example for your OS in this folder and replace **both** paths. Merge its vibelint entry into the existing configuration. Preserve unrelated servers.
 

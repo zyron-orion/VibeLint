@@ -13,7 +13,35 @@ on:
 permissions:
   contents: read
 jobs:
+  scan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - name: Scan the release candidates with Microsoft Defender
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUN_ID -notmatch '^[0-9]+$') { throw 'Invalid run' }
+          $ci = gh api "repos/$env:GH_REPO/actions/runs/$env:RUN_ID" | ConvertFrom-Json
+          if ($ci.path -ne '.github/workflows/ci.yml' -or $ci.head_branch -ne 'main' -or $ci.event -ne 'push' -or $ci.conclusion -ne 'success') { throw 'Unverified source' }
+          gh run download $env:RUN_ID --dir candidates
+          if ($LASTEXITCODE -ne 0) { throw 'Download failed' }
+          $mp = Get-MpComputerStatus
+          if (!$mp.AntivirusEnabled) { throw 'Defender unavailable' }
+          Write-Host "Defender signatures $($mp.AntivirusSignatureVersion)"
+          Expand-Archive candidates/desktop-Windows/vibelint-desktop-Windows-X64.zip candidates/expanded
+          $result = & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -File (Resolve-Path candidates).Path -DisableRemediation
+          $result | Write-Host
+          if ($LASTEXITCODE -ne 0 -or !($result -match 'found no threats')) { throw 'No clean verdict' }
   attach:
+    needs: scan
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -57,8 +85,8 @@ jobs:
           }
           collect vibelint-ubuntu-latest ubuntu dist vibelint-Linux-X64 checksums-Linux.txt
           collect vibelint-windows-latest windows dist vibelint-Windows-X64.exe checksums-Windows.txt
-          collect vibelint-macos-latest macos dist vibelint-macOS-ARM64 checksums-macOS.txt
-          for name in Linux-X64-MUSL Linux-ARM64-MUSL macOS-X64; do
+          collect vibelint-macos-15-intel macos dist vibelint-macOS-X64 checksums-macOS.txt
+          for name in Linux-X64-MUSL Linux-ARM64-MUSL macOS-ARM64; do
             collect "vibelint-target-$name" "target-$name" . "vibelint-$name" "checksums-$name.txt"
           done
           optional=vibelint-target-Windows-ARM64
@@ -70,6 +98,7 @@ jobs:
           fi
           collect desktop-Windows desktopwin . vibelint-desktop-Windows-X64.zip checksum.txt
           collect desktop-Linux desktoplinux . vibelint-desktop-Linux-X64.tar.gz checksum.txt
+          collect desktop-macOS desktopmac . vibelint-desktop-macOS-Universal.zip checksum.txt
           test -s ubuntu/polyglot.html
           cp ubuntu/polyglot.html assets/vibelint-demo.html
           cd assets

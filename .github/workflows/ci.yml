@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, macos-15-intel, windows-latest]
     steps:
       - name: Check out source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -147,10 +147,10 @@ jobs:
             ext: ""
             installer: cross
             experimental: false
-          - name: macOS-X64
-            os: macos-latest
-            target: x86_64-apple-darwin
-            asset: vibelint-macOS-X64
+          - name: macOS-ARM64
+            os: macos-15-intel
+            target: aarch64-apple-darwin
+            asset: vibelint-macOS-ARM64
             ext: ""
             installer: rustup
             experimental: false
@@ -292,3 +292,49 @@ jobs:
           name: desktop-${{ runner.os }}
           path: packages/*
           if-no-files-found: error
+
+
+  desktop_mac:
+    name: Desktop (macOS Universal)
+    runs-on: macos-15-intel
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - shell: bash
+        run: |
+          rustup update stable --no-self-update
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin --toolchain stable
+          for arch in x86_64 aarch64; do
+            cargo +stable build --target "$arch-apple-darwin" --release --locked --manifest-path desktop/Cargo.toml
+          done
+      - name: Verify both architectures and launch the macOS app
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          mkdir -p VibeLint.app/Contents/{MacOS,Resources} bundle
+          lipo -create desktop/target/{x86_64,aarch64}-apple-darwin/release/vibelint-desktop -output VibeLint.app/Contents/MacOS/VibeLint
+          cp LICENSE src/assets/fonts/OFL* VibeLint.app/Contents/Resources/
+          lipo VibeLint.app/Contents/MacOS/VibeLint -verify_arch x86_64 arm64
+          python3 - <<'PY'
+          import plistlib
+          with open('VibeLint.app/Contents/Info.plist','wb') as f:
+              plistlib.dump(dict(CFBundleName='VibeLint',CFBundleIdentifier='ir.zyrondev.vibelint',CFBundleExecutable='VibeLint',CFBundleVersion='0.4.0',CFBundleShortVersionString='0.4.0',CFBundlePackageType='APPL',NSHighResolutionCapable=True),f)
+          PY
+          codesign --force --sign - VibeLint.app
+          codesign --verify --strict --verbose VibeLint.app
+          ditto -c -k --keepParent VibeLint.app bundle/vibelint-desktop-macOS-Universal.zip
+          unzip -t bundle/vibelint-desktop-macOS-Universal.zip
+          (cd bundle && shasum -a 256 *.zip > checksum.txt)
+          VibeLint.app/Contents/MacOS/VibeLint &
+          pid=$!
+          sleep 10
+          kill -0 "$pid"
+          kill "$pid"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-macOS
+          path: bundle/*
+          if-no-files-found: error
+          retention-days: 7

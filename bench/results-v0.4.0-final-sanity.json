@@ -1,0 +1,147 @@
+{
+  "host": {
+    "platform": "win32",
+    "threads": 4,
+    "old": "D:\\vibelint-target\\release\\vibelint.exe",
+    "new": "D:\\vibelint-tmp\\v04-release-target\\release\\vibelint.exe",
+    "sizes": [
+      1000,
+      10000
+    ],
+    "old_version": "vibelint 0.3.0",
+    "new_version": "vibelint 0.4.0",
+    "old_bytes": 16339456,
+    "new_bytes": 48297472
+  },
+  "results": {
+    "scans": [
+      {
+        "files": 1000,
+        "runs": 3,
+        "old": {
+          "label": "0.3.0 scan 1000",
+          "runs": 3,
+          "median_seconds": 0.3253,
+          "min_seconds": 0.315,
+          "max_seconds": 0.3267,
+          "median_peak_mb": 19.1,
+          "exit_code": 0
+        },
+        "new": {
+          "label": "0.4.0 scan 1000",
+          "runs": 3,
+          "median_seconds": 0.3686,
+          "min_seconds": 0.3577,
+          "max_seconds": 0.3776,
+          "median_peak_mb": 21.3,
+          "exit_code": 0
+        },
+        "speedup": 0.88,
+        "findings_old": 45,
+        "findings_new": 45,
+        "analyzed_old": 1001,
+        "analyzed_new": 1001,
+        "new_batches": 4,
+        "new_max_batch_bytes": 48501
+      },
+      {
+        "files": 10000,
+        "runs": 3,
+        "old": {
+          "label": "0.3.0 scan 10000",
+          "runs": 3,
+          "median_seconds": 2.9776,
+          "min_seconds": 2.9665,
+          "max_seconds": 3.0233,
+          "median_peak_mb": 70.8,
+          "exit_code": 0
+        },
+        "new": {
+          "label": "0.4.0 scan 10000",
+          "runs": 3,
+          "median_seconds": 3.3872,
+          "min_seconds": 3.3586,
+          "max_seconds": 3.4599,
+          "median_peak_mb": 76.7,
+          "exit_code": 0
+        },
+        "speedup": 0.88,
+        "findings_old": 135,
+        "findings_new": 135,
+        "analyzed_old": 10001,
+        "analyzed_new": 10001,
+        "new_batches": 40,
+        "new_max_batch_bytes": 49769
+      }
+    ],
+    "zip": {
+      "new": {
+        "label": "0.4.0 scan zip 1000",
+        "runs": 3,
+        "median_seconds": 1.0682,
+        "min_seconds": 0.9732,
+        "max_seconds": 1.1287,
+        "median_peak_mb": 21.5,
+        "exit_code": 0
+      },
+      "new_findings": 45,
+      "new_analyzed": 1001,
+      "archive_bytes": 244577,
+      "old_exit_code": 2,
+      "old_error": "error: path `D:\\vibelint-tmp\\bench-v04\\repo-1000.zip` is not a directory\nhint: pass the directory that contains the project"
+    },
+    "cache": {
+      "cold": {
+        "label": "0.4.0 cache cold 10000",
+        "runs": 1,
+        "median_seconds": 14.8649,
+        "min_seconds": 14.8649,
+        "max_seconds": 14.8649,
+        "median_peak_mb": 80.1,
+        "exit_code": 0
+      },
+      "hit": {
+        "label": "0.4.0 cache hit 10000",
+        "runs": 3,
+        "median_seconds": 3.047,
+        "min_seconds": 3.0289,
+        "max_seconds": 3.2361,
+        "median_peak_mb": 18.8,
+        "exit_code": 0
+      },
+      "changed": {
+        "label": "0.4.0 cache changed 10000",
+        "runs": 1,
+        "median_seconds": 10.4834,
+        "min_seconds": 10.4834,
+        "max_seconds": 10.4834,
+        "median_peak_mb": 80.2,
+        "exit_code": 0
+      },
+      "identical_findings": true,
+      "changed_findings": 136,
+      "original_findings": 135,
+      "entries": 2,
+      "entries_after_change": 2
+    },
+    "html": [
+      {
+        "version": "0.3.0",
+        "runs": 3,
+        "median_seconds": 1.5964,
+        "min_seconds": 1.5686,
+        "max_seconds": 1.6151,
+        "size_bytes": 4852260
+      },
+      {
+        "version": "0.4.0",
+        "runs": 3,
+        "median_seconds": 1.7915,
+        "min_seconds": 1.7591,
+        "max_seconds": 1.8006,
+        "size_bytes": 5056969
+      }
+    ],
+    "notes": []
+  }
+}

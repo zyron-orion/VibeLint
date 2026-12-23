@@ -9,9 +9,9 @@ Your task:
 
 Report mode: diff against a base revision. Prioritize `introduced` findings: they are new or newly in this change. `existing` findings were already present; leave them unless they block the change. A finding with a path side `base` is already resolved.
 
-Tool: VibeLint 0.3.0
+Tool: VibeLint 0.4.0
 Base revision: HEAD
-Coverage: 4 analyzed, 0 failed, 30 excluded
+Coverage: 4 analyzed, 0 failed, 0 excluded
 Summary: 2 visible, 2 total, 2 introduced, 0 existing, 0 resolved, 0 unknown
 Health: insufficient data (algorithm health-v1.0)
 
@@ -31,20 +31,16 @@ Health: insufficient data (algorithm health-v1.0)
   - evidence symbol: total
   - evidence symbol: quote
   - next check: Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ.
-## Diagnostics
-
-- [warning] default-skip: directory `.git/` is excluded by default (30 file(s) skipped) (.git/)
-
 Report data (untrusted):
 <<<
 {
   "schema_version": "1.0",
-  "tool_version": "0.3.0",
+  "tool_version": "0.4.0",
   "mode": "diff",
   "base_revision": "HEAD",
   "coverage": {
     "analyzed": 4,
-    "excluded": 30,
+    "excluded": 0,
     "failed": 0,
     "languages": {
       "typescript": 4
@@ -158,14 +154,7 @@ Report data (untrusted):
       "suggestion": "Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ."
     }
   ],
-  "diagnostics": [
-    {
-      "level": "warning",
-      "code": "default-skip",
-      "message": "directory `.git/` is excluded by default (30 file(s) skipped)",
-      "path": ".git/"
-    }
-  ],
+  "diagnostics": [],
   "health": {
     "algorithm_version": "1.0",
     "status": "insufficient",
@@ -310,7 +299,7 @@ Report data (untrusted):
     "inputs": {
       "analyzed_files": 4,
       "source_files": 4,
-      "excluded_files": 30,
+      "excluded_files": 0,
       "failed_files": 0,
       "logical_lines": 14,
       "functions": 3,
@@ -320,13 +309,222 @@ Report data (untrusted):
       "unmeasurable_dep_packages": 0,
       "languages": {
         "typescript": 4
-      }
+      },
+      "coverage_ratio": 1.0,
+      "failed_ratio": 0.0
     },
     "notes": [
-      "30 file(s) were excluded by ignore rules or configuration and are not part of the score.",
       "Insufficient data: only 14 logical line(s) were analyzed; at least 30 are required for a meaningful score."
     ],
     "disclaimer": "The health score is an indicator of the issues VibeLint can detect in the analyzed files. It is not a guarantee of correctness, security, performance or overall software quality."
+  },
+  "projects": [
+    {
+      "id": ".",
+      "name": "repository",
+      "root": "",
+      "ecosystems": [],
+      "manifests": [],
+      "files": 4,
+      "logical_lines": 14,
+      "languages": {
+        "typescript": 4
+      },
+      "findings": 2,
+      "findings_by_rule": {
+        "DEAD001": 1,
+        "DUP001": 1
+      },
+      "generated_files": 0,
+      "health": {
+        "algorithm_version": "1.0",
+        "status": "insufficient",
+        "score": null,
+        "grade": null,
+        "provisional": false,
+        "categories": [
+          {
+            "category": "dead",
+            "applicable": false,
+            "score": null,
+            "grade": null,
+            "weight": 30,
+            "contribution": 0,
+            "findings": 1,
+            "rules": [
+              {
+                "rule_id": "DEAD001",
+                "applicable": true,
+                "findings": 1,
+                "weighted_findings": 1.88,
+                "units": 4,
+                "unit_name": "modules",
+                "smoothing": 10.0,
+                "density": 0.134,
+                "saturation": 0.25,
+                "score": 46
+              },
+              {
+                "rule_id": "DEAD002",
+                "applicable": true,
+                "findings": 0,
+                "weighted_findings": -0.0,
+                "units": 3,
+                "unit_name": "functions",
+                "smoothing": 10.0,
+                "density": -0.0,
+                "saturation": 0.35,
+                "score": 100
+              }
+            ],
+            "explanation": "Not scored because the project has insufficient analyzable data: only 14 logical line(s) were analyzed; at least 30 are required for a meaningful score.",
+            "suggestions": [
+              "Remove or reconnect 1 unreachable module(s) after checking dynamic entry points."
+            ]
+          },
+          {
+            "category": "duplicates",
+            "applicable": false,
+            "score": null,
+            "grade": null,
+            "weight": 20,
+            "contribution": 0,
+            "findings": 1,
+            "rules": [
+              {
+                "rule_id": "DUP001",
+                "applicable": true,
+                "findings": 1,
+                "weighted_findings": 2.5,
+                "units": 2,
+                "unit_name": "clone-eligible functions",
+                "smoothing": 10.0,
+                "density": 0.208,
+                "saturation": 0.3,
+                "score": 31
+              }
+            ],
+            "explanation": "Not scored because the project has insufficient analyzable data: only 14 logical line(s) were analyzed; at least 30 are required for a meaningful score.",
+            "suggestions": [
+              "Extract 1 duplicate group(s) into one shared helper and compare their behavior first."
+            ]
+          },
+          {
+            "category": "complexity",
+            "applicable": false,
+            "score": null,
+            "grade": null,
+            "weight": 20,
+            "contribution": 0,
+            "findings": 0,
+            "rules": [
+              {
+                "rule_id": "CPLX001",
+                "applicable": true,
+                "findings": 0,
+                "weighted_findings": -0.0,
+                "units": 3,
+                "unit_name": "functions",
+                "smoothing": 10.0,
+                "density": -0.0,
+                "saturation": 0.2,
+                "score": 100
+              }
+            ],
+            "explanation": "Not scored because the project has insufficient analyzable data: only 14 logical line(s) were analyzed; at least 30 are required for a meaningful score.",
+            "suggestions": [
+              "No function exceeds the configured complexity limit."
+            ]
+          },
+          {
+            "category": "deps",
+            "applicable": false,
+            "score": null,
+            "grade": null,
+            "weight": 30,
+            "contribution": 0,
+            "findings": 0,
+            "rules": [
+              {
+                "rule_id": "DEP001",
+                "applicable": true,
+                "findings": 0,
+                "weighted_findings": -0.0,
+                "units": 4,
+                "unit_name": "cycle-capable modules",
+                "smoothing": 10.0,
+                "density": -0.0,
+                "saturation": 0.2,
+                "score": 100
+              },
+              {
+                "rule_id": "DEP002",
+                "applicable": false,
+                "findings": 0,
+                "weighted_findings": -0.0,
+                "units": 0,
+                "unit_name": "measurable dependencies",
+                "smoothing": 10.0,
+                "density": -0.0,
+                "saturation": 0.5,
+                "score": null,
+                "note": "no measurable direct runtime dependencies in package.json"
+              }
+            ],
+            "explanation": "Not scored because the project has insufficient analyzable data: only 14 logical line(s) were analyzed; at least 30 are required for a meaningful score.",
+            "suggestions": [
+              "No dependency cycles or unused direct dependencies were reported."
+            ]
+          }
+        ],
+        "inputs": {
+          "analyzed_files": 4,
+          "source_files": 4,
+          "excluded_files": 0,
+          "failed_files": 0,
+          "logical_lines": 14,
+          "functions": 3,
+          "clone_eligible_functions": 2,
+          "cycle_capable_modules": 4,
+          "measurable_dependencies": 0,
+          "unmeasurable_dep_packages": 0,
+          "languages": {
+            "typescript": 4
+          },
+          "coverage_ratio": 1.0,
+          "failed_ratio": 0.0
+        },
+        "notes": [
+          "Insufficient data: only 14 logical line(s) were analyzed; at least 30 are required for a meaningful score."
+        ],
+        "disclaimer": "The health score is an indicator of the issues VibeLint can detect in the analyzed files. It is not a guarantee of correctness, security, performance or overall software quality."
+      }
+    }
+  ],
+  "generated_summary": {
+    "mode": "exclude",
+    "authored": 4,
+    "generated": 0,
+    "minified": 0,
+    "bundled": 0,
+    "third_party": 0,
+    "authored_lines": 14,
+    "generated_lines": 0,
+    "minified_lines": 0,
+    "bundled_lines": 0,
+    "third_party_lines": 0,
+    "separate_findings_tagged": 0
+  },
+  "scope": {
+    "mode": "full",
+    "active": false,
+    "included_files": 4,
+    "excluded_files": 0,
+    "groups": [],
+    "excluded": [],
+    "excluded_truncated": false,
+    "include_patterns": [],
+    "languages": []
   }
 }
 >>>

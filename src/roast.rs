@@ -6,7 +6,7 @@
 
 use crate::health::HealthStatus;
 use crate::model::*;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
@@ -37,7 +37,7 @@ impl RoastLanguage {
     }
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RoastReport {
     pub category: String,
     pub language: String,
@@ -292,6 +292,12 @@ mod tests {
             diagnostics: vec![],
             health: Some(health),
             roast: None,
+            projects: Vec::new(),
+            generated_summary: None,
+            scan_stats: None,
+            scope: None,
+            comparison: None,
+            snippets: Default::default(),
         }
     }
 

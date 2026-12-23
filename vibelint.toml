@@ -1,6 +1,7 @@
 # Project configuration for scanning the VibeLint repository itself.
 # Committed fixtures keep their own vibelint.toml and use their own entries;
 # they are excluded here so the self-scan reports only the crate's own source.
+scan_mode = "smart"
 exclude = ["tests/fixtures/**"]
 entries = ["src/main.rs", "src/lib.rs", "scripts/check_html.py", "scripts/check_mcp.py"]
 min_clone_tokens = 20

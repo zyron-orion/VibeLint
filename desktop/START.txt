@@ -1,18 +1,20 @@
-VibeLint Desktop 0.3.0 • Windows x64
+VibeLint Desktop 0.4.0 - Windows x64
 
 فارسی
 ۱. تمام فایل‌های زیپ را در یک پوشه استخراج کنید.
 ۲. فایل VibeLint.exe را با دوبار کلیک اجرا کنید و زبان فارسی را انتخاب کنید.
-۳. پوشهٔ پروژه را روی برنامه رها کنید یا «انتخاب پوشه» را بزنید.
-۴. «اسکن پروژه» را بزنید تا گزارش در مرورگر باز شود.
+۳. «انتخاب پوشه» را برای یک پوشهٔ پروژه، «انتخاب فایل فشرده» را برای آرشیو ZIP/TAR/7z و غیره، یا کشیدن و رها کردن پوشه/آرشیو روی برنامه را انتخاب کنید.
+۴. «اسکن» را بزنید تا گزارش در مرورگر باز شود.
 فایل‌های همراه را کنار برنامه نگه دارید.
 هر اسکن موفق گزارش قبلی را جایگزین می‌کند. برای بایگانی، از آن کپی بگیرید.
+فایل‌های فشرده در فضای موقت خصوصی استخراج و پس از پایان پاک می‌شوند. RAR پشتیبانی نمی‌شود.
 
 English
 Extract the whole ZIP. Keep any included DLLs beside VibeLint.exe.
-Open VibeLint.exe, drop a folder or choose one, then click Scan project.
-The report opens in your default HTML viewer. A new scan replaces the latest
+Open VibeLint.exe, then choose Open Folder, Open Archive, or drag and drop a folder or archive onto the window.
+Click Scan to generate the report, which opens in your default browser. A new scan replaces the latest
 report. Copy it elsewhere before scanning if you want to keep it.
+Archives are extracted into a private temporary workspace and removed on completion, failure or cancel. RAR is not supported.
 
 %LOCALAPPDATA%\ir.zyrondev.vibelint\latest.html
 

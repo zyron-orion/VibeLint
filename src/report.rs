@@ -385,7 +385,10 @@ pub fn build_diff_report(
     let coverage = merge_diff_coverage(base_coverage, cur_coverage);
     let scored: Vec<Finding> = findings
         .iter()
-        .filter(|f| !matches!(f.status, Status::Resolved | Status::Unknown))
+        .filter(|f| {
+            !matches!(f.status, Status::Resolved | Status::Unknown)
+                && !f.evidence.iter().any(|e| e.kind == "source-class")
+        })
         .cloned()
         .collect();
     let health = crate::health::score_health(
@@ -395,6 +398,8 @@ pub fn build_diff_report(
         only,
         unknown,
     );
+    let projects = crate::projects::build_projects(current, &findings, only, None);
+    let generated_summary = Some(crate::api::generated_summary_for(current, 0));
     let report = Report {
         schema_version: SCHEMA_VERSION.to_string(),
         tool_version: TOOL_VERSION.to_string(),
@@ -406,6 +411,12 @@ pub fn build_diff_report(
         diagnostics,
         health: Some(health),
         roast: None,
+        projects,
+        generated_summary,
+        scan_stats: None,
+        scope: None,
+        comparison: None,
+        snippets: BTreeMap::new(),
     };
     (report, unknown)
 }
@@ -439,11 +450,35 @@ pub fn diff_unknown_diagnostics(base: &SideAnalysis, current: &SideAnalysis) -> 
 
 /// Convert scan findings into a scan report.
 pub fn build_scan_report(
+    findings: Vec<Finding>,
+    only: Option<&[Category]>,
+    coverage: Coverage,
+    diagnostics: Vec<Diagnostic>,
+    health: Option<crate::health::HealthReport>,
+) -> Report {
+    build_scan_report_extended(
+        findings,
+        only,
+        coverage,
+        diagnostics,
+        health,
+        Vec::new(),
+        None,
+        None,
+    )
+}
+
+/// Convert scan findings into a scan report with additive v0.4.0 sections.
+#[allow(clippy::too_many_arguments)]
+pub fn build_scan_report_extended(
     mut findings: Vec<Finding>,
     only: Option<&[Category]>,
     coverage: Coverage,
     diagnostics: Vec<Diagnostic>,
     health: Option<crate::health::HealthReport>,
+    projects: Vec<crate::projects::ProjectReport>,
+    generated_summary: Option<GeneratedSummary>,
+    scan_stats: Option<ScanStats>,
 ) -> Report {
     for f in &mut findings {
         f.status = Status::Current;
@@ -463,5 +498,11 @@ pub fn build_scan_report(
         diagnostics,
         health,
         roast: None,
+        projects,
+        generated_summary,
+        scan_stats,
+        scope: None,
+        comparison: None,
+        snippets: BTreeMap::new(),
     }
 }

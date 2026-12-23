@@ -2,11 +2,11 @@
 # VibeLint installer for Linux and macOS.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.sh | sh
-#   sh install.sh --version v0.3.0 --dir "$HOME/.local/bin"
+#   curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.sh | sh
+#   sh install.sh --version v0.4.0 --dir "$HOME/.local/bin"
 #
 # Environment overrides (optional):
-#   VIBELINT_VERSION              release tag to install, for example v0.3.0
+#   VIBELINT_VERSION              release tag to install, for example v0.4.0
 #   VIBELINT_INSTALL_DIR          installation directory (default: $HOME/.local/bin)
 #   VIBELINT_RELEASE_BASE_URL     base URL that directly contains the release
 #                                 assets and SHA256SUMS (mirrors or local tests)
@@ -35,7 +35,7 @@ VibeLint installer for Linux and macOS
 Usage: install.sh [options]
 
 Options:
-  --version TAG     Release tag to install (for example v0.3.0 or 0.3.0).
+  --version TAG     Release tag to install (for example v0.4.0 or 0.3.0).
                     Default: the latest published release.
   --dir DIR         Installation directory. Default: \$HOME/.local/bin
   -h, --help        Show this help.
@@ -52,9 +52,9 @@ What it does:
      startup files. If an existing installation cannot be replaced, it is kept.
 
 Prefer not to pipe a script into a shell? Download and inspect first:
-  curl -fsSLO https://raw.githubusercontent.com/${REPO}/v0.3.0/install.sh
+  curl -fsSLO https://raw.githubusercontent.com/${REPO}/v0.4.0/install.sh
   less install.sh
-  sh install.sh --version v0.3.0
+  sh install.sh --version v0.4.0
 
 Uninstall:
   rm "\${VIBELINT_INSTALL_DIR:-\$HOME/.local/bin}/vibelint"
@@ -64,7 +64,7 @@ EOF
 while [ $# -gt 0 ]; do
   case "$1" in
     --version)
-      [ $# -ge 2 ] || fail "--version needs a value, for example --version v0.3.0"
+      [ $# -ge 2 ] || fail "--version needs a value, for example --version v0.4.0"
       VERSION="$2"
       shift 2
       ;;
@@ -106,10 +106,10 @@ case "$OS_RAW_LOWER" in
   darwin) OS="macos" ;;
   mingw* | msys* | cygwin* | windows* | windows_nt)
     fail "this installer is for Linux and macOS. On Windows run install.ps1 in PowerShell:
-  irm https://raw.githubusercontent.com/${REPO}/v0.3.0/install.ps1 | iex"
+  irm https://raw.githubusercontent.com/${REPO}/v0.4.0/install.ps1 | iex"
     ;;
   *)
-    fail "unsupported operating system '$OS_RAW'. Supported: Linux (x86_64, arm64) and macOS (arm64, x86_64). On Windows use install.ps1, on other systems build from source with: cargo install --git https://github.com/${REPO} --tag v0.3.0 --locked"
+    fail "unsupported operating system '$OS_RAW'. Supported: Linux (x86_64, arm64) and macOS (arm64, x86_64). On Windows use install.ps1, on other systems build from source with: cargo install --git https://github.com/${REPO} --tag v0.4.0 --locked"
     ;;
 esac
 
@@ -202,7 +202,7 @@ for candidate in $CANDIDATES; do
   fi
 done
 if [ -z "$ASSET" ]; then
-  fail "no official binary for $OS/$ARCH is listed in SHA256SUMS for this release (looked for: $CANDIDATES). Check https://github.com/${REPO}/releases or build from source: cargo install --git https://github.com/${REPO} --tag v0.3.0 --locked"
+  fail "no official binary for $OS/$ARCH is listed in SHA256SUMS for this release (looked for: $CANDIDATES). Check https://github.com/${REPO}/releases or build from source: cargo install --git https://github.com/${REPO} --tag v0.4.0 --locked"
 fi
 
 EXPECTED=$(grep -E "[[:space:]]\*?${ASSET}\$" "$SUMS_FILE" | head -n 1 | awk '{print $1}' | tr '[:upper:]' '[:lower:]')

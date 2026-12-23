@@ -77,6 +77,13 @@ cargo +stable-x86_64-pc-windows-gnu test --target x86_64-pc-windows-gnu --worksp
 5. **Run the full verification list above** and report failures honestly. For UI or script
    changes also run the relevant installer, action and Playwright checks.
 
+## Working on v0.4.0 features
+
+- **Archives:** signature detection and extraction live in `src/archive.rs`. Archive limits are operator-only (CLI flags or environment); never read limits from project config or the archive itself. Extraction must stay inside `ArchiveWorkspace` so cleanup runs on every exit path. Keep CLI, MCP, desktop and AI tests in parity. See `docs/archives.md` and `SECURITY_REVIEW.md`.
+- **Streaming and cache:** discovery is metadata-only and batches are bounded by `--memory-mb` and the fixed 256-file cap. JSON must remain byte-identical across `--threads`. Cache keys bind tool/schema version, settings, category filter, discovery metadata and content hashes; any changes must keep the invalidation tests passing.
+- **Projects, generated modes and language support:** project-scoped duplicate rules and per-project health are described in `docs/health-score.md`; `generated_mode` behavior is documented in `README.md` and tested in `tests/languages_monorepo.rs`; the language capability matrix is authoritative in `LANGUAGE_SUPPORT.md`. Do not claim full AST rules for inventory-only languages.
+- **Desktop:** folder and archive selection share `desktop/src/scan.rs`. Keep Tauri commands narrow, render preview/errors with `textContent`, and run both `tests/desktop.rs` and `scripts/web-tests/desktop.mjs`. Record native build limits honestly in `IMPLEMENTATION_STATUS.md`.
+
 ## Working on v0.3.0 features
 
 - **Health score:** any change to weights, smoothing, saturation, denominators, grade thresholds

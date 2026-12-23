@@ -1,7 +1,7 @@
 [package]
 exclude = ["tests/fixtures/rust-acceptance", "tests/fixtures/demo"]
 name = "vibelint"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 rust-version = "1.97"
 description = "Local, offline reviewer for codebases after a coding session: dead code, structural duplicates, complexity, dependency cycles, unused packages, project health score, share cards, offline HTML dashboard and a local MCP server."
@@ -35,15 +35,41 @@ toml = "1.2"
 tree-sitter = "0.27.3"
 tree-sitter-go = "0.25.0"
 tree-sitter-java = "0.23.5"
+tree-sitter-c = "0.24"
+tree-sitter-cpp = "0.23"
+tree-sitter-c-sharp = "0.23"
+tree-sitter-php = "0.24"
+tree-sitter-ruby = "0.23"
+tree-sitter-kotlin-ng = "1.1.0"
+tree-sitter-swift = "0.7.4"
+tree-sitter-lua = "0.5.0"
+tree-sitter-scala = "0.26.15"
+tree-sitter-dart = "0.3.0"
+tree-sitter-bash = "0.25.1"
+tree-sitter-powershell = "0.26.6"
+regex = "1"
 tree-sitter-python = "0.25.0"
 rmcp = { version = "3.16.0", default-features = false, features = ["base64", "server", "transport-io"] }
 tokio = { version = "1", features = ["io-std", "io-util", "macros", "rt-multi-thread", "sync", "time"] }
 tokio-util = "0.7"
 resvg = { version = "0.51", default-features = false, features = ["text", "fontdb"] }
 png = "0.18"
+tempfile = "3"
+tar = { version = "0.4.47", default-features = false }
+flate2 = "1.1.11"
+bzip2 = "0.6.1"
+xz2 = "0.1.7"
+zstd = { version = "0.14", default-features = false }
+zip = { version = "=9.10.1", default-features = false, features = ["deflate", "deflate64", "bzip2", "lzma", "xz", "zstd"] }
+sevenz-rust2 = { version = "0.28.0", default-features = false, features = ["aes256", "bzip2", "deflate", "ppmd", "util"] }
+encoding_rs = "0.8.44"
 
 [dev-dependencies]
-tempfile = "3"
+sevenz-rust2 = { version = "0.28.0", features = ["compress", "util"] }
+
+[profile.dev.package.vibelint]
+# Keep dev/test link memory bounded on small CI/desktop machines.
+debug = 0
 
 [profile.release]
 opt-level = 3

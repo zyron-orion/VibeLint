@@ -11,7 +11,7 @@ use syn::spanned::Spanned;
 use syn::visit::{self, Visit};
 use syn::{Attribute, Block, Expr, ImplItem, Item, Macro, Meta, Stmt, TraitItem, UseTree};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ModKind {
     Outlined,
     Inline,
@@ -19,7 +19,7 @@ pub enum ModKind {
     Include,
 }
 
-#[derive(Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 pub struct ModRef {
     pub name: String,
     pub kind: ModKind,
@@ -30,20 +30,20 @@ pub struct ModRef {
     pub path_attr: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReexportKind {
     Glob,
     Single,
 }
 
-#[derive(Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 pub struct Reexport {
     pub path: Vec<String>,
     pub kind: ReexportKind,
     pub names: Vec<String>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 pub struct FnDef {
     pub name: String,
     /// Module path inside the file (dot separated, empty at file top level).
@@ -69,7 +69,7 @@ pub struct FnDef {
     pub body_end: u32,
 }
 
-#[derive(Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 pub struct ParsedRust {
     pub protected_names: std::collections::BTreeSet<String>,
     pub facts: ModuleFacts,

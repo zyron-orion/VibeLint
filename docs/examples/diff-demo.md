@@ -2,8 +2,8 @@
 
 - **Mode:** diff
 - **Base revision:** `HEAD`
-- **Tool:** VibeLint 0.3.0
-- **Coverage:** 4 analyzed, 0 failed, 30 excluded
+- **Tool:** VibeLint 0.4.0
+- **Coverage:** 4 analyzed, 0 failed, 0 excluded
 - **Summary:** 2 visible, 2 total, 2 introduced, 0 existing, 0 resolved, 0 unknown
 
 ## Health score
@@ -26,7 +26,6 @@
 - **Dependencies:** Not scored because the project has insufficient analyzable data: only 14 logical line(s) were analyzed; at least 30 are required for a meaningful score.
   - No dependency cycles or unused direct dependencies were reported.
 
-- 30 file(s) were excluded by ignore rules or configuration and are not part of the score.
 - Insufficient data: only 14 logical line(s) were analyzed; at least 30 are required for a meaningful score.
 
 > The health score is an indicator of the issues VibeLint can detect in the analyzed files. It is not a guarantee of correctness, security, performance or overall software quality.
@@ -66,8 +65,4 @@ module `​`src/legacy.ts`​` is not reachable from any entry point of its pack
 - **members:** src/money.ts:1:8, src/quote.ts:1:8
 
 **Next check:** Compare inputs, edge cases and error handling before sharing an implementation. Behavior may differ.
-
-## Diagnostics
-
-- **warning** `default-skip`: directory `​`.git/`​` is excluded by default (30 file(s) skipped) (`.git/`)
 

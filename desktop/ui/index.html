@@ -1,33 +1,167 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VibeLint</title>
 <link rel="stylesheet" href="style.css">
-<header><strong dir="ltr"><img src="favicon.svg" alt="">VibeLint</strong><nav dir="ltr"><button id="en">English</button><button id="fa">فارسی</button></nav></header>
-<main>
-<h1 id="title"></h1><p id="intro"></p>
-<button id="pick">
-<svg viewBox="0 0 210 135" width="184" aria-hidden="true">
-<defs>
-<linearGradient id="face" x2=".2" y2="1"><stop stop-color="#ffb453"/><stop offset="1" stop-color="#ff7526"/></linearGradient>
-<radialGradient id="shade"><stop stop-color="#b94a13" stop-opacity=".26"/><stop offset="1" stop-color="#ffa934" stop-opacity="0"/></radialGradient>
-</defs>
-<ellipse fill="url(#shade)" cx="105" cy="118" rx="91" ry="15"/>
-<g transform="rotate(-5 106 72)">
-<path fill="#da550f" d="M42 106V36q0-9 9-9h35l13 13h57q10 0 10 10v56q0 9-10 9H51q-9 0-9-9"/>
-<rect x="60" y="28" width="88" height="76" rx="7" fill="#ffe4ac" transform="rotate(-8 100 66)"/>
-<g transform="rotate(12 103 61)"><rect x="75" y="15" width="76" height="86" rx="7" fill="#fff" stroke="#ead5bc"/>
-<path stroke="#f26a20" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none" d="m99 31-7 6 7 6m18-12 7 6-7 6m-6-15-6 18"/>
-<path stroke="#ebdfcf" stroke-width="4" stroke-linecap="round" d="M91 54h40M91 63h29"/></g>
-<path fill="url(#face)" stroke="#f58228" d="M43 108 33 66q-2-9 8-9h47l10 9h68q9 0 7 9l-7 33q-1 9-11 9H55q-10 0-12-9"/>
-<path d="m89 81 8 16 8-16m-1 16 8-16" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
-<path fill="#f87b24" d="m176 19 3 9 9 3-9 3-3 9-3-9-9-3 9-3zM20 57l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
-<circle cx="38" cy="20" r="3" fill="#ffbb71"/></svg>
-<b id="name"></b><span id="detail"></span><span id="browse"></span>
-</button>
-<button id="go" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M2 12h20"/></svg><span id="action"></span></button>
-<div id="status" role="status"></div><button id="again" hidden></button><div id="path" dir="ltr"></div>
+</head>
+<body>
+<header>
+  <strong dir="ltr"><img src="favicon.svg" alt="">VibeLint</strong>
+  <div class="headerTools">
+    <button id="theme" class="themeBtn" type="button" aria-label="Toggle dark mode" aria-pressed="false"></button>
+    <nav dir="ltr" aria-label="Language">
+      <button id="en" type="button">English</button>
+      <button id="fa" type="button">فارسی</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="hero">
+    <p class="eyebrow" id="eyebrow">Local code review</p>
+    <h1 id="title">Check your code before you ship</h1>
+    <p id="intro">Choose a project folder or archive to run a local scan and open an offline report.</p>
+  </section>
+
+  <section class="chooser" aria-labelledby="choose-title">
+    <h2 id="choose-title" class="sr-only">Choose a project</h2>
+    <div class="pickRow">
+      <button id="choose-folder" class="pickOption" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 10h18"/></svg>
+        <span class="pickText">
+          <span class="pickTitle" id="open-folder">Open folder</span>
+          <span class="pickHint" id="open-folder-hint">Scan a local repository</span>
+        </span>
+      </button>
+      <button id="choose-archive" class="pickOption" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M10 4v3m4-3v3m-4 3v3m4-3v3m-4 3h4"/></svg>
+        <span class="pickText">
+          <span class="pickTitle" id="open-archive">Open archive</span>
+          <span class="pickHint" id="open-archive-hint">Scan a ZIP or TAR file</span>
+        </span>
+      </button>
+    </div>
+
+    <div id="dropzone" class="dropzone" role="region" aria-labelledby="drop-title">
+      <svg class="dropArt" viewBox="0 0 210 135" aria-hidden="true">
+        <defs>
+          <linearGradient id="face" x2=".2" y2="1"><stop stop-color="#ffb453"/><stop offset="1" stop-color="#ff7526"/></linearGradient>
+          <radialGradient id="shade"><stop stop-color="#b94a13" stop-opacity=".26"/><stop offset="1" stop-color="#ffa934" stop-opacity="0"/></radialGradient>
+        </defs>
+        <ellipse fill="url(#shade)" cx="105" cy="118" rx="91" ry="15"/>
+        <g transform="rotate(-5 106 72)">
+          <path fill="#da550f" d="M42 106V36q0-9 9-9h35l13 13h57q10 0 10 10v56q0 9-10 9H51q-9 0-9-9"/>
+          <rect x="60" y="28" width="88" height="76" rx="7" fill="#ffe4ac" transform="rotate(-8 100 66)"/>
+          <g transform="rotate(12 103 61)"><rect x="75" y="15" width="76" height="86" rx="7" fill="#fff" stroke="#ead5bc"/>
+            <path stroke="#f26a20" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none" d="m99 31-7 6 7 6m18-12 7 6-7 6m-6-15-6 18"/>
+            <path stroke="#ebdfcf" stroke-width="4" stroke-linecap="round" d="M91 54h40M91 63h29"/>
+          </g>
+          <path fill="url(#face)" stroke="#f58228" d="M43 108 33 66q-2-9 8-9h47l10 9h68q9 0 7 9l-7 33q-1 9-11 9H55q-10 0-12-9"/>
+          <path d="m89 81 8 16 8-16m-1 16 8-16" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </g>
+        <path fill="#f87b24" d="m176 19 3 9 9 3-9 3-3 9-3-9-9-3 9-3zM20 57l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+        <circle cx="38" cy="20" r="3" fill="#ffbb71"/>
+      </svg>
+      <div class="dropCopy">
+        <strong id="drop-title">Drop a folder or archive here</strong>
+        <span id="drop-hint">Everything runs locally on your machine</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="preview" class="preview" hidden aria-live="polite">
+    <div class="previewHead">
+      <span id="preview-kind" class="kind"></span>
+      <strong id="preview-name" dir="auto"></strong>
+    </div>
+    <div id="preview-grid" class="metaGrid"></div>
+    <div id="preview-warnings" class="warnings" hidden></div>
+    <div id="preview-path" class="path" dir="ltr"></div>
+  </section>
+
+  <div class="scanOptions">
+    <label class="limits"><span id="mode-label">Scan mode</span>
+      <select id="scan-mode">
+        <option value="smart" selected>Smart</option>
+        <option value="full">Full</option>
+        <option value="custom">Custom</option>
+      </select>
+    </label>
+    <label class="limits" id="include-wrap" hidden><span id="include-label"></span>
+      <input id="include-patterns" type="text" dir="ltr" placeholder="src/**, tests/**">
+    </label>
+    <label class="limits"><span id="memory-label"></span>
+      <select id="memory-mb">
+        <option value="32">32 MiB</option>
+        <option value="64" selected>64 MiB</option>
+        <option value="128">128 MiB</option>
+        <option value="256">256 MiB</option>
+      </select>
+    </label>
+    <label class="limits"><span id="threads-label"></span>
+      <select id="threads">
+        <option value="" selected>Auto</option>
+        <option value="2">2</option>
+        <option value="4">4</option>
+        <option value="8">8</option>
+      </select>
+    </label>
+    <label class="limits"><span id="limit-label"></span>
+      <select id="profile">
+        <option value="small">25,000 · 256 MiB</option>
+        <option value="normal" selected>100,000 · 1 GiB</option>
+        <option value="large">200,000 · 2 GiB</option>
+      </select>
+    </label>
+  </div>
+  <p id="mode-hint" class="muted modeHint"></p>
+  <div class="actions">
+    <button id="go" class="primary" type="button" disabled>
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M2 12h20"/></svg>
+      <span id="action"></span>
+    </button>
+    <button id="cancel" class="secondary" type="button" hidden></button>
+  </div>
+
+  <div class="reviewOptions">
+    <label><input type="checkbox" id="pair"> <span id="pairLabel"></span></label>
+    <label><input type="checkbox" id="savePaths"> <span id="rememberLabel"></span></label>
+    <div id="previous" hidden>
+      <button type="button" class="secondary" id="prevFolder"></button>
+      <button type="button" class="secondary" id="prevArchive"></button>
+      <output id="prevPath" dir="auto"></output>
+    </div>
+  </div>
+  <section id="progress" class="progressCard" hidden aria-live="polite">
+    <div class="progressHead"><span id="progress-phase"></span><span id="progress-count" dir="ltr"></span></div>
+    <div id="progress-track" class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="progress-bar"></i></div>
+    <div id="progress-metrics" class="muted" dir="auto"></div>
+    <div id="progress-detail" class="muted" dir="auto"></div>
+  </section>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <section id="result" class="resultCard" hidden aria-live="polite">
+    <div id="result-summary"></div>
+    <div class="resultActions"><button id="again" class="secondary" type="button"></button></div>
+    <div id="path" dir="ltr"></div>
+  </section>
+
+  <section id="recent" class="recentCard" aria-labelledby="recent-title">
+    <div class="recentHead">
+      <h2 id="recent-title"></h2>
+      <button class="secondary" type="button" id="erasePaths" hidden></button>
+      <span id="recent-count" class="muted"></span>
+    </div>
+    <div id="trend" class="trendWrap" hidden></div>
+    <div id="recent-list" class="recentList"></div>
+  </section>
 </main>
-<footer><svg viewBox="0 0 24 24" width="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg><span id="privacy"></span></footer>
-<script src="app.js"></script></html>
+<footer>
+  <svg viewBox="0 0 24 24" width="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg>
+  <span id="privacy"></span>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

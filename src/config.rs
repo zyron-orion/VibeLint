@@ -10,7 +10,72 @@ pub const DEFAULT_MIN_CLONE_TOKENS: u32 = 20;
 pub const DEFAULT_MAX_COMPLEXITY: u32 = 10;
 pub const DEFAULT_MAX_FILE_BYTES: u64 = 2 * 1024 * 1024;
 
-/// The on-disk configuration contract for v0.1.0. Unknown keys are rejected.
+/// How much of the repository enters the main scan and health score.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ScanMode {
+    /// Recommended: exclude tests, fixtures, benchmarks, samples, vendored
+    /// trees and generated HTML reports from the main score while listing them
+    /// in `report.scope`.
+    Smart,
+    /// Analyze every supported source and manifest file.
+    #[default]
+    Full,
+    /// User-selected folders (`include`), languages and rules (`--only`).
+    Custom,
+}
+
+impl ScanMode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ScanMode::Smart => "smart",
+            ScanMode::Full => "full",
+            ScanMode::Custom => "custom",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Option<Self> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "smart" | "auto" | "recommended" => Some(ScanMode::Smart),
+            "full" | "all" => Some(ScanMode::Full),
+            "custom" => Some(ScanMode::Custom),
+            _ => None,
+        }
+    }
+}
+
+/// How generated, minified, bundled and third-party source files are handled.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum GeneratedMode {
+    /// Exclude generated files from rules and health, report them in coverage.
+    #[default]
+    Exclude,
+    /// Analyze generated files separately; their findings are tagged and do
+    /// not affect the authored-project health score.
+    Separate,
+    /// Include generated files as ordinary source in rules and health.
+    Include,
+}
+
+impl GeneratedMode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            GeneratedMode::Exclude => "exclude",
+            GeneratedMode::Separate => "separate",
+            GeneratedMode::Include => "include",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Option<Self> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "exclude" => Some(GeneratedMode::Exclude),
+            "separate" => Some(GeneratedMode::Separate),
+            "include" => Some(GeneratedMode::Include),
+            _ => None,
+        }
+    }
+}
+
+/// The on-disk configuration contract. Unknown keys are rejected.
 #[derive(Debug, Clone, Deserialize, Default)]
 #[serde(deny_unknown_fields)]
 struct RawConfig {
@@ -19,6 +84,11 @@ struct RawConfig {
     min_clone_tokens: Option<i64>,
     max_complexity: Option<i64>,
     max_file_bytes: Option<i64>,
+    generated_mode: Option<String>,
+    scan_mode: Option<String>,
+    include: Option<Vec<String>>,
+    languages: Option<Vec<String>>,
+    ignore: Option<Vec<String>>,
 }
 
 /// Validated project settings.
@@ -29,7 +99,14 @@ pub struct Settings {
     pub min_clone_tokens: u32,
     pub max_complexity: u32,
     pub max_file_bytes: u64,
+    pub generated_mode: GeneratedMode,
+    pub scan_mode: ScanMode,
+    pub include: Vec<String>,
+    pub languages: Vec<String>,
+    /// Finding IDs, rule IDs or `<RULE>:<path>` prefixes to suppress.
+    pub ignore: Vec<String>,
     exclude_set: GlobSet,
+    include_set: GlobSet,
 }
 
 impl Default for Settings {
@@ -40,7 +117,13 @@ impl Default for Settings {
             min_clone_tokens: DEFAULT_MIN_CLONE_TOKENS,
             max_complexity: DEFAULT_MAX_COMPLEXITY,
             max_file_bytes: DEFAULT_MAX_FILE_BYTES,
+            generated_mode: GeneratedMode::Exclude,
+            scan_mode: ScanMode::Full,
+            include: Vec::new(),
+            languages: Vec::new(),
+            ignore: Vec::new(),
             exclude_set: GlobSet::empty(),
+            include_set: GlobSet::empty(),
         }
     }
 }
@@ -134,7 +217,99 @@ impl Settings {
                 .map_err(|e| ConfigError(format!("{origin}: {e}")))?
                 as u64;
         }
+        if let Some(v) = raw.generated_mode {
+            self.generated_mode = GeneratedMode::parse(&v).ok_or_else(|| {
+                ConfigError(format!(
+                    "{origin}: generated_mode must be exclude, separate or include (got `{v}`)"
+                ))
+            })?;
+        }
+        if let Some(v) = raw.scan_mode {
+            self.scan_mode = ScanMode::parse(&v).ok_or_else(|| {
+                ConfigError(format!(
+                    "{origin}: scan_mode must be smart, full or custom (got `{v}`)"
+                ))
+            })?;
+        }
+        if let Some(include) = raw.include {
+            self.set_include_patterns(include)
+                .map_err(|e| ConfigError(format!("{origin}: include: {e}")))?;
+        }
+        if let Some(languages) = raw.languages {
+            self.set_languages(languages)
+                .map_err(|e| ConfigError(format!("{origin}: languages: {e}")))?;
+        }
+        if let Some(ignore) = raw.ignore {
+            self.set_ignore(ignore)
+                .map_err(|e| ConfigError(format!("{origin}: ignore: {e}")))?;
+        }
         Ok(())
+    }
+
+    /// Replace the custom-scope include globs. Patterns are root-relative.
+    pub fn set_include_patterns(&mut self, patterns: Vec<String>) -> Result<(), String> {
+        let mut builder = GlobSetBuilder::new();
+        let mut list = Vec::new();
+        for pat in patterns {
+            let pat = pat.trim().to_string();
+            validate_pattern(&pat)?;
+            let glob = Glob::new(&pat).map_err(|e| format!("pattern `{pat}` is malformed: {e}"))?;
+            builder.add(glob);
+            list.push(pat);
+        }
+        self.include_set = builder
+            .build()
+            .map_err(|e| format!("patterns could not be compiled: {e}"))?;
+        self.include = list;
+        Ok(())
+    }
+
+    pub fn set_languages(&mut self, languages: Vec<String>) -> Result<(), String> {
+        let mut out = Vec::new();
+        for raw in languages {
+            let lang = raw.trim().to_ascii_lowercase();
+            if lang.is_empty()
+                || !lang
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '+' | '#'))
+            {
+                return Err(format!("invalid language label `{raw}`"));
+            }
+            if !out.contains(&lang) {
+                out.push(lang);
+            }
+        }
+        self.languages = out;
+        Ok(())
+    }
+
+    pub fn set_ignore(&mut self, ignore: Vec<String>) -> Result<(), String> {
+        let mut out = Vec::new();
+        for raw in ignore {
+            let value = raw.trim();
+            if value.is_empty() || value.chars().any(char::is_control) {
+                return Err(format!("invalid ignore selector `{raw}`"));
+            }
+            if !out.iter().any(|x: &String| x == value) {
+                out.push(value.to_string());
+            }
+        }
+        self.ignore = out;
+        Ok(())
+    }
+
+    pub fn is_scope_included(&self, rel_path: &str) -> bool {
+        !self.include_set.is_empty() && self.include_set.is_match(rel_path)
+    }
+
+    pub fn language_allowed(&self, lang: &str) -> bool {
+        self.languages.is_empty()
+            || self.languages.iter().any(|l| {
+                l == lang
+                    || l == "all"
+                    || (l == "js" && matches!(lang, "javascript" | "jsx" | "tsx"))
+                    || (l == "ts" && matches!(lang, "typescript" | "tsx"))
+            })
     }
 
     /// Load the explicit `--config` file if given, otherwise the root

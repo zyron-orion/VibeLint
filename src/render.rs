@@ -268,6 +268,7 @@ fn terminal_report(report: &Report, style: Style, compact: bool) -> String {
         match report.mode {
             Mode::Scan => "scan",
             Mode::Diff => "diff",
+            Mode::Compare => "compare",
         }
     ));
     if let Some(base) = &report.base_revision {
@@ -279,6 +280,9 @@ fn terminal_report(report: &Report, style: Style, compact: bool) -> String {
     ));
     out.push('\n');
     out.push_str(&format!("Summary: {}", summary_line(report)));
+    if let Some(cmp) = &report.comparison {
+        comparison_terminal(&mut out, cmp);
+    }
     terminal_health(&mut out, report, compact);
     let mut visible: Vec<_> = report
         .findings
@@ -360,6 +364,75 @@ fn terminal_footer(out: &mut String, report: &Report) {
     }
 }
 
+fn comparison_terminal(out: &mut String, cmp: &crate::compare::CompareSummary) {
+    out.push_str(&format!(
+        "Comparison: {} -> {}\n",
+        escape_terminal(&cmp.base_label),
+        escape_terminal(&cmp.current_label)
+    ));
+    let score = |v: Option<u32>| v.map(|n| n.to_string()).unwrap_or_else(|| "n/a".into());
+    out.push_str(&format!(
+        "  health {} -> {}; findings {} -> {}; files +{} -{} ~{}\n",
+        score(cmp.base.health_score),
+        score(cmp.current.health_score),
+        cmp.base.total_findings,
+        cmp.current.total_findings,
+        cmp.added_files,
+        cmp.removed_files,
+        cmp.changed_files
+    ));
+    out.push_str(&format!("  {}\n\n", escape_terminal(&cmp.impact)));
+}
+
+fn comparison_markdown(out: &mut String, report: &Report) {
+    let Some(cmp) = &report.comparison else {
+        return;
+    };
+    out.push_str(&format!(
+        "\n## Snapshot comparison\n\n`{}` to `{}`\n\n",
+        markdown_code(&cmp.base_label),
+        markdown_code(&cmp.current_label)
+    ));
+    out.push_str("| Metric | Before | After | Change |\n| --- | --- | --- | --- |\n");
+    let score = |v: Option<u32>| v.map(|n| n.to_string()).unwrap_or_else(|| "n/a".into());
+    let delta = |b: i64, c: i64| format!("{:+}", c - b);
+    out.push_str(&format!(
+        "| Health score | {} | {} | {} |\n",
+        score(cmp.base.health_score),
+        score(cmp.current.health_score),
+        cmp.health_delta
+            .map(|d| format!("{d:+}"))
+            .unwrap_or_else(|| "n/a".into())
+    ));
+    out.push_str(&format!(
+        "| Total findings | {} | {} | {} |\n",
+        cmp.base.total_findings,
+        cmp.current.total_findings,
+        cmp.findings_delta
+            .map(|d| format!("{d:+}"))
+            .unwrap_or_else(|| "n/a".into())
+    ));
+    out.push_str(&format!(
+        "| Dead code | {} | {} | {} |\n| Duplicates | {} | {} | {} |\n| Complexity | {} | {} | {} |\n| Dependencies | {} | {} | {} |\n",
+        cmp.base.dead,
+        cmp.current.dead,
+        delta(cmp.base.dead as i64, cmp.current.dead as i64),
+        cmp.base.duplicates,
+        cmp.current.duplicates,
+        delta(cmp.base.duplicates as i64, cmp.current.duplicates as i64),
+        cmp.base.complexity,
+        cmp.current.complexity,
+        delta(cmp.base.complexity as i64, cmp.current.complexity as i64),
+        cmp.base.deps,
+        cmp.current.deps,
+        delta(cmp.base.deps as i64, cmp.current.deps as i64)
+    ));
+    out.push_str(&format!(
+        "\n- New findings: {}; fixed findings: {}; remaining: {}\n- Files: {} added, {} removed, {} changed, {} unchanged\n\n{}\n\n",
+        cmp.new_findings, cmp.fixed_findings, cmp.remaining_findings, cmp.added_files, cmp.removed_files, cmp.changed_files, cmp.unchanged_files, escape_markdown(&cmp.impact)
+    ));
+}
+
 fn summary_line(report: &Report) -> String {
     let s = &report.summary;
     let mut parts = vec![
@@ -367,10 +440,20 @@ fn summary_line(report: &Report) -> String {
         format!("{} total", s.total),
     ];
     match report.mode {
-        Mode::Diff => {
-            parts.push(format!("{} introduced", s.introduced));
+        Mode::Diff | Mode::Compare => {
+            let new_label = if report.mode == Mode::Compare {
+                "new"
+            } else {
+                "introduced"
+            };
+            parts.push(format!("{} {new_label}", s.introduced));
             parts.push(format!("{} existing", s.existing));
-            parts.push(format!("{} resolved", s.resolved));
+            let fixed_label = if report.mode == Mode::Compare {
+                "fixed"
+            } else {
+                "resolved"
+            };
+            parts.push(format!("{} {fixed_label}", s.resolved));
             parts.push(format!("{} unknown", s.unknown));
         }
         Mode::Scan => {}
@@ -502,6 +585,10 @@ pub fn render_markdown(report: &Report) -> String {
     out.push_str("# VibeLint review\n\n");
     match report.mode {
         Mode::Scan => out.push_str("- **Mode:** scan\n"),
+        Mode::Compare => {
+            out.push_str("- **Mode:** compare (two folders/archives, no Git)\n");
+            comparison_markdown(&mut out, report);
+        }
         Mode::Diff => {
             out.push_str("- **Mode:** diff\n");
             if let Some(b) = &report.base_revision {
@@ -589,6 +676,7 @@ pub fn render_prompt(report: &Report) -> String {
     );
     match report.mode {
         Mode::Scan => out.push_str("Report mode: scan of the current tree. All findings describe the current state (status `current`).\n\n"),
+        Mode::Compare => out.push_str("Report mode: comparison of two project snapshots without Git. `introduced` findings are new in the current snapshot, `existing` findings remain, and `resolved` findings existed only in the base snapshot. Prioritize new findings and verify fixed ones.\n\n"),
         Mode::Diff => {
             out.push_str("Report mode: diff against a base revision. Prioritize `introduced` findings: they are new or newly in this change. `existing` findings were already present; leave them unless they block the change. A finding with a path side `base` is already resolved.\n\n");
         }

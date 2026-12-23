@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "tool_version": "0.3.0",
+  "tool_version": "0.4.0",
   "mode": "scan",
   "base_revision": null,
   "coverage": {
@@ -220,11 +220,250 @@
       "unmeasurable_dep_packages": 0,
       "languages": {
         "rust": 2
-      }
+      },
+      "coverage_ratio": 1.0,
+      "failed_ratio": 0.0
     },
     "notes": [
       "Insufficient data: only 7 logical line(s) were analyzed; at least 30 are required for a meaningful score."
     ],
     "disclaimer": "The health score is an indicator of the issues VibeLint can detect in the analyzed files. It is not a guarantee of correctness, security, performance or overall software quality."
+  },
+  "projects": [
+    {
+      "id": ".",
+      "name": "rust-acceptance",
+      "root": "",
+      "ecosystems": [
+        "rust"
+      ],
+      "manifests": [
+        "Cargo.toml"
+      ],
+      "files": 2,
+      "logical_lines": 7,
+      "languages": {
+        "rust": 2
+      },
+      "findings": 1,
+      "findings_by_rule": {
+        "DEAD002": 1
+      },
+      "generated_files": 0,
+      "health": {
+        "algorithm_version": "1.0",
+        "status": "insufficient",
+        "score": null,
+        "grade": null,
+        "provisional": false,
+        "categories": [
+          {
+            "category": "dead",
+            "applicable": false,
+            "score": null,
+            "grade": null,
+            "weight": 30,
+            "contribution": 0,
+            "findings": 1,
+            "rules": [
+              {
+                "rule_id": "DEAD001",
+                "applicable": true,
+                "findings": 0,
+                "weighted_findings": -0.0,
+                "units": 2,
+                "unit_name": "modules",
+                "smoothing": 10.0,
+                "density": -0.0,
+                "saturation": 0.25,
+                "score": 100
+              },
+              {
+                "rule_id": "DEAD002",
+                "applicable": true,
+                "findings": 1,
+                "weighted_findings": 0.75,
+                "units": 3,
+                "unit_name": "functions",
+                "smoothing": 10.0,
+                "density": 0.058,
+                "saturation": 0.35,
+                "score": 84
+              }
+            ],
+            "explanation": "Not scored because the project has insufficient analyzable data: only 7 logical line(s) were analyzed; at least 30 are required for a meaningful score.",
+            "suggestions": [
+              "Delete 1 unreferenced function(s) or restore their call sites."
+            ]
+          },
+          {
+            "category": "duplicates",
+            "applicable": false,
+            "score": null,
+            "grade": null,
+            "weight": 20,
+            "contribution": 0,
+            "findings": 0,
+            "rules": [
+              {
+                "rule_id": "DUP001",
+                "applicable": false,
+                "findings": 0,
+                "weighted_findings": -0.0,
+                "units": 0,
+                "unit_name": "clone-eligible functions",
+                "smoothing": 10.0,
+                "density": -0.0,
+                "saturation": 0.3,
+                "score": null,
+                "note": "no function body reached the clone-eligibility token threshold"
+              }
+            ],
+            "explanation": "duplicates is not applicable: DUP001: no function body reached the clone-eligibility token threshold.",
+            "suggestions": []
+          },
+          {
+            "category": "complexity",
+            "applicable": false,
+            "score": null,
+            "grade": null,
+            "weight": 20,
+            "contribution": 0,
+            "findings": 0,
+            "rules": [
+              {
+                "rule_id": "CPLX001",
+                "applicable": true,
+                "findings": 0,
+                "weighted_findings": -0.0,
+                "units": 3,
+                "unit_name": "functions",
+                "smoothing": 10.0,
+                "density": -0.0,
+                "saturation": 0.2,
+                "score": 100
+              }
+            ],
+            "explanation": "Not scored because the project has insufficient analyzable data: only 7 logical line(s) were analyzed; at least 30 are required for a meaningful score.",
+            "suggestions": [
+              "No function exceeds the configured complexity limit."
+            ]
+          },
+          {
+            "category": "deps",
+            "applicable": false,
+            "score": null,
+            "grade": null,
+            "weight": 30,
+            "contribution": 0,
+            "findings": 0,
+            "rules": [
+              {
+                "rule_id": "DEP001",
+                "applicable": false,
+                "findings": 0,
+                "weighted_findings": -0.0,
+                "units": 0,
+                "unit_name": "cycle-capable modules",
+                "smoothing": 10.0,
+                "density": -0.0,
+                "saturation": 0.2,
+                "score": null,
+                "note": "fewer than two cycle-capable modules (0 measured)"
+              },
+              {
+                "rule_id": "DEP002",
+                "applicable": false,
+                "findings": 0,
+                "weighted_findings": -0.0,
+                "units": 0,
+                "unit_name": "measurable dependencies",
+                "smoothing": 10.0,
+                "density": -0.0,
+                "saturation": 0.5,
+                "score": null,
+                "note": "no measurable direct runtime dependencies in package.json"
+              }
+            ],
+            "explanation": "deps is not applicable: DEP001: fewer than two cycle-capable modules (0 measured); DEP002: no measurable direct runtime dependencies in package.json.",
+            "suggestions": []
+          }
+        ],
+        "inputs": {
+          "analyzed_files": 2,
+          "source_files": 2,
+          "excluded_files": 0,
+          "failed_files": 0,
+          "logical_lines": 7,
+          "functions": 3,
+          "clone_eligible_functions": 0,
+          "cycle_capable_modules": 0,
+          "measurable_dependencies": 0,
+          "unmeasurable_dep_packages": 0,
+          "languages": {
+            "rust": 2
+          },
+          "coverage_ratio": 1.0,
+          "failed_ratio": 0.0
+        },
+        "notes": [
+          "Insufficient data: only 7 logical line(s) were analyzed; at least 30 are required for a meaningful score."
+        ],
+        "disclaimer": "The health score is an indicator of the issues VibeLint can detect in the analyzed files. It is not a guarantee of correctness, security, performance or overall software quality."
+      }
+    }
+  ],
+  "generated_summary": {
+    "mode": "exclude",
+    "authored": 3,
+    "generated": 0,
+    "minified": 0,
+    "bundled": 0,
+    "third_party": 0,
+    "authored_lines": 7,
+    "generated_lines": 0,
+    "minified_lines": 0,
+    "bundled_lines": 0,
+    "third_party_lines": 0,
+    "separate_findings_tagged": 0
+  },
+  "scan_stats": {
+    "candidate_files": 3,
+    "analyzed_files": 2,
+    "excluded_files": 0,
+    "failed_files": 0,
+    "source_bytes_loaded": 246,
+    "batches": 1,
+    "memory_budget_bytes": 67108864,
+    "max_batch_bytes": 246,
+    "analysis_coverage_ratio": 1.0,
+    "failed_ratio": 0.0
+  },
+  "scope": {
+    "mode": "full",
+    "active": false,
+    "included_files": 3,
+    "excluded_files": 0,
+    "groups": [],
+    "excluded": [],
+    "excluded_truncated": false,
+    "include_patterns": [],
+    "languages": []
+  },
+  "snippets": {
+    "VL-63ab26317dbb": {
+      "path": "src/main.rs",
+      "language": "rust",
+      "start_line": 1,
+      "lines": [
+        "﻿mod calc;",
+        "fn spare() -> i32 { 7 }",
+        "fn main() {",
+        "    let callback: fn(i32) -> i32 = calc::twice;",
+        "    println!(\"{}\", callback(3));",
+        "}"
+      ],
+      "truncated": false
+    }
   }
 }

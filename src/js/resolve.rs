@@ -10,8 +10,9 @@ use crate::model::{Binding, Diagnostic, ImportEdge, ImportTarget, Language};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Extensions tried for an extensionless relative import, in order.
-pub const RESOLVE_EXTENSIONS: &[&str] =
-    &["ts", "tsx", "mts", "cts", "d.ts", "js", "jsx", "mjs", "cjs"];
+pub const RESOLVE_EXTENSIONS: &[&str] = &[
+    "ts", "tsx", "mts", "cts", "d.ts", "js", "jsx", "mjs", "cjs", "vue", "svelte",
+];
 
 /// Which files exist in the analyzed set (owned, deterministic).
 #[derive(Debug, Clone, Default)]

@@ -17,6 +17,7 @@ use crate::rust::cargo::{discover_manifests, CargoWorkspace};
 use crate::rust::resolve::{build_rust_graph, RustGraph};
 use crate::rust::visitor::{collect as collect_lex, plain_uses, LexRef};
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::PathBuf;
 
 pub const TOOL_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const SCHEMA_VERSION: &str = "1.0";
@@ -54,6 +55,7 @@ impl FileFacts {
 
 /// All resolved state for one side of an analysis.
 pub struct SideAnalysis {
+    syntax_cache: Option<crate::cache::SyntaxCache>,
     pub coverage: Coverage,
     pub diagnostics: Vec<Diagnostic>,
     /// Paths (relative) that were excluded by policy or ignore rules.
@@ -61,6 +63,15 @@ pub struct SideAnalysis {
     pub files: BTreeMap<String, FileFacts>,
     /// Effective source-text hashes are not needed; text kept for Rust lexical scans.
     pub rust_src: BTreeMap<String, String>,
+    /// Source classification (authored/generated/minified/bundled/third-party).
+    pub source_classes: BTreeMap<String, crate::discover::SourceClass>,
+    pub source_class_reasons: BTreeMap<String, String>,
+    /// Project roots detected from manifests/workspaces (nearest root wins).
+    pub project_roots: Vec<String>,
+    /// Logical lines per analyzed source file (for per-scope health scoring).
+    pub logical_lines_by_file: BTreeMap<String, u64>,
+    /// Structural/inventory-only formats and languages (no six-rule claims).
+    pub structural: BTreeMap<String, crate::structural::StructuralFact>,
     pub cargo: CargoWorkspace,
     pub rust_graph: RustGraph,
     pub js_resolver_index: FileIndex,
@@ -84,6 +95,9 @@ pub struct SideAnalysis {
     pub unsupported_analyzed: Vec<String>,
     /// Cargo.toml / package.json / go.mod etc. text kept for evidence.
     pub manifest_texts: BTreeMap<String, String>,
+    /// Text of all recognized project/workspace manifests (including pyproject,
+    /// composer, pubspec, Gradle and .NET) used for project names and boundaries.
+    pub project_manifests: BTreeMap<String, String>,
     /// v0.2 language graphs (built once per side from parsed facts).
     pub py_graph: crate::langs::resolve::PyGraph,
     pub go_graph: crate::langs::resolve::GoGraph,
@@ -92,9 +106,27 @@ pub struct SideAnalysis {
     pub lang_failed: BTreeMap<String, String>,
     /// Measured inputs for the health score (lines, functions, units).
     pub health_metrics: crate::health::HealthMetrics,
+    /// Framework names detected from layout/config conventions.
+    pub frameworks: Vec<String>,
 }
 
 impl SideAnalysis {
+    /// Project root that owns `path` (longest matching manifest/workspace root).
+    pub fn project_for(&self, path: &str) -> String {
+        let mut best: Option<&str> = None;
+        for r in &self.project_roots {
+            let inside = r.is_empty()
+                || path == r.as_str()
+                || path
+                    .strip_prefix(r.as_str())
+                    .is_some_and(|rest| rest.starts_with('/'));
+            if inside && best.map(|b| r.len() > b.len()).unwrap_or(true) {
+                best = Some(r.as_str());
+            }
+        }
+        best.unwrap_or("").to_string()
+    }
+
     /// Index of the package (nearest directory prefix) that owns `path`.
     pub fn js_package_for(&self, path: &str) -> Option<usize> {
         let mut best: Option<(usize, usize)> = None;
@@ -109,11 +141,17 @@ impl SideAnalysis {
 
     pub fn empty(settings: Settings) -> Self {
         SideAnalysis {
+            syntax_cache: None,
             coverage: Coverage::default(),
             diagnostics: Vec::new(),
             excluded_paths: BTreeSet::new(),
             files: BTreeMap::new(),
             rust_src: BTreeMap::new(),
+            source_classes: BTreeMap::new(),
+            source_class_reasons: BTreeMap::new(),
+            project_roots: Vec::new(),
+            logical_lines_by_file: BTreeMap::new(),
+            structural: BTreeMap::new(),
             cargo: CargoWorkspace::default(),
             rust_graph: RustGraph::default(),
             js_resolver_index: FileIndex::default(),
@@ -127,11 +165,13 @@ impl SideAnalysis {
             content_ids: BTreeMap::new(),
             unsupported_analyzed: Vec::new(),
             manifest_texts: BTreeMap::new(),
+            project_manifests: BTreeMap::new(),
             py_graph: crate::langs::resolve::PyGraph::empty(),
             go_graph: crate::langs::resolve::GoGraph::empty(),
             java_graph: crate::langs::resolve::JavaGraph::empty(),
             lang_failed: BTreeMap::new(),
             health_metrics: crate::health::HealthMetrics::default(),
+            frameworks: Vec::new(),
         }
     }
 
@@ -139,6 +179,9 @@ impl SideAnalysis {
     /// Language family of a path for partial-analysis grouping and taint scopes.
     pub fn family_of(&self, path: &str) -> &'static str {
         let lower = path.to_ascii_lowercase();
+        if let Some(lang) = crate::langs::language_for_extra_path(path) {
+            return lang.family();
+        }
         let families: &[(&str, &[&str])] = &[
             ("rust", &[".rs", "cargo.toml"]),
             ("python", &[".py", ".pyi", "pyproject.toml", "setup.cfg"]),
@@ -195,6 +238,7 @@ impl SideAnalysis {
     }
 }
 
+#[derive(Default)]
 struct Inputs {
     rust_files: Vec<(String, String)>,
     js_files: Vec<(String, String)>,
@@ -206,38 +250,108 @@ struct Inputs {
     go_mods: BTreeMap<String, String>,
     python_markers: Vec<String>,
 }
+
+impl Inputs {
+    fn merge(&mut self, other: Inputs) {
+        self.manifest_texts.extend(other.manifest_texts);
+        self.tsconfig_texts.extend(other.tsconfig_texts);
+        self.package_texts.extend(other.package_texts);
+        self.next_configs.extend(other.next_configs);
+        self.go_mods.extend(other.go_mods);
+        self.python_markers.extend(other.python_markers);
+        for (lang, mut files) in other.lang_files {
+            self.lang_files.entry(lang).or_default().append(&mut files);
+        }
+    }
+
+    fn sort_deterministic(&mut self) {
+        self.next_configs.sort();
+        self.python_markers.sort();
+        self.python_markers.dedup();
+        for files in self.lang_files.values_mut() {
+            files.sort_by(|a, b| a.0.cmp(&b.0));
+        }
+    }
+}
+fn encoding_failure(
+    path: &str,
+    coverage: &mut Coverage,
+    out: &mut SideAnalysis,
+    detail: &str,
+) -> Option<String> {
+    coverage.failed += 1;
+    coverage.unsupported.push(CoverageReason {
+        path: path.to_string(),
+        reason: detail.to_string(),
+    });
+    out.failed.insert(path.to_string(), detail.to_string());
+    out.diagnostics.push(
+        Diagnostic::error(
+            "invalid-encoding",
+            format!("file is not valid UTF-8/UTF-16 and was not analyzed: {detail}"),
+        )
+        .with_path(path.to_string()),
+    );
+    None
+}
+
 fn decode(
     bytes: Vec<u8>,
     path: &str,
     coverage: &mut Coverage,
     out: &mut SideAnalysis,
 ) -> Option<String> {
-    let text = match String::from_utf8(bytes) {
-        Ok(mut t) => {
-            if t.starts_with('\u{feff}') {
-                t.drain(..3);
-            }
-            t
-        }
-        Err(_) => {
-            coverage.failed += 1;
-            coverage.unsupported.push(CoverageReason {
-                path: path.to_string(),
-                reason: "file is not valid UTF-8".to_string(),
-            });
-            out.failed
-                .insert(path.to_string(), "not valid UTF-8".to_string());
-            out.diagnostics.push(
-                Diagnostic::error(
-                    "invalid-encoding",
-                    "file is not valid UTF-8 and was not analyzed",
-                )
-                .with_path(path.to_string()),
-            );
-            return None;
-        }
+    if bytes.starts_with(&[0xef, 0xbb, 0xbf]) {
+        return match String::from_utf8(bytes[3..].to_vec()) {
+            Ok(text) => Some(text),
+            Err(_) => encoding_failure(path, coverage, out, "invalid UTF-8 after BOM"),
+        };
+    }
+    let utf16_bom = if bytes.starts_with(&[0xff, 0xfe]) {
+        Some((encoding_rs::UTF_16LE, 2usize, "UTF-16LE"))
+    } else if bytes.starts_with(&[0xfe, 0xff]) {
+        Some((encoding_rs::UTF_16BE, 2usize, "UTF-16BE"))
+    } else {
+        None
     };
-    Some(text)
+    if let Some((encoding, bom, label)) = utf16_bom {
+        let (text, had_errors) = encoding.decode_without_bom_handling(&bytes[bom..]);
+        if had_errors {
+            return encoding_failure(path, coverage, out, "invalid UTF-16 sequence");
+        }
+        out.diagnostics.push(
+            Diagnostic::warning("encoding", format!("decoded source as {label}"))
+                .with_path(path.to_string()),
+        );
+        return Some(text.into_owned());
+    }
+    match String::from_utf8(bytes) {
+        Ok(text) => Some(text),
+        Err(err) => {
+            let bytes = err.into_bytes();
+            if crate::discover::looks_like_utf16(&bytes) {
+                let even_nuls = bytes.iter().step_by(2).filter(|&&b| b == 0).count();
+                let odd_nuls = bytes.iter().skip(1).step_by(2).filter(|&&b| b == 0).count();
+                let (encoding, label) = if odd_nuls >= even_nuls {
+                    (encoding_rs::UTF_16LE, "UTF-16LE")
+                } else {
+                    (encoding_rs::UTF_16BE, "UTF-16BE")
+                };
+                let (text, had_errors) = encoding.decode_without_bom_handling(&bytes);
+                if !had_errors {
+                    out.diagnostics.push(
+                        Diagnostic::warning(
+                            "encoding",
+                            format!("decoded source as {label} without BOM"),
+                        )
+                        .with_path(path.to_string()),
+                    );
+                    return Some(text.into_owned());
+                }
+            }
+            encoding_failure(path, coverage, out, "unsupported or invalid text encoding")
+        }
+    }
 }
 type ManifestMap = BTreeMap<String, String>;
 fn manifest_bucket<'a>(
@@ -272,7 +386,9 @@ fn parse_lang_files(
         &all,
         pool_threads,
         |(lang, path, text)| match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            crate::langs::parse_file(path, text, *lang)
+            crate::cache::parsed(out.syntax_cache.as_ref(), path, text, || {
+                crate::langs::parse_file(path, text, *lang)
+            })
         })) {
             Ok(r) => r.map_err(|e| (path.clone(), e)),
             Err(_) => Err((path.clone(), "parser panicked on this input".to_string())),
@@ -339,9 +455,17 @@ fn classify(files: Vec<SourceFile>, out: &mut SideAnalysis, coverage: &mut Cover
             out.hint_dirs
                 .insert(crate::js::resolve::parent_dir(&f.path));
         }
+        out.source_classes.insert(f.path.clone(), f.class);
+        if !f.class_reason.is_empty() {
+            out.source_class_reasons
+                .insert(f.path.clone(), f.class_reason.clone());
+        }
         let Some(text) = decode(f.bytes, &f.path, coverage, out) else {
             continue;
         };
+        if crate::projects::is_project_manifest_name(&name) {
+            out.project_manifests.insert(f.path.clone(), text.clone());
+        }
         if let Some(map) = manifest_bucket(
             &name,
             &mut manifest_texts,
@@ -366,17 +490,33 @@ fn classify(files: Vec<SourceFile>, out: &mut SideAnalysis, coverage: &mut Cover
         }
         let item = (f.path, text);
         if item.0.to_ascii_lowercase().ends_with(".rs") {
-            out.health_metrics.logical_lines +=
-                crate::health::count_logical_lines(&item.0, &item.1);
+            let n = crate::health::count_logical_lines(&item.0, &item.1);
+            out.health_metrics.logical_lines += n;
+            out.logical_lines_by_file.insert(item.0.clone(), n);
             rust_files.push(item);
         } else if crate::js::language_for_path(&item.0).is_some() {
-            out.health_metrics.logical_lines +=
-                crate::health::count_logical_lines(&item.0, &item.1);
+            let n = crate::health::count_logical_lines(&item.0, &item.1);
+            out.health_metrics.logical_lines += n;
+            out.logical_lines_by_file.insert(item.0.clone(), n);
             js_files.push(item);
         } else if let Some(lang) = crate::langs::language_for_extra_path(&item.0) {
-            out.health_metrics.logical_lines +=
-                crate::health::count_logical_lines(&item.0, &item.1);
+            let n = crate::health::count_logical_lines(&item.0, &item.1);
+            out.health_metrics.logical_lines += n;
+            out.logical_lines_by_file.insert(item.0.clone(), n);
             lang_files.entry(lang).or_default().push(item);
+        } else if crate::embedded::is_embedded_path(&item.0)
+            && crate::embedded::extract_scripts(&item.0, &item.1).is_some()
+        {
+            // Vue/Svelte/HTML inline script blocks use the full JS/TS adapter
+            // on masked text so line and column numbers stay original.
+            let n = crate::health::count_logical_lines(&item.0, &item.1);
+            out.health_metrics.logical_lines += n;
+            out.logical_lines_by_file.insert(item.0.clone(), n);
+            js_files.push(item);
+        } else if let Some(fact) = crate::structural::analyze(&item.0, &item.1) {
+            out.diagnostics.extend(fact.diagnostics.clone());
+            out.unsupported_analyzed.push(item.0.clone());
+            out.structural.insert(item.0, fact);
         } else {
             out.unsupported_analyzed.push(item.0);
         }
@@ -411,7 +551,9 @@ fn parse_rust_files(
         &rust_files,
         pool_threads,
         |(path, text)| match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            parse_rust(path, text)
+            crate::cache::parsed(out.syntax_cache.as_ref(), path, text, || {
+                parse_rust(path, text)
+            })
         })) {
             Ok(r) => r.map_err(|e| (path.clone(), e)),
             Err(_) => Err((path.clone(), "parser panicked on this input".to_string())),
@@ -458,7 +600,9 @@ fn parse_js_files(
         &js_files,
         pool_threads,
         |(path, text)| match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            parse_js(path, text)
+            crate::cache::parsed(out.syntax_cache.as_ref(), path, text, || {
+                parse_js(path, text)
+            })
         })) {
             Ok(r) => r.map_err(|e| (path.clone(), e)),
             Err(_) => Err((path.clone(), "parser panicked on this input".to_string())),
@@ -514,11 +658,44 @@ fn record_coverage(
             .entry(p.language.as_str().to_string())
             .or_insert(0) += 1;
     }
+    for (path, fact) in &out.structural {
+        if fact.family == "inventory-only" {
+            coverage.excluded += 1;
+        } else {
+            *lang_counts.entry(fact.language.clone()).or_insert(0) += 1;
+        }
+        coverage.unsupported.push(CoverageReason {
+            path: path.clone(),
+            reason: fact.coverage_reason(),
+        });
+    }
+    for p in js_map.values() {
+        if matches!(
+            p.facts.language,
+            Some(Language::Vue | Language::Svelte | Language::Html)
+        ) {
+            coverage.unsupported.push(CoverageReason {
+                path: p.facts.path.clone(),
+                reason: "embedded inline script analyzed with JavaScript/TypeScript rules; templates and styles are not analyzed".to_string(),
+            });
+        }
+    }
     coverage.analyzed = rust_map.len() as u32
         + js_map.len() as u32
         + lang_map.len() as u32
-        + out.unsupported_analyzed.len() as u32;
+        + out
+            .unsupported_analyzed
+            .iter()
+            .filter(|p| {
+                !out.structural
+                    .get(*p)
+                    .is_some_and(|s| s.family == "inventory-only")
+            })
+            .count() as u32;
     for p in &out.unsupported_analyzed {
+        if out.structural.contains_key(p) {
+            continue;
+        }
         coverage.unsupported.push(CoverageReason {
             path: p.clone(),
             reason:
@@ -676,30 +853,56 @@ pub fn analyze_sources(
     out.diagnostics = diagnostics;
     record_discovery_failures(&mut out);
 
-    let Inputs {
-        rust_files,
-        js_files,
-        lang_files,
-        go_mods,
-        python_markers,
-        manifest_texts,
-        tsconfig_texts,
-        package_texts,
-        next_configs,
-    } = classify(files, &mut out, &mut coverage);
-    out.manifest_texts = manifest_texts.clone();
-    let pool_threads = threads
+    let mut inputs = classify(files, &mut out, &mut coverage);
+    let pool_threads = effective_threads(threads);
+    let rust_map = parse_rust_files(inputs.rust_files, &mut out, &mut coverage, pool_threads);
+    inputs.rust_files = Vec::new();
+    let js_map = parse_js_files(inputs.js_files, &mut out, &mut coverage, pool_threads);
+    inputs.js_files = Vec::new();
+    let lang_map = parse_lang_files(
+        std::mem::take(&mut inputs.lang_files),
+        &mut out,
+        &mut coverage,
+        pool_threads,
+    );
+    finalize_sources(out, coverage, rust_map, js_map, lang_map, inputs)
+}
+
+fn effective_threads(threads: Option<usize>) -> usize {
+    threads
         .unwrap_or_else(|| {
             std::thread::available_parallelism()
                 .map(|n| n.get())
                 .unwrap_or(1)
                 .min(8)
         })
-        .max(1);
+        .clamp(1, 256)
+}
 
-    let rust_map = parse_rust_files(rust_files, &mut out, &mut coverage, pool_threads);
-    let mut js_map = parse_js_files(js_files, &mut out, &mut coverage, pool_threads);
-    let lang_map = parse_lang_files(lang_files, &mut out, &mut coverage, pool_threads);
+/// Finish cross-file resolution, graph construction, fact storage and health
+/// metrics after every file has been parsed. Shared by eager and streaming
+/// analysis so both paths produce identical reports.
+fn finalize_sources(
+    mut out: SideAnalysis,
+    coverage: Coverage,
+    rust_map: BTreeMap<String, ParsedRust>,
+    mut js_map: BTreeMap<String, ParsedJs>,
+    lang_map: BTreeMap<String, crate::langs::ParsedTs>,
+    inputs: Inputs,
+) -> SideAnalysis {
+    let Inputs {
+        manifest_texts,
+        tsconfig_texts,
+        package_texts,
+        next_configs,
+        go_mods,
+        python_markers,
+        ..
+    } = inputs;
+    let settings = out.settings.clone();
+    out.manifest_texts = manifest_texts.clone();
+    // A batch split can leave parses in insertion order; cross-file outputs
+    // are BTreeMaps, but sort diagnostics added before finalization.
     record_coverage(
         &mut out,
         coverage,
@@ -736,6 +939,23 @@ pub fn analyze_sources(
                 )
                 .with_path(norm),
             );
+        }
+    }
+    let framework_paths: Vec<String> = js_map
+        .keys()
+        .cloned()
+        .chain(manifest_texts.keys().cloned())
+        .chain(rust_map.keys().cloned())
+        .chain(lang_map.keys().cloned())
+        .chain(out.structural.keys().cloned())
+        .collect();
+    let framework_detection = crate::framework::detect(framework_paths);
+    out.frameworks = framework_detection.frameworks;
+    for entry in framework_detection.js_entries {
+        if let Some(res) = resolve_file(&index, &entry, true) {
+            if !config_entries.contains(&res) {
+                config_entries.push(res);
+            }
         }
     }
     let (entries_info, entry_diags) =
@@ -784,19 +1004,304 @@ pub fn analyze_sources(
     for (path, p) in lang_map {
         out.files.insert(path, FileFacts::Lang(Box::new(p)));
     }
+    out.project_roots = crate::projects::compute_project_roots(&out);
     compute_health_metrics(&mut out);
     out
+}
+
+/// Outcome of one streaming batch. Raw bytes and decoded source text are
+/// dropped before the next batch; only compact parsed facts survive.
+struct BatchAccumulator {
+    rust_map: BTreeMap<String, ParsedRust>,
+    js_map: BTreeMap<String, ParsedJs>,
+    lang_map: BTreeMap<String, crate::langs::ParsedTs>,
+    inputs: Inputs,
+}
+
+impl BatchAccumulator {
+    fn new() -> Self {
+        BatchAccumulator {
+            rust_map: BTreeMap::new(),
+            js_map: BTreeMap::new(),
+            lang_map: BTreeMap::new(),
+            inputs: Inputs::default(),
+        }
+    }
+
+    fn process_batch(
+        &mut self,
+        files: Vec<SourceFile>,
+        out: &mut SideAnalysis,
+        coverage: &mut Coverage,
+        pool_threads: usize,
+    ) {
+        let mut batch_inputs = classify(files, out, coverage);
+        self.inputs.merge(Inputs {
+            manifest_texts: std::mem::take(&mut batch_inputs.manifest_texts),
+            tsconfig_texts: std::mem::take(&mut batch_inputs.tsconfig_texts),
+            package_texts: std::mem::take(&mut batch_inputs.package_texts),
+            next_configs: std::mem::take(&mut batch_inputs.next_configs),
+            go_mods: std::mem::take(&mut batch_inputs.go_mods),
+            python_markers: std::mem::take(&mut batch_inputs.python_markers),
+            ..Default::default()
+        });
+        if !batch_inputs.rust_files.is_empty() {
+            let rust_map = parse_rust_files(
+                std::mem::take(&mut batch_inputs.rust_files),
+                out,
+                coverage,
+                pool_threads,
+            );
+            self.rust_map.extend(rust_map);
+        }
+        if !batch_inputs.js_files.is_empty() {
+            let js_map = parse_js_files(
+                std::mem::take(&mut batch_inputs.js_files),
+                out,
+                coverage,
+                pool_threads,
+            );
+            self.js_map.extend(js_map);
+        }
+        if !batch_inputs.lang_files.is_empty() {
+            let lang_map = parse_lang_files(
+                std::mem::take(&mut batch_inputs.lang_files),
+                out,
+                coverage,
+                pool_threads,
+            );
+            self.lang_map.extend(lang_map);
+        }
+    }
+
+    fn finish(self, out: SideAnalysis, coverage: Coverage) -> SideAnalysis {
+        let BatchAccumulator {
+            rust_map,
+            js_map,
+            lang_map,
+            mut inputs,
+        } = self;
+        inputs.sort_deterministic();
+        finalize_sources(out, coverage, rust_map, js_map, lang_map, inputs)
+    }
+}
+
+/// Deterministic counters from a streaming analysis, surfaced as `scan_stats`.
+#[derive(Debug, Clone, Default)]
+pub struct StreamStats {
+    pub candidate_files: usize,
+    pub batches: u64,
+    pub bytes_loaded: u64,
+    pub workers: u64,
+    pub memory_budget_bytes: u64,
+    pub max_batch_bytes: u64,
+    pub elapsed_ms: u64,
+}
+
+/// Input to the memory-budgeted streaming scan.
+pub struct StreamScanInput {
+    pub syntax_policy: Option<crate::cache::CachePolicy>,
+    pub candidates: Vec<(String, PathBuf, u64)>,
+    pub excluded_paths: BTreeSet<String>,
+    pub coverage: Coverage,
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+/// Discovered file with its on-disk path and predicted size.
+pub type StreamCandidateParts = (
+    Vec<(String, PathBuf, u64)>,
+    BTreeSet<String>,
+    Coverage,
+    Vec<Diagnostic>,
+);
+
+/// Split discovery output into candidates, excluded paths, coverage and diagnostics.
+pub fn stream_candidates(found: discover::CandidateDiscovery) -> StreamCandidateParts {
+    let candidates = found
+        .candidates
+        .into_iter()
+        .map(|c| (c.rel, c.path, c.size))
+        .collect();
+    (
+        candidates,
+        found.excluded_paths,
+        found.coverage,
+        found.diagnostics,
+    )
+}
+
+/// Analyze candidate files in memory-budgeted batches. Each batch is read and
+/// classified in parallel, then parsed with the bounded parser pool; raw bytes
+/// and decoded source text are dropped before the next batch. The batch
+/// boundary depends only on file sizes and the budget, never on thread
+/// scheduling, so reports remain deterministic for any thread count.
+pub fn analyze_streaming(
+    input: StreamScanInput,
+    settings: Settings,
+    threads: Option<usize>,
+    memory_budget_bytes: usize,
+) -> (SideAnalysis, StreamStats) {
+    let mut out = SideAnalysis::empty(settings.clone());
+    out.syntax_cache = input
+        .syntax_policy
+        .as_ref()
+        .and_then(crate::cache::SyntaxCache::open);
+    out.excluded_paths = input.excluded_paths;
+    out.diagnostics = input.diagnostics;
+    record_discovery_failures(&mut out);
+    let mut coverage = input.coverage;
+    let pool_threads = effective_threads(threads);
+    let budget = memory_budget_bytes.max(1024 * 1024);
+    let candidates = input.candidates;
+    let total = candidates.len();
+    let mut stats = StreamStats {
+        candidate_files: total,
+        workers: pool_threads as u64,
+        memory_budget_bytes: budget as u64,
+        ..Default::default()
+    };
+    let mut acc = BatchAccumulator::new();
+    let started = std::time::Instant::now();
+    // Fixed cap independent of worker count keeps batches and reports deterministic.
+    let max_files_per_batch = 256usize;
+    let mut index = 0usize;
+    let mut processed = 0usize;
+    while index < candidates.len() {
+        if crate::cancel::requested() {
+            break;
+        }
+        let start = index;
+        let mut bytes = 0u64;
+        while index < candidates.len() {
+            let next = candidates[index].2;
+            let count = index - start;
+            if count > 0
+                && (bytes.saturating_add(next) > budget as u64 || count >= max_files_per_batch)
+            {
+                break;
+            }
+            bytes = bytes.saturating_add(next);
+            index += 1;
+        }
+        let batch = &candidates[start..index];
+        let loaded = run_pool(batch, pool_threads, |(rel, path, _)| {
+            discover::load_candidate(rel, path, &settings)
+        });
+        let mut files = Vec::new();
+        let mut batch_bytes = 0u64;
+        for item in loaded {
+            processed += 1;
+            match item {
+                discover::LoadedFile::Accepted { file, diagnostics } => {
+                    batch_bytes = batch_bytes.saturating_add(file.bytes.len() as u64);
+                    out.diagnostics.extend(diagnostics);
+                    let rel = file.path.clone();
+                    files.push(file);
+                    let elapsed = started.elapsed();
+                    let secs = elapsed.as_secs_f64().max(0.001);
+                    let rate = processed as f64 / secs;
+                    crate::progress::emit_measured(
+                        "analyzing",
+                        processed as u64,
+                        Some(total as u64),
+                        Some(&rel),
+                        elapsed.as_millis() as u64,
+                        Some(rate),
+                    );
+                }
+                discover::LoadedFile::Excluded {
+                    path,
+                    reason,
+                    diagnostic,
+                } => {
+                    coverage.excluded += 1;
+                    out.excluded_paths.insert(path.clone());
+                    coverage.unsupported.push(CoverageReason {
+                        path: path.clone(),
+                        reason,
+                    });
+                    if let Some(d) = diagnostic {
+                        out.diagnostics.push(d);
+                    }
+                    let elapsed = started.elapsed();
+                    let secs = elapsed.as_secs_f64().max(0.001);
+                    let rate = processed as f64 / secs;
+                    crate::progress::emit_measured(
+                        "analyzing",
+                        processed as u64,
+                        Some(total as u64),
+                        Some(&path),
+                        elapsed.as_millis() as u64,
+                        Some(rate),
+                    );
+                }
+                discover::LoadedFile::Failed {
+                    path,
+                    reason,
+                    diagnostic,
+                    exclude_path,
+                } => {
+                    coverage.failed += 1;
+                    if exclude_path {
+                        out.excluded_paths.insert(path.clone());
+                    }
+                    coverage.unsupported.push(CoverageReason { path, reason });
+                    out.diagnostics.push(diagnostic);
+                }
+                discover::LoadedFile::Skipped => {}
+            }
+        }
+        files.sort_by(|a, b| a.path.cmp(&b.path));
+        stats.batches += 1;
+        stats.bytes_loaded = stats.bytes_loaded.saturating_add(batch_bytes);
+        stats.max_batch_bytes = stats.max_batch_bytes.max(batch_bytes);
+        crate::progress::emit("reading", index as u64, Some(total as u64), None);
+        crate::progress::emit_message(
+            "analyzing",
+            &format!(
+                "batch {}: parsing {} file(s), budget {} MiB",
+                stats.batches,
+                files.len(),
+                (budget / (1024 * 1024)).max(1)
+            ),
+        );
+        acc.process_batch(files, &mut out, &mut coverage, pool_threads);
+    }
+    stats.elapsed_ms = started.elapsed().as_millis() as u64;
+    let analysis = acc.finish(out, coverage);
+    (analysis, stats)
 }
 
 /// Derive health-score denominators from the parsed facts and graphs.
 fn compute_health_metrics(out: &mut SideAnalysis) {
     let min_tokens = out.settings.min_clone_tokens;
+    let separate = out.settings.generated_mode == crate::config::GeneratedMode::Separate;
+    let counted = |path: &str| {
+        !separate
+            || out
+                .source_classes
+                .get(path)
+                .is_none_or(|c| !c.is_generated())
+    };
+    let logical_lines = if separate {
+        out.logical_lines_by_file
+            .iter()
+            .filter(|(p, _)| counted(p))
+            .map(|(_, n)| *n)
+            .sum()
+    } else {
+        out.health_metrics.logical_lines
+    };
+    let source_files = out.files.keys().filter(|p| counted(p)).count() as u64;
     let mut m = crate::health::HealthMetrics {
-        logical_lines: out.health_metrics.logical_lines,
-        source_files: out.files.len() as u64,
+        logical_lines,
+        source_files,
         ..Default::default()
     };
-    for facts in out.files.values() {
+    for (path, facts) in &out.files {
+        if !counted(path) {
+            continue;
+        }
         let functions = facts.functions();
         m.functions += functions.len() as u64;
         m.clone_eligible_functions += functions

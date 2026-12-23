@@ -1,3 +1,7 @@
+# Rule and language coverage
+
+> For VibeLint 0.4.0, see [LANGUAGE_SUPPORT.md](../LANGUAGE_SUPPORT.md) for the current capability matrix including Vue/Svelte/HTML inline scripts, structural formats, the twelve tree-sitter syntax adapters, encodings, project boundaries and generated-code modes. This historical page documents the 0.2.0 AST adapter matrix and remains accurate for the full-adapter families.
+
 # Additional language support in 0.2.0
 
 | Rule | Python | Go | Java |
@@ -244,5 +248,5 @@ non-fallback match arm + short-circuit &&/||`.
   `cargo metadata` or toolchain invocation.
 - No bundler aliases outside `tsconfig.json` `paths`/`baseUrl`, no webpack loaders, no computed
   module specifiers.
-- No Rust `DEP001`/`DEP002`; no C/C++ analysis.
+- No Rust `DEP001`/`DEP002`; C/C++ support covers CPLX001 and DUP001.
 - No watch mode, hosted daemon, auto-fix, embeddings or npm distribution.

@@ -226,7 +226,7 @@ fn complex_function_lowers_the_complexity_category() {
 fn partial_analysis_is_provisional_and_capped_at_94() {
     let t = TempDir::new("health-partial");
     clean_project(&t, 3);
-    t.write_bytes("src/broken.ts", &[0xff, 0xfe, 0x00, 0x80]);
+    t.write_bytes("src/broken.ts", &[0xff, 0xfe, 0x00, 0xd8]);
     let (v, c, _) = scan_json(&t, &[]);
     assert_eq!(c, 3, "partial analysis keeps exit code 3");
     let h = &v["health"];
@@ -244,7 +244,7 @@ fn partial_analysis_is_provisional_and_capped_at_94() {
 #[test]
 fn parse_failures_with_no_surviving_files_are_insufficient() {
     let t = TempDir::new("health-all-failed");
-    t.write_bytes("src/broken.ts", &[0xff, 0xfe, 0x00, 0x80]);
+    t.write_bytes("src/broken.ts", &[0xff, 0xfe, 0x00, 0xd8]);
     let (v, c, _) = scan_json(&t, &[]);
     assert_eq!(c, 3);
     let h = &v["health"];

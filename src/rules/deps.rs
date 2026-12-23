@@ -205,11 +205,27 @@ pub fn rule_dep001(side: &SideAnalysis) -> Vec<Finding> {
 /// packages whose import evidence is complete, packages skipped because their
 /// evidence is incomplete or a file failed).
 pub fn dep002_coverage(side: &SideAnalysis) -> (u64, u64) {
+    dep002_coverage_for(side, "*")
+}
+
+/// Project-scoped DEP002 coverage. `project_root == "*"` covers every package;
+/// otherwise only packages whose manifest belongs to that project root count.
+pub fn dep002_coverage_for(side: &SideAnalysis, project_root: &str) -> (u64, u64) {
     let mut measured = 0u64;
     let mut unmeasurable = 0u64;
     for pkg in &side.js_packages {
         if pkg.dependencies.is_empty() || pkg.files.is_empty() {
             continue;
+        }
+        if project_root != "*" {
+            let manifest = if pkg.dir.is_empty() {
+                "package.json".to_string()
+            } else {
+                format!("{}/package.json", pkg.dir)
+            };
+            if side.project_for(&manifest) != project_root {
+                continue;
+            }
         }
         if pkg.files.iter().any(|p| side.has_failed_in_group(p)) {
             unmeasurable += 1;

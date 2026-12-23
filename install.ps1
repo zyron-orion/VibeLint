@@ -1,13 +1,13 @@
 # VibeLint installer for Windows (Windows PowerShell 5.1 and PowerShell 7).
 #
 # Usage:
-#   irm https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.ps1 | iex
-#   .\install.ps1 -Version v0.3.0 -InstallDir "$env:LOCALAPPDATA\Programs\VibeLint"
+#   irm https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.ps1 | iex
+#   .\install.ps1 -Version v0.4.0 -InstallDir "$env:LOCALAPPDATA\Programs\VibeLint"
 #
 # Prefer not to pipe a script into a shell? Download and inspect first:
-#   Invoke-WebRequest https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.ps1 -OutFile install.ps1
+#   Invoke-WebRequest https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.ps1 -OutFile install.ps1
 #   notepad install.ps1
-#   powershell -ExecutionPolicy Bypass -File .\install.ps1 -Version v0.3.0
+#   powershell -ExecutionPolicy Bypass -File .\install.ps1 -Version v0.4.0
 [CmdletBinding()]
 param(
     [string]$Version = $env:VIBELINT_VERSION,
@@ -25,11 +25,11 @@ function Show-Usage {
 VibeLint installer for Windows
 
 Usage:
-  irm https://raw.githubusercontent.com/$Repo/v0.3.0/install.ps1 | iex
+  irm https://raw.githubusercontent.com/$Repo/v0.4.0/install.ps1 | iex
   .\install.ps1 [options]
 
 Options:
-  -Version TAG        Release tag to install (for example v0.3.0 or 0.3.0).
+  -Version TAG        Release tag to install (for example v0.4.0 or 0.3.0).
                       Default: the latest published release.
   -InstallDir DIR     Installation directory.
                       Default: %LOCALAPPDATA%\Programs\VibeLint
@@ -72,7 +72,7 @@ $detectedOs = if ($env:VIBELINT_OS) {
     'other'
 }
 if ($detectedOs -ne 'windows' -and $detectedOs -ne 'windows_nt') {
-    throw "This installer is for Windows only. On Linux and macOS run install.sh instead: curl -fsSL https://raw.githubusercontent.com/$Repo/v0.3.0/install.sh | sh"
+    throw "This installer is for Windows only. On Linux and macOS run install.sh instead: curl -fsSL https://raw.githubusercontent.com/$Repo/v0.4.0/install.sh | sh"
 }
 
 $detectedArch = if ($env:VIBELINT_ARCH) {
@@ -90,7 +90,7 @@ switch ($detectedArch) {
     'arm64' { $asset = 'vibelint-Windows-ARM64.exe'; $experimental = $true }
     'aarch64' { $asset = 'vibelint-Windows-ARM64.exe'; $experimental = $true }
     default {
-        throw "Unsupported CPU architecture '$detectedArch' on Windows. Supported: x64 (and experimentally arm64). Build from source with: cargo install --git https://github.com/$Repo --tag v0.3.0 --locked"
+        throw "Unsupported CPU architecture '$detectedArch' on Windows. Supported: x64 (and experimentally arm64). Build from source with: cargo install --git https://github.com/$Repo --tag v0.4.0 --locked"
     }
 }
 if ($experimental) {
@@ -139,7 +139,7 @@ try {
         if ($experimental) {
             throw "No official $asset binary is listed in SHA256SUMS for this release. Windows ARM64 is experimental and may not be published for every release; use Windows x64 or build from source."
         }
-        throw "No official $asset binary is listed in SHA256SUMS for this release. Check https://github.com/$Repo/releases or build from source: cargo install --git https://github.com/$Repo --tag v0.3.0 --locked"
+        throw "No official $asset binary is listed in SHA256SUMS for this release. Check https://github.com/$Repo/releases or build from source: cargo install --git https://github.com/$Repo --tag v0.4.0 --locked"
     }
     $expected = (($entry.Trim() -split '\s+')[0]).ToLowerInvariant()
     if ($expected -notmatch '^[0-9a-f]{64}$') {

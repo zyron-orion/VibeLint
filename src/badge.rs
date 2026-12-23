@@ -219,6 +219,12 @@ mod tests {
             diagnostics: vec![],
             health: Some(health),
             roast: None,
+            projects: Vec::new(),
+            generated_summary: None,
+            scan_stats: None,
+            scope: None,
+            comparison: None,
+            snippets: Default::default(),
         }
     }
 

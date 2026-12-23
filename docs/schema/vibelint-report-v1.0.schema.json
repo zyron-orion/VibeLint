@@ -2,234 +2,1021 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://vibelint.invalid/schema/report-v1.0.schema.json",
   "title": "VibeLint report",
-  "description": "Versioned JSON report contract for VibeLint (schema_version 1.0). v0.3.0 adds two optional additive properties: `health` (project health score, algorithm health-v1.0) and `roast` (present only when roast mode was requested). Existing consumers that ignore unknown optional properties remain compatible. Paths are root-relative and slash-separated; line and column numbers are one-based; the column unit is Unicode scalar values (code points), so a tab counts as one column. File-level findings use line 1, column 1.",
+  "description": "Versioned JSON report contract for VibeLint (schema_version 1.0). v0.3.0 added two optional additive properties: `health` (project health score, algorithm health-v1.0) and `roast` (present only when roast mode was requested). v0.4.0 adds optional additive properties: `projects` (detected project/workspace boundaries with independent health and optional `frameworks`), `generated_summary` (authored/generated/minified/bundled/third-party classification counts), `scan_stats` (streaming batch and coverage-ratio counters), `scope` (smart/full/custom scan scope and visible exclusions), `comparison` (snapshot comparison metrics and changed paths) and `snippets` (bounded code excerpts keyed by finding id), plus optional health input coverage ratios, and `mode` adds `compare`. Serialized reports omit wall-clock timing so output stays deterministic across runs and thread counts. Existing consumers that ignore unknown optional properties remain compatible. Paths are root-relative and slash-separated; line and column numbers are one-based; the column unit is Unicode scalar values (code points), so a tab counts as one column. File-level findings use line 1, column 1.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "tool_version", "mode", "base_revision", "coverage", "summary", "findings", "diagnostics"],
+  "required": [
+    "schema_version",
+    "tool_version",
+    "mode",
+    "base_revision",
+    "coverage",
+    "summary",
+    "findings",
+    "diagnostics"
+  ],
   "properties": {
-    "schema_version": { "const": "1.0" },
-    "tool_version": { "type": "string", "minLength": 1 },
-    "mode": { "enum": ["scan", "diff"] },
-    "base_revision": {
-      "description": "The --base revision for diff mode; null for scan mode.",
-      "type": ["string", "null"]
+    "schema_version": {
+      "const": "1.0"
     },
-    "coverage": { "$ref": "#/$defs/coverage" },
-    "summary": { "$ref": "#/$defs/summary" },
+    "tool_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "enum": [
+        "scan",
+        "diff",
+        "compare"
+      ]
+    },
+    "base_revision": {
+      "description": "The --base revision for diff mode; null for scan mode; a `base -> current` label for compare mode.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "coverage": {
+      "$ref": "#/$defs/coverage"
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
     "findings": {
       "type": "array",
-      "items": { "$ref": "#/$defs/finding" }
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
     },
     "diagnostics": {
       "type": "array",
-      "items": { "$ref": "#/$defs/diagnostic" }
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
     },
-    "health": { "$ref": "#/$defs/health" },
-    "roast": { "$ref": "#/$defs/roast" }
+    "health": {
+      "$ref": "#/$defs/health"
+    },
+    "roast": {
+      "$ref": "#/$defs/roast"
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/project"
+      }
+    },
+    "generated_summary": {
+      "$ref": "#/$defs/generated_summary"
+    },
+    "scan_stats": {
+      "$ref": "#/$defs/scan_stats"
+    },
+    "scope": {
+      "$ref": "#/$defs/scope_summary"
+    },
+    "comparison": {
+      "$ref": "#/$defs/comparison_summary"
+    },
+    "snippets": {
+      "description": "Bounded local source excerpts keyed by finding id.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/code_snippet"
+      }
+    }
   },
   "$defs": {
-    "level": { "enum": ["low", "medium", "high"] },
-    "status": { "enum": ["current", "introduced", "existing", "resolved", "unknown"] },
-    "side": { "enum": ["base", "current"] },
-    "category": { "enum": ["dead", "duplicates", "complexity", "deps"] },
-    "rule_id": { "enum": ["DEAD001", "DEAD002", "DUP001", "CPLX001", "DEP001", "DEP002"] },
+    "level": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "status": {
+      "enum": [
+        "current",
+        "introduced",
+        "existing",
+        "resolved",
+        "unknown"
+      ]
+    },
+    "side": {
+      "enum": [
+        "base",
+        "current"
+      ]
+    },
+    "category": {
+      "enum": [
+        "dead",
+        "duplicates",
+        "complexity",
+        "deps"
+      ]
+    },
+    "rule_id": {
+      "enum": [
+        "DEAD001",
+        "DEAD002",
+        "DUP001",
+        "CPLX001",
+        "DEP001",
+        "DEP002"
+      ]
+    },
     "coverage": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["analyzed", "excluded", "failed", "languages", "unsupported"],
+      "required": [
+        "analyzed",
+        "excluded",
+        "failed",
+        "languages",
+        "unsupported"
+      ],
       "properties": {
-        "analyzed": { "type": "integer", "minimum": 0 },
-        "excluded": { "type": "integer", "minimum": 0 },
-        "failed": { "type": "integer", "minimum": 0 },
+        "analyzed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
         "languages": {
-          "description": "Analyzed files per language (rust, javascript, jsx, typescript, tsx, python, go, java).",
+          "description": "Analyzed files per language (rust, javascript, jsx, typescript, tsx, python, go, java, vue/svelte/html inline scripts, structural formats, C, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Lua, Scala, Shell and PowerShell). Inventory-only files are reported separately under unsupported).",
           "type": "object",
-          "additionalProperties": { "type": "integer", "minimum": 0 }
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
         },
         "unsupported": {
           "description": "In-scope files that are not a supported source/manifest, or were excluded/failed with a reason.",
           "type": "array",
-          "items": { "$ref": "#/$defs/coverage_reason" }
+          "items": {
+            "$ref": "#/$defs/coverage_reason"
+          }
         }
       }
     },
     "coverage_reason": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["path", "reason"],
+      "required": [
+        "path",
+        "reason"
+      ],
       "properties": {
-        "path": { "type": "string" },
-        "reason": { "type": "string" }
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
       }
     },
     "summary": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["total", "visible", "introduced", "existing", "resolved", "unknown", "by_rule", "by_severity"],
+      "required": [
+        "total",
+        "visible",
+        "introduced",
+        "existing",
+        "resolved",
+        "unknown",
+        "by_rule",
+        "by_severity"
+      ],
       "properties": {
-        "total": { "type": "integer", "minimum": 0 },
-        "visible": { "type": "integer", "minimum": 0 },
-        "introduced": { "type": "integer", "minimum": 0 },
-        "existing": { "type": "integer", "minimum": 0 },
-        "resolved": { "type": "integer", "minimum": 0 },
-        "unknown": { "type": "integer", "minimum": 0 },
-        "by_rule": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
-        "by_severity": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "visible": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "introduced": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "existing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resolved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_rule": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "by_severity": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
       }
     },
     "location": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["path", "side", "line", "column"],
+      "required": [
+        "path",
+        "side",
+        "line",
+        "column"
+      ],
       "properties": {
-        "path": { "type": "string", "minLength": 1 },
-        "side": { "$ref": "#/$defs/side" },
-        "line": { "type": "integer", "minimum": 1 },
-        "column": { "type": "integer", "minimum": 1 }
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "side": {
+          "$ref": "#/$defs/side"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "evidence": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind", "detail"],
+      "required": [
+        "kind",
+        "detail"
+      ],
       "properties": {
-        "kind": { "type": "string", "minLength": 1 },
-        "detail": { "type": "string" }
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "detail": {
+          "type": "string"
+        }
       }
     },
     "finding": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "rule_id", "category", "severity", "confidence", "status", "message", "location", "related_locations", "evidence", "suggestion"],
+      "required": [
+        "id",
+        "rule_id",
+        "category",
+        "severity",
+        "confidence",
+        "status",
+        "message",
+        "location",
+        "related_locations",
+        "evidence",
+        "suggestion"
+      ],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "rule_id": { "$ref": "#/$defs/rule_id" },
-        "category": { "$ref": "#/$defs/category" },
-        "severity": { "$ref": "#/$defs/level" },
-        "confidence": { "$ref": "#/$defs/level" },
-        "status": { "$ref": "#/$defs/status" },
-        "message": { "type": "string", "minLength": 1 },
-        "location": { "$ref": "#/$defs/location" },
-        "related_locations": { "type": "array", "items": { "$ref": "#/$defs/location" } },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rule_id": {
+          "$ref": "#/$defs/rule_id"
+        },
+        "category": {
+          "$ref": "#/$defs/category"
+        },
+        "severity": {
+          "$ref": "#/$defs/level"
+        },
+        "confidence": {
+          "$ref": "#/$defs/level"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "location": {
+          "$ref": "#/$defs/location"
+        },
+        "related_locations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/location"
+          }
+        },
         "evidence": {
           "type": "array",
           "minItems": 1,
-          "items": { "$ref": "#/$defs/evidence" }
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
         },
-        "suggestion": { "type": "string", "minLength": 1 }
+        "suggestion": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "diagnostic": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["level", "code", "message"],
+      "required": [
+        "level",
+        "code",
+        "message"
+      ],
       "properties": {
-        "level": { "enum": ["warning", "error"] },
-        "code": { "type": "string", "minLength": 1 },
-        "message": { "type": "string" },
-        "path": { "type": "string" }
+        "level": {
+          "enum": [
+            "warning",
+            "error"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
       }
     },
-    "health_grade": { "enum": ["A+", "A", "B", "C", "D", "F"] },
+    "health_grade": {
+      "enum": [
+        "A+",
+        "A",
+        "B",
+        "C",
+        "D",
+        "F"
+      ]
+    },
     "health": {
       "type": "object",
       "additionalProperties": false,
       "description": "Deterministic project health score. algorithm_version identifies the scoring model; see docs/health-score.md.",
-      "required": ["algorithm_version", "status", "score", "grade", "provisional", "categories", "inputs", "notes", "disclaimer"],
+      "required": [
+        "algorithm_version",
+        "status",
+        "score",
+        "grade",
+        "provisional",
+        "categories",
+        "inputs",
+        "notes",
+        "disclaimer"
+      ],
       "properties": {
-        "algorithm_version": { "type": "string", "minLength": 1 },
-        "status": { "enum": ["scored", "partial", "insufficient"] },
-        "score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
-        "grade": {
-          "oneOf": [
-            { "$ref": "#/$defs/health_grade" },
-            { "type": "null" }
+        "algorithm_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "scored",
+            "partial",
+            "insufficient"
           ]
         },
-        "grade_label": { "type": "string" },
-        "provisional": { "type": "boolean" },
+        "score": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "grade": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/health_grade"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grade_label": {
+          "type": "string"
+        },
+        "provisional": {
+          "type": "boolean"
+        },
         "categories": {
           "type": "array",
-          "items": { "$ref": "#/$defs/health_category" }
+          "items": {
+            "$ref": "#/$defs/health_category"
+          }
         },
-        "inputs": { "$ref": "#/$defs/health_inputs" },
-        "notes": { "type": "array", "items": { "type": "string" } },
-        "disclaimer": { "type": "string" }
+        "inputs": {
+          "$ref": "#/$defs/health_inputs"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "disclaimer": {
+          "type": "string"
+        }
       }
     },
     "health_category": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["category", "applicable", "score", "grade", "weight", "contribution", "findings", "rules", "explanation", "suggestions"],
+      "required": [
+        "category",
+        "applicable",
+        "score",
+        "grade",
+        "weight",
+        "contribution",
+        "findings",
+        "rules",
+        "explanation",
+        "suggestions"
+      ],
       "properties": {
-        "category": { "$ref": "#/$defs/category" },
-        "applicable": { "type": "boolean" },
-        "score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "category": {
+          "$ref": "#/$defs/category"
+        },
+        "applicable": {
+          "type": "boolean"
+        },
+        "score": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
         "grade": {
           "oneOf": [
-            { "$ref": "#/$defs/health_grade" },
-            { "type": "null" }
+            {
+              "$ref": "#/$defs/health_grade"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
-        "weight": { "type": "integer", "minimum": 0 },
-        "contribution": { "type": "integer", "minimum": 0 },
-        "findings": { "type": "integer", "minimum": 0 },
+        "weight": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "contribution": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "findings": {
+          "type": "integer",
+          "minimum": 0
+        },
         "rules": {
           "type": "array",
-          "items": { "$ref": "#/$defs/health_rule" }
+          "items": {
+            "$ref": "#/$defs/health_rule"
+          }
         },
-        "explanation": { "type": "string" },
-        "suggestions": { "type": "array", "items": { "type": "string" } }
+        "explanation": {
+          "type": "string"
+        },
+        "suggestions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "health_rule": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["rule_id", "applicable", "findings", "weighted_findings", "units", "unit_name", "smoothing", "density", "saturation", "score"],
+      "required": [
+        "rule_id",
+        "applicable",
+        "findings",
+        "weighted_findings",
+        "units",
+        "unit_name",
+        "smoothing",
+        "density",
+        "saturation",
+        "score"
+      ],
       "properties": {
-        "rule_id": { "$ref": "#/$defs/rule_id" },
-        "applicable": { "type": "boolean" },
-        "findings": { "type": "integer", "minimum": 0 },
-        "weighted_findings": { "type": "number", "minimum": 0 },
-        "units": { "type": "integer", "minimum": 0 },
-        "unit_name": { "type": "string" },
-        "smoothing": { "type": "number", "minimum": 0 },
-        "density": { "type": "number", "minimum": 0 },
-        "saturation": { "type": "number", "minimum": 0 },
-        "score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
-        "note": { "type": "string" }
+        "rule_id": {
+          "$ref": "#/$defs/rule_id"
+        },
+        "applicable": {
+          "type": "boolean"
+        },
+        "findings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "weighted_findings": {
+          "type": "number",
+          "minimum": 0
+        },
+        "units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unit_name": {
+          "type": "string"
+        },
+        "smoothing": {
+          "type": "number",
+          "minimum": 0
+        },
+        "density": {
+          "type": "number",
+          "minimum": 0
+        },
+        "saturation": {
+          "type": "number",
+          "minimum": 0
+        },
+        "score": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "note": {
+          "type": "string"
+        }
       }
     },
     "health_inputs": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["analyzed_files", "source_files", "excluded_files", "failed_files", "logical_lines", "functions", "clone_eligible_functions", "cycle_capable_modules", "measurable_dependencies", "unmeasurable_dep_packages", "languages"],
+      "required": [
+        "analyzed_files",
+        "source_files",
+        "excluded_files",
+        "failed_files",
+        "logical_lines",
+        "functions",
+        "clone_eligible_functions",
+        "cycle_capable_modules",
+        "measurable_dependencies",
+        "unmeasurable_dep_packages",
+        "languages"
+      ],
       "properties": {
-        "analyzed_files": { "type": "integer", "minimum": 0 },
-        "source_files": { "type": "integer", "minimum": 0 },
-        "excluded_files": { "type": "integer", "minimum": 0 },
-        "failed_files": { "type": "integer", "minimum": 0 },
-        "logical_lines": { "type": "integer", "minimum": 0 },
-        "functions": { "type": "integer", "minimum": 0 },
-        "clone_eligible_functions": { "type": "integer", "minimum": 0 },
-        "cycle_capable_modules": { "type": "integer", "minimum": 0 },
-        "measurable_dependencies": { "type": "integer", "minimum": 0 },
-        "unmeasurable_dep_packages": { "type": "integer", "minimum": 0 },
-        "languages": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+        "analyzed_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "logical_lines": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "functions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "clone_eligible_functions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cycle_capable_modules": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "measurable_dependencies": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unmeasurable_dep_packages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "languages": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "coverage_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "failed_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
       }
     },
     "roast": {
       "type": "object",
       "additionalProperties": false,
       "description": "Offline Roast My Code message; present only when --roast was requested.",
-      "required": ["category", "language", "seed", "template_index", "message", "catalog_version"],
+      "required": [
+        "category",
+        "language",
+        "seed",
+        "template_index",
+        "message",
+        "catalog_version"
+      ],
       "properties": {
-        "category": { "type": "string", "minLength": 1 },
-        "language": { "enum": ["en", "fa"] },
-        "seed": { "type": "integer", "minimum": 0 },
-        "template_index": { "type": "integer", "minimum": 0 },
-        "message": { "type": "string", "minLength": 1 },
-        "catalog_version": { "type": "string", "minLength": 1 }
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "enum": [
+            "en",
+            "fa"
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "template_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "root",
+        "ecosystems",
+        "manifests",
+        "files",
+        "logical_lines",
+        "languages",
+        "findings",
+        "findings_by_rule",
+        "generated_files"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "root": {
+          "type": "string"
+        },
+        "ecosystems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "manifests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "logical_lines": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "languages": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "findings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "findings_by_rule": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "generated_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "frameworks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "health": {
+          "$ref": "#/$defs/health"
+        }
+      }
+    },
+    "generated_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "authored",
+        "generated",
+        "minified",
+        "bundled",
+        "third_party",
+        "authored_lines",
+        "generated_lines",
+        "minified_lines",
+        "bundled_lines",
+        "third_party_lines",
+        "separate_findings_tagged"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "exclude",
+            "separate",
+            "include"
+          ]
+        },
+        "authored": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "generated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minified": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bundled": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "third_party": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authored_lines": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "generated_lines": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minified_lines": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bundled_lines": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "third_party_lines": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "separate_findings_tagged": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "scan_stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_files",
+        "analyzed_files",
+        "excluded_files",
+        "failed_files",
+        "source_bytes_loaded",
+        "batches",
+        "memory_budget_bytes",
+        "max_batch_bytes",
+        "analysis_coverage_ratio",
+        "failed_ratio"
+      ],
+      "properties": {
+        "candidate_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "analyzed_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_bytes_loaded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "batches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "memory_budget_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_batch_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "analysis_coverage_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "failed_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "scope_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "active",
+        "included_files",
+        "excluded_files",
+        "groups",
+        "excluded",
+        "excluded_truncated",
+        "include_patterns",
+        "languages"
+      ],
+      "properties": {
+        "mode": { "enum": ["smart", "full", "custom"] },
+        "active": { "type": "boolean" },
+        "included_files": { "type": "integer", "minimum": 0 },
+        "excluded_files": { "type": "integer", "minimum": 0 },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["class", "label", "files", "reason"],
+            "properties": {
+              "class": { "type": "string" },
+              "label": { "type": "string" },
+              "files": { "type": "integer", "minimum": 0 },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "excluded": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/coverage_reason" }
+        },
+        "excluded_truncated": { "type": "boolean" },
+        "include_patterns": { "type": "array", "items": { "type": "string" } },
+        "languages": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "comparison_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_label", "current_label", "base", "current", "new_findings", "fixed_findings",
+        "remaining_findings", "added_files", "removed_files", "changed_files", "unchanged_files",
+        "added_paths", "removed_paths", "changed_paths", "paths_truncated", "language_delta", "impact"
+      ],
+      "properties": {
+        "base_label": { "type": "string" },
+        "current_label": { "type": "string" },
+        "base": { "$ref": "#/$defs/compare_metrics" },
+        "current": { "$ref": "#/$defs/compare_metrics" },
+        "health_delta": { "type": ["integer", "null"] },
+        "findings_delta": { "type": ["integer", "null"] },
+        "new_findings": { "type": "integer", "minimum": 0 },
+        "fixed_findings": { "type": "integer", "minimum": 0 },
+        "remaining_findings": { "type": "integer", "minimum": 0 },
+        "added_files": { "type": "integer", "minimum": 0 },
+        "removed_files": { "type": "integer", "minimum": 0 },
+        "changed_files": { "type": "integer", "minimum": 0 },
+        "unchanged_files": { "type": "integer", "minimum": 0 },
+        "added_paths": { "type": "array", "items": { "type": "string" } },
+        "removed_paths": { "type": "array", "items": { "type": "string" } },
+        "changed_paths": { "type": "array", "items": { "type": "string" } },
+        "paths_truncated": { "type": "boolean" },
+        "language_delta": {
+          "type": "object",
+          "additionalProperties": { "type": "integer" }
+        },
+        "impact": { "type": "string" }
+      }
+    },
+    "compare_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total_findings", "dead", "duplicates", "complexity", "deps", "files", "analyzed", "failed", "languages"],
+      "properties": {
+        "health_score": { "type": ["integer", "null"] },
+        "health_grade": { "type": ["string", "null"] },
+        "health_status": { "type": ["string", "null"] },
+        "total_findings": { "type": "integer", "minimum": 0 },
+        "dead": { "type": "integer", "minimum": 0 },
+        "duplicates": { "type": "integer", "minimum": 0 },
+        "complexity": { "type": "integer", "minimum": 0 },
+        "deps": { "type": "integer", "minimum": 0 },
+        "files": { "type": "integer", "minimum": 0 },
+        "analyzed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "languages": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "code_snippet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "language", "start_line", "lines", "truncated"],
+      "properties": {
+        "path": { "type": "string" },
+        "language": { "type": "string" },
+        "start_line": { "type": "integer", "minimum": 1 },
+        "lines": { "type": "array", "items": { "type": "string" } },
+        "truncated": { "type": "boolean" }
       }
     }
   }

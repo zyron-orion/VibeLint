@@ -52,23 +52,72 @@ vibelint scan . --ai --ai-mode context --ai-finding <finding-id> --ai-goal promp
 - Quota exhaustion (HTTP 429) and unavailable service (network error, timeout, HTTP 400/5xx,
   invalid upstream response) produce distinct local messages; the offline report is preserved.
 
-### Dashboard
+### Dashboard chat workspace
 
-The offline HTML dashboard has a **VibeLint AI** panel and **Explain with AI**, **Suggest a fix**
-and **Generate AI repair prompt** buttons in each active finding's detail view. The panel:
+The preview is generated after local redaction, with a final UTF-8 budget of 32,768 bytes. Older messages, then optional snippets and findings are trimmed first. The user sees a notice before confirming the exact request. Incomplete responses cannot contribute to the next request. A valid completion requires an explicit provider stop and a nonempty final event. An unsupported reasoning setting never causes an automatic downgrade. The CLI reports replies exceeding its separate 1 MiB transport budget.
 
-- makes no network request on load; opening the panel or switching language sends nothing;
-- lets you choose Summary, Findings or Context, and for Context a finding, a goal, start line and
-  a pasted minimal snippet (dashboards cannot read source files from disk, so you paste only the
-  lines you want to share);
-- shows the exact outgoing JSON and a localized error when the payload is incomplete or too large;
-- requires a checked consent box before enabling the send button;
-- shows loading state, a Cancel button, quota/unavailable/incomplete/empty/invalid messages and a
-  Retry button;
-- renders model text as DOM text nodes only (never `innerHTML`), with priority markers for
-  numbered/priority lines, and offers **Copy AI response**, plus **Copy repair prompt** when the
-  context goal is `prompt`;
-- works offline and from `file://`; the existing CSP allows only the gateway URL in `connect-src`.
+پس از به‌روزرسانی برنامه، گزارش را دوباره بسازید. پیام‌های ناقص وارد درخواست بعدی نمی‌شوند. سقف اندازهٔ درخواست برای مجموع پیام‌ها و زمینه است و محدودیت تعداد توکن‌های خروجی مدل محسوب نمی‌شود. پیش از تأیید، داده‌های پیش‌نمایش را بررسی کنید. پاک‌سازی خودکار همهٔ انواع اطلاعات محرمانه را تشخیص نمی‌دهد.
+
+
+The offline HTML dashboard opens **VibeLint AI** as a chat workspace instead of a complex review-level menu. It has six quick action cards (smart analysis, fix problems, build a prompt, improve performance, security review, score and quality), a free-form composer, conversation memory and Persian/English UI.
+
+- No request is sent when the report opens. Clicking a quick action only fills or updates the question; clicking **Ask** builds a local payload and opens the exact JSON preview dialog.
+- **Preview and consent:** the preview dialog shows the exact outgoing JSON, the action, how many findings and snippets are included, and any omitted scoped findings. The send button stays disabled until the consent checkbox is checked. Every new turn, regeneration or finding action asks again for consent. Escape or Cancel closes the dialog and sends nothing.
+- **Automatic context selection:** the chat chooses relevant counts, up to 12 sanitized findings (default 8) and up to 3 redacted source excerpts from the report's `snippets` map. Selection uses the action, question keywords, selected finding checkboxes and optional advanced Project, Language and Module filters. Markdown, syntax highlighting, copy answer, copy code block, stop, regenerate and retry are implemented locally.
+- **Optional local history:** history is off by default. The advanced panel can opt in to saving the conversation in this browser's local storage for this report fingerprint, export it as JSON, or start a new chat. Changing report or language re-mounts the chat without discarding the current conversation.
+- **Offline and `file://`:** all local features work from `file://`; the CSP allows only the gateway URL in `connect-src`. Model text is rendered with DOM nodes (no raw HTML), fenced code blocks are highlighted with text-node spans, and hostile tags in answers are shown as text. Model text is not treated as verified fact.
+
+The dashboard and gateway add a strict `chat` payload level (existing CLI summary/findings/context levels remain unchanged for compatibility):
+
+```json
+{
+  "level": "chat",
+  "lang": "en",
+  "mode": "scan",
+  "action": "smart",
+  "stream": true,
+  "messages": [{"role": "user", "content": "What should I fix first?"}],
+  "context": {
+    "counts": [[1, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+    "findings": [{"rule": "CPLX001", "severity": "medium", "confidence": "high", "category": "complexity", "status": "current", "evidence": ["complexity: cyclomatic score 18 (threshold: strictly above 10 is reported)"], "measurements": {"cyclomatic": 18, "threshold": 10}}],
+    "snippets": [{"language": "typescript", "start_line": 12, "code": "function f() {\n  return 1;\n}"}]
+  }
+}
+```
+
+Gateway limits for `chat`: 1 to 12 messages (last must be from the user), at most 4,000 characters per message, at most 12 findings, at most 3 snippets, strict key validation, the existing sensitive-text scan, no model/provider names, no API keys from clients and no fixed response deadline or output-token cap. The gateway forwards provider SSE deltas as `data: {"delta":"..."}` events, strips reasoning tags across chunk boundaries, falls back to the backup provider only before the first streamed byte, and ends with `data: {"done":true,"text":"..."}` or `data: {"error":"..."}`.
+
+## Scoping large projects (new in 0.4.0)
+
+Level 2 findings (CLI) and all AI payloads (dashboard) can be narrowed locally before counts and
+payloads are built:
+
+```sh
+vibelint scan . --ai --ai-mode findings --ai-project packages/web
+vibelint scan . --ai --ai-mode summary --ai-language rust
+vibelint scan . --ai --ai-mode findings --ai-module src/features/billing
+```
+
+- `--ai-project` accepts a detected project root, id or display name.
+- `--ai-language` accepts the language labels listed in [LANGUAGE_SUPPORT.md](../LANGUAGE_SUPPORT.md)
+  (for example `typescript`, `rust`, `vue`, `json`).
+- `--ai-module` is a safe project-relative path prefix; traversal, absolute paths and drive prefixes
+  are rejected.
+- Scope flags require `--ai` and are local filters only: summary counts are recomputed for the
+  scoped active findings, findings mode prioritizes introduced/high-severity findings inside the
+  scope, and findings mode aggregates identical sanitized `DUP001` payloads into one representative
+  with an explicit `[aggregated: N identical duplicate findings]` note while counts still report
+  totals. When the scope has no active findings, nothing is sent.
+- The scope text is printed only in the local preview (`Scope (local filter only): ...`) and is not
+  added to the wire payload. File paths remain redacted under the existing rules.
+- The dashboard chat advanced panel adds Project scope, Language scope and Module prefix controls
+  using the same local-only semantics; the chat context builder applies them before selecting findings and counts.
+
+Existing privacy and cost controls are unchanged: preview first, explicit consent, server-side
+provider configuration, opaque errors, quotas, origin allowlist and reasoning-trace stripping. The
+0.4.0 client and gateway do **not** reintroduce a fixed 45-second provider deadline or a fixed
+model output-token cap; output length follows provider defaults and operators control cost through
+the documented quotas.
 
 ## What is transmitted
 
@@ -81,6 +130,11 @@ and **Generate AI repair prompt** buttons in each active finding's detail view. 
 - **Level 3:** one sanitized finding and one snippet, bounded to 25 lines for the CLI (60 lines
   maximum accepted by the gateway) and 4000 characters after redaction, plus the goal enum
   (`explain`, `fix`, `prompt`).
+- **Chat:** language, mode, action, bounded conversation messages, aggregate counts, sanitized
+  findings and redacted snippets selected from the report. Finding paths are never placed in the
+  finding payload; snippet paths stay local in the report preview and are not sent. If a comparison
+  report is open, a short local comparison facts sentence (before/after scores, counts and file
+  changes) is appended to the user message and shown in the preview before consent.
 
 The gateway sees Cloudflare network metadata including the client IP and uses a per-hour
 pseudonymous SHA-256 digest (salted with the operator's API key) of the client IP for quota

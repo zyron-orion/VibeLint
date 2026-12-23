@@ -26,6 +26,7 @@ pub struct ScanPlan {
     pub excluded: BTreeSet<String>,
     pub coverage: Coverage,
     pub diagnostics: Vec<Diagnostic>,
+    pub scope: crate::scope::ScopeSummary,
 }
 
 impl ScanPlan {
@@ -39,36 +40,390 @@ impl ScanPlan {
     }
 }
 
-/// Discover the working tree under `root` (ignore rules, exclusions, default
-/// skip policy, generated/minified checks).
-pub fn plan_scan(root: &Path, settings: &Settings) -> ScanPlan {
-    let disc = discover::discover(root, settings, None);
-    ScanPlan {
-        files: disc.files,
-        excluded: disc.excluded_paths,
-        coverage: disc.coverage,
-        diagnostics: disc.diagnostics,
+/// Additive archive metadata used by both eager plans and streaming plans.
+fn archive_metadata_parts(
+    info: &crate::archive::ArchiveInfo,
+    skipped: &[crate::archive::ArchiveSkip],
+) -> (u64, Vec<CoverageReason>, Vec<Diagnostic>) {
+    let mut unsupported = Vec::with_capacity(skipped.len());
+    for entry in skipped {
+        unsupported.push(CoverageReason {
+            path: entry.path.clone(),
+            reason: format!("archive: {}", entry.reason),
+        });
+    }
+    let mut diagnostics = Vec::new();
+    let warning_count = info.warnings.len();
+    diagnostics.push(Diagnostic::warning(
+        "archive",
+        format!(
+            "archive `{}` ({}) extracted safely: {} file(s), {} directorie(s), {} skipped entrie(s); metadata was verified while streaming",
+            info.archive_name,
+            info.format,
+            info.files,
+            info.directories,
+            skipped.len()
+        ),
+    ));
+    for warning in info.warnings.iter().take(50) {
+        diagnostics.push(Diagnostic::warning("archive-entry", warning.clone()));
+    }
+    if warning_count > 50 {
+        diagnostics.push(Diagnostic::warning(
+            "archive-entry",
+            format!(
+                "{} additional archive warnings were omitted from diagnostics; see archive coverage entries",
+                warning_count - 50
+            ),
+        ));
+    }
+    (skipped.len() as u64, unsupported, diagnostics)
+}
+
+/// Add archive-level skipped entries and summary diagnostics to a scan plan.
+/// Archive metadata paths are original archive-relative paths; temporary
+/// extraction paths are never included.
+pub fn apply_archive_metadata(
+    plan: &mut ScanPlan,
+    info: &crate::archive::ArchiveInfo,
+    skipped: &[crate::archive::ArchiveSkip],
+) {
+    let (excluded, unsupported, diagnostics) = archive_metadata_parts(info, skipped);
+    plan.coverage.excluded += excluded as u32;
+    plan.coverage.unsupported.extend(unsupported);
+    plan.diagnostics.extend(diagnostics);
+}
+
+/// Metadata-only streaming scan plan. Candidates are read and parsed in
+/// bounded batches after output-path checks and cache lookup.
+pub struct StreamScanPlan {
+    pub syntax_policy: Option<crate::cache::CachePolicy>,
+    pub candidates: Vec<(String, PathBuf, u64)>,
+    pub excluded: BTreeSet<String>,
+    pub coverage: Coverage,
+    pub diagnostics: Vec<Diagnostic>,
+    pub root_name: String,
+    pub scope: crate::scope::ScopeSummary,
+    pub root_path: Option<PathBuf>,
+}
+
+impl StreamScanPlan {
+    pub fn inputs(&self) -> BTreeSet<String> {
+        self.candidates.iter().map(|c| c.0.clone()).collect()
+    }
+    pub fn file_count(&self) -> usize {
+        self.candidates.len()
+    }
+    pub fn apply_archive_metadata(
+        &mut self,
+        info: &crate::archive::ArchiveInfo,
+        skipped: &[crate::archive::ArchiveSkip],
+    ) {
+        let (excluded, unsupported, diagnostics) = archive_metadata_parts(info, skipped);
+        self.coverage.excluded += excluded as u32;
+        self.coverage.unsupported.extend(unsupported);
+        self.diagnostics.extend(diagnostics);
     }
 }
 
-/// Parse, run rules and build the typed scan report from a plan.
-pub fn finish_scan(
-    plan: ScanPlan,
+/// Discover candidates for the streaming scan path (metadata only; no file
+/// contents are read yet).
+pub fn plan_scan_stream(root: &Path, settings: &Settings) -> StreamScanPlan {
+    crate::progress::emit_message("discovering", "walking the project tree");
+    let found = discover::discover_candidates(root, settings, None);
+    let count = found.candidates.len() as u64;
+    let scope = found.scope.clone();
+    let (candidates, excluded, coverage, diagnostics) = crate::pipeline::stream_candidates(found);
+    crate::progress::emit("indexing", count, Some(count), None);
+    let root_name = root
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .filter(|n| !n.is_empty())
+        .unwrap_or_else(|| "project".to_string());
+    StreamScanPlan {
+        syntax_policy: None,
+        candidates,
+        excluded,
+        coverage,
+        diagnostics,
+        root_name,
+        scope,
+        root_path: Some(root.to_path_buf()),
+    }
+}
+
+/// Default memory budget for streaming batches (64 MiB unless overridden).
+pub fn memory_budget_bytes(cli_mb: Option<u64>) -> usize {
+    if let Some(mb) = cli_mb {
+        return (mb.clamp(8, 4096) * 1024 * 1024) as usize;
+    }
+    if let Ok(v) = std::env::var("VIBELINT_MEMORY_MB") {
+        if let Ok(mb) = v.trim().parse::<u64>() {
+            return (mb.clamp(8, 4096) * 1024 * 1024) as usize;
+        }
+    }
+    64 * 1024 * 1024
+}
+
+fn only_key(only: Option<&[Category]>) -> String {
+    match only {
+        None => "*".to_string(),
+        Some(list) => {
+            let mut names: Vec<&str> = list.iter().map(|c| c.as_str()).collect();
+            names.sort_unstable();
+            names.join(",")
+        }
+    }
+}
+
+/// Content-addressed key for a whole-report cache entry. Includes tool and
+/// schema versions, settings, category filter, discovery metadata and a
+/// parallel streaming hash of candidate contents.
+pub fn stream_cache_key(
+    plan: &StreamScanPlan,
+    settings: &Settings,
+    only: Option<&[Category]>,
+    threads: Option<usize>,
+    memory_budget_bytes: usize,
+) -> String {
+    let workers = threads.unwrap_or_else(|| {
+        std::thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(1)
+            .min(8)
+    });
+    let content = crate::cache::hash_candidates(&plan.candidates, settings.max_file_bytes, workers);
+    let mut h = blake3::Hasher::new();
+    h.update(b"vibelint-scan-cache-v3\0");
+    h.update(env!("CARGO_PKG_VERSION").as_bytes());
+    h.update(b"\0");
+    h.update(crate::pipeline::SCHEMA_VERSION.as_bytes());
+    h.update(b"\0");
+    h.update(crate::cache::settings_fingerprint(settings).as_bytes());
+    h.update(b"\0only:");
+    h.update(only_key(only).as_bytes());
+    h.update(b"\0budget:");
+    h.update(&(memory_budget_bytes as u64).to_le_bytes());
+    h.update(b"\0root:");
+    h.update(plan.root_name.as_bytes());
+    h.update(b"\0content:");
+    h.update(content.as_bytes());
+    h.update(b"\0meta:");
+    h.update(
+        &serde_json::to_vec(&(
+            &plan.coverage,
+            &plan.diagnostics,
+            &plan.excluded,
+            &plan.scope,
+        ))
+        .unwrap_or_default(),
+    );
+    h.finalize().to_hex().as_str()[..40].to_string()
+}
+
+/// Summarize generated/minified/bundled/third-party source classes.
+pub fn generated_summary_for(
+    side: &crate::pipeline::SideAnalysis,
+    tagged_findings: u32,
+) -> GeneratedSummary {
+    let mut s = GeneratedSummary {
+        mode: side.settings.generated_mode.as_str().to_string(),
+        separate_findings_tagged: tagged_findings,
+        ..Default::default()
+    };
+    for (path, class) in &side.source_classes {
+        let lines = side.logical_lines_by_file.get(path).copied().unwrap_or(0);
+        match class {
+            discover::SourceClass::Authored => {
+                s.authored += 1;
+                s.authored_lines += lines;
+            }
+            discover::SourceClass::Generated => {
+                s.generated += 1;
+                s.generated_lines += lines;
+            }
+            discover::SourceClass::Minified => {
+                s.minified += 1;
+                s.minified_lines += lines;
+            }
+            discover::SourceClass::Bundled => {
+                s.bundled += 1;
+                s.bundled_lines += lines;
+            }
+            discover::SourceClass::ThirdParty => {
+                s.third_party += 1;
+                s.third_party_lines += lines;
+            }
+        }
+    }
+    s
+}
+
+/// Resolve the report from the streaming plan. Returns `(report, stats)`.
+pub fn finish_scan_stream(
+    plan: StreamScanPlan,
     settings: Settings,
     only: Option<&[Category]>,
     threads: Option<usize>,
+    memory_bytes: usize,
 ) -> Report {
-    let side = analyze_sources(
-        plan.files,
-        plan.excluded,
-        plan.coverage,
-        plan.diagnostics,
-        settings,
-        threads,
+    crate::progress::emit_message("reading", "reading and parsing files in bounded batches");
+    let root_name = plan.root_name.clone();
+    let scope = plan.scope.clone();
+    let root_path = plan.root_path.clone();
+    let input = crate::pipeline::StreamScanInput {
+        syntax_policy: plan.syntax_policy,
+        candidates: plan.candidates,
+        excluded_paths: plan.excluded,
+        coverage: plan.coverage,
+        diagnostics: plan.diagnostics,
+    };
+    let (side, stats) = crate::pipeline::analyze_streaming(input, settings, threads, memory_bytes);
+    let mut report = finish_side(side, only, Some(&stats), Some(&root_name), Some(scope));
+    if let Some(root) = root_path.as_deref() {
+        attach_snippets(&mut report, root);
+    }
+    report
+}
+
+/// Read at most 12 lines around each finding location for local display and
+/// for explicitly selected AI context. Bounded to 120 findings and 160 KB.
+fn attach_snippets(report: &mut Report, root: &Path) {
+    use std::io::{Read, Seek, SeekFrom};
+    let canonical_root = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
+    let mut budget: usize = 160 * 1024;
+    let mut attached = 0usize;
+    for f in &report.findings {
+        if attached >= 120 || budget == 0 {
+            break;
+        }
+        let rel = &f.location.path;
+        if rel.contains("..") || rel.starts_with('/') || crate::paths::has_drive_prefix(rel) {
+            continue;
+        }
+        let path = root.join(rel.replace('\\', "/"));
+        let Ok(meta) = std::fs::symlink_metadata(&path) else {
+            continue;
+        };
+        if !meta.file_type().is_file()
+            || meta.file_type().is_symlink()
+            || meta.len() > 2 * 1024 * 1024
+        {
+            continue;
+        }
+        let Ok(canon) = std::fs::canonicalize(&path) else {
+            continue;
+        };
+        if !canon.starts_with(&canonical_root) {
+            continue;
+        }
+        let Ok(mut file) = std::fs::File::open(&canon) else {
+            continue;
+        };
+        let start = f.location.line.saturating_sub(5).max(1);
+        let mut offset = 0u64;
+        if start > 1 {
+            // Locate the byte offset of the start line without loading a
+            // multi-megabyte file in one allocation.
+            let mut buf = [0u8; 16 * 1024];
+            let mut line = 1u32;
+            'seek: loop {
+                let n = match file.read(&mut buf) {
+                    Ok(0) => break,
+                    Ok(n) => n,
+                    Err(_) => break,
+                };
+                for (i, b) in buf[..n].iter().enumerate() {
+                    if *b == b'\n' {
+                        line += 1;
+                        if line == start {
+                            offset += i as u64 + 1;
+                            break 'seek;
+                        }
+                    }
+                }
+                offset += n as u64;
+            }
+        }
+        if file.seek(SeekFrom::Start(offset)).is_err() {
+            continue;
+        }
+        let mut raw = Vec::new();
+        if file.take(4096).read_to_end(&mut raw).is_err() {
+            continue;
+        }
+        let text = String::from_utf8_lossy(&raw);
+        let mut lines: Vec<String> = text
+            .lines()
+            .take(12)
+            .map(|l| {
+                let mut s: String = l.chars().take(240).collect();
+                if l.chars().count() > 240 {
+                    s.push('…');
+                }
+                s
+            })
+            .collect();
+        let truncated = text.lines().count() > 12 || text.len() >= 4096;
+        if lines.is_empty() {
+            continue;
+        }
+        let size: usize = lines.iter().map(|l| l.len() + 1).sum();
+        if size > budget {
+            break;
+        }
+        budget -= size;
+        lines.shrink_to_fit();
+        report.snippets.insert(
+            f.id.clone(),
+            CodeSnippet {
+                path: rel.clone(),
+                language: crate::discover::detect_language_name(rel).to_string(),
+                start_line: start,
+                lines,
+                truncated,
+            },
+        );
+        attached += 1;
+    }
+}
+
+/// Build the typed scan report from an analyzed side (shared by eager and
+/// streaming scans).
+fn finish_side(
+    side: crate::pipeline::SideAnalysis,
+    only: Option<&[Category]>,
+    stats: Option<&crate::pipeline::StreamStats>,
+    root_name: Option<&str>,
+    scope: Option<crate::scope::ScopeSummary>,
+) -> Report {
+    crate::progress::emit_message(
+        "analyzing",
+        "running duplicate, dead-code, complexity and dependency rules",
     );
-    let findings = run_rules(&side, only);
+    let settings = side.settings.clone();
+    let mut findings = run_rules(&side, only);
+    let ignored = filter_ignored(&mut findings.findings, &settings.ignore);
+    let tagged = tag_generated_findings(&mut findings.findings, &side, &settings);
     let mut diagnostics = side.diagnostics.clone();
     diagnostics.extend(findings.diagnostics.iter().cloned());
+    if ignored > 0 {
+        diagnostics.push(Diagnostic::warning(
+            "ignored-findings",
+            format!(
+                "{ignored} finding(s) suppressed by ignore selectors: {}",
+                settings.ignore.join(", ")
+            ),
+        ));
+    }
+    if tagged > 0 {
+        diagnostics.push(Diagnostic::warning(
+            "generated-separate",
+            format!(
+                "{tagged} finding(s) are in generated/minified/third-party files; they are tagged with source-class evidence and excluded from the authored-project health score"
+            ),
+        ));
+    }
     diagnostics.sort_by(|a, b| {
         (
             a.level == SeverityKind::Error,
@@ -84,20 +439,166 @@ pub fn finish_scan(
             ))
     });
     diagnostics.dedup_by(|a, b| a.code == b.code && a.message == b.message && a.path == b.path);
-    let health = crate::health::score_health(
+    let health_findings: Vec<Finding> = findings
+        .findings
+        .iter()
+        .filter(|f| !f.evidence.iter().any(|e| e.kind == "source-class"))
+        .cloned()
+        .collect();
+    let mut health = crate::health::score_health(
         &side.health_metrics,
         &side.coverage,
-        &findings.findings,
+        &health_findings,
         only,
         0,
     );
-    report::build_scan_report(
+    if tagged > 0 {
+        health.notes.push(format!(
+            "{tagged} generated/minified/third-party finding(s) are excluded from the authored-project health score."
+        ));
+    }
+    let projects = crate::projects::build_projects(&side, &findings.findings, only, root_name);
+    let generated_summary = Some(generated_summary_for(&side, tagged));
+    let cov = &side.coverage;
+    let analyzed = cov.analyzed as f64;
+    let failed = cov.failed as f64;
+    let excluded = cov.excluded as f64;
+    let discovered = analyzed + failed + excluded;
+    let in_scope = analyzed + failed;
+    let scan_stats = stats.map(|st| ScanStats {
+        candidate_files: st.candidate_files as u64,
+        analyzed_files: cov.analyzed as u64,
+        excluded_files: cov.excluded as u64,
+        failed_files: cov.failed as u64,
+        source_bytes_loaded: st.bytes_loaded,
+        batches: st.batches,
+        memory_budget_bytes: st.memory_budget_bytes,
+        max_batch_bytes: st.max_batch_bytes,
+        analysis_coverage_ratio: if discovered > 0.0 {
+            (analyzed / discovered * 1000.0).round() / 1000.0
+        } else {
+            0.0
+        },
+        failed_ratio: if in_scope > 0.0 {
+            (failed / in_scope * 1000.0).round() / 1000.0
+        } else {
+            0.0
+        },
+        elapsed_ms: st.elapsed_ms,
+        files_per_second: if st.elapsed_ms > 0 {
+            ((st.candidate_files as f64 / (st.elapsed_ms as f64 / 1000.0)) * 10.0).round() / 10.0
+        } else {
+            0.0
+        },
+    });
+    let mut report = report::build_scan_report_extended(
         findings.findings,
         only,
         side.coverage.clone(),
         diagnostics,
         Some(health),
-    )
+        projects,
+        generated_summary,
+        scan_stats,
+    );
+    report.scope = scope;
+    report
+}
+
+/// Drop findings matched by rule ID (`CPLX001`), finding ID (`VL-...`) or a
+/// `<RULE>:<path-prefix>` selector. Returns the number removed.
+pub fn filter_ignored(findings: &mut Vec<Finding>, ignore: &[String]) -> usize {
+    if ignore.is_empty() {
+        return 0;
+    }
+    let before = findings.len();
+    findings.retain(|f| {
+        !ignore.iter().any(|raw| {
+            let sel = raw.trim();
+            if sel.is_empty() {
+                return false;
+            }
+            if sel == f.rule_id || sel == f.id || sel == f.compute_id() {
+                return true;
+            }
+            let mut probe = f.clone();
+            crate::report::annotate_for_matching(&mut probe);
+            if sel == probe.compute_id() {
+                return true;
+            }
+            match sel.split_once(':') {
+                Some((rule, prefix)) if rule == f.rule_id => {
+                    f.location.path.starts_with(prefix.trim_start_matches('/'))
+                }
+                _ => false,
+            }
+        })
+    });
+    before - findings.len()
+}
+
+/// Discover the working tree under `root` (ignore rules, exclusions, default
+/// skip policy, generated/minified checks).
+pub fn plan_scan(root: &Path, settings: &Settings) -> ScanPlan {
+    let disc = discover::discover(root, settings, None);
+    ScanPlan {
+        files: disc.files,
+        excluded: disc.excluded_paths,
+        coverage: disc.coverage,
+        diagnostics: disc.diagnostics,
+        scope: disc.scope,
+    }
+}
+
+fn tag_generated_findings(
+    findings: &mut [Finding],
+    side: &crate::pipeline::SideAnalysis,
+    settings: &Settings,
+) -> u32 {
+    if settings.generated_mode != crate::config::GeneratedMode::Separate {
+        return 0;
+    }
+    let mut tagged = 0u32;
+    for f in findings.iter_mut() {
+        let class = side
+            .source_classes
+            .get(&f.location.path)
+            .copied()
+            .unwrap_or(crate::discover::SourceClass::Authored);
+        if !class.is_generated() {
+            continue;
+        }
+        let reason = side
+            .source_class_reasons
+            .get(&f.location.path)
+            .map(String::as_str)
+            .unwrap_or("generated source");
+        f.evidence.push(EvidenceItem::new(
+            "source-class",
+            format!("{}: {reason}", class.as_str()),
+        ));
+        tagged += 1;
+    }
+    tagged
+}
+
+/// Parse, run rules and build the typed scan report from a plan.
+pub fn finish_scan(
+    plan: ScanPlan,
+    settings: Settings,
+    only: Option<&[Category]>,
+    threads: Option<usize>,
+) -> Report {
+    let scope = plan.scope;
+    let side = analyze_sources(
+        plan.files,
+        plan.excluded,
+        plan.coverage,
+        plan.diagnostics,
+        settings,
+        threads,
+    );
+    finish_side(side, only, None, None, Some(scope))
 }
 
 // ---------------------------------------------------------------------------
@@ -160,6 +661,7 @@ pub struct DiffPlan {
     pub base_coverage: Coverage,
     pub base_diagnostics: Vec<Diagnostic>,
     pub with_base: CurrentSide,
+    pub scope: crate::scope::ScopeSummary,
 }
 
 /// Current-side discovery results.
@@ -218,6 +720,7 @@ pub fn plan_diff(root: &Path, base: &str, settings: &Settings) -> Result<DiffPla
             coverage: disc.coverage,
             diagnostics: disc.diagnostics,
         },
+        scope: disc.scope,
     })
 }
 
@@ -229,6 +732,7 @@ pub fn finish_diff(
     only: Option<&[Category]>,
     threads: Option<usize>,
 ) -> Report {
+    let scope = plan.scope.clone();
     let cur_disc = plan.with_base;
     let base_side = analyze_sources(
         plan.base_files,
@@ -243,18 +747,40 @@ pub fn finish_diff(
         cur_disc.excluded,
         cur_disc.coverage,
         cur_disc.diagnostics,
-        settings,
+        settings.clone(),
         threads,
     );
     let base_rules = run_rules(&base_side, only);
     let cur_rules = run_rules(&cur_side, only);
-    let base_findings = base_rules.findings;
-    let cur_findings = cur_rules.findings;
+    let mut base_findings = base_rules.findings;
+    let mut cur_findings = cur_rules.findings;
+    let ignored = filter_ignored(&mut base_findings, &settings.ignore)
+        + filter_ignored(&mut cur_findings, &settings.ignore);
+    let tagged_base = tag_generated_findings(&mut base_findings, &base_side, &settings);
+    let tagged_cur = tag_generated_findings(&mut cur_findings, &cur_side, &settings);
     let mut base_diags = base_side.diagnostics.clone();
     base_diags.extend(base_rules.diagnostics.iter().cloned());
     let mut cur_diags = cur_side.diagnostics.clone();
     cur_diags.extend(cur_rules.diagnostics.iter().cloned());
-    let (report, _unknown) = report::build_diff_report(
+    if ignored > 0 {
+        cur_diags.push(Diagnostic::warning(
+            "ignored-findings",
+            format!(
+                "{ignored} finding(s) suppressed by ignore selectors: {}",
+                settings.ignore.join(", ")
+            ),
+        ));
+    }
+    if tagged_base + tagged_cur > 0 {
+        cur_diags.push(Diagnostic::warning(
+            "generated-separate",
+            format!(
+                "{} generated/minified/third-party finding(s) are tagged with source-class evidence and excluded from the authored-project health score",
+                tagged_base + tagged_cur
+            ),
+        ));
+    }
+    let mut report = report::build_diff_report(
         &base_side,
         &cur_side,
         base_label,
@@ -265,7 +791,9 @@ pub fn finish_diff(
         &cur_side.coverage,
         base_diags,
         cur_diags,
-    );
+    )
+    .0;
+    report.scope = Some(scope);
     report
 }
 
@@ -335,7 +863,7 @@ fn base_path_skipped(
         .is_ignore();
     (ignored && !tracked.contains(path))
         || settings.is_excluded(path)
-        || discover::skipped_by_default_policy(path).is_some()
+        || discover::skipped_by_policy(path, settings.generated_mode).is_some()
 }
 
 fn base_unrelated(coverage: &mut Coverage, path: &str) -> bool {
@@ -433,9 +961,37 @@ fn filter_base(
             record_base_binary(&mut coverage, &mut diagnostics, &f.path);
             continue;
         }
+        let classification = discover::classify_source(&f.path, &f.bytes);
+        if settings.generated_mode == crate::config::GeneratedMode::Exclude
+            && classification.class.is_generated()
+        {
+            skipped.insert(f.path.clone());
+            coverage.unsupported.push(CoverageReason {
+                path: f.path.clone(),
+                reason: format!(
+                    "generated source excluded ({}: {})",
+                    classification.class.as_str(),
+                    classification.reason
+                ),
+            });
+            diagnostics.push(
+                Diagnostic::warning(
+                    "generated-skip",
+                    format!(
+                        "base generated source excluded ({}: {})",
+                        classification.class.as_str(),
+                        classification.reason
+                    ),
+                )
+                .with_path(f.path.clone()),
+            );
+            continue;
+        }
         files.push(SourceFile {
             path: f.path.clone(),
             bytes: f.bytes.clone(),
+            class: classification.class,
+            class_reason: classification.reason,
         });
     }
     for (path, size) in &snapshot.oversized {

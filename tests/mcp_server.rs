@@ -320,6 +320,82 @@ fn handshake_ping_list_tools_and_clean_eof_shutdown() {
 }
 
 #[test]
+fn scan_accepts_archives_inside_root_and_rejects_diff_archive() {
+    use std::io::Write as _;
+    let root = TempDir::new("mcp-archive");
+    // Build a real ZIP inside the fixed root without needing a folder scan.
+    let zip_path = root.join("bundle.zip");
+    {
+        let file = std::fs::File::create(&zip_path).unwrap();
+        let mut zw = zip::ZipWriter::new(file);
+        let opts = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Deflated);
+        zw.start_file("Project/package.json", opts).unwrap();
+        zw.write_all(br#"{"name":"bundle","main":"src/index.ts"}"#)
+            .unwrap();
+        zw.start_file("Project/src/index.ts", opts).unwrap();
+        zw.write_all(b"function unusedLocal() {\n  return 1;\n}\nconsole.log(1);\n")
+            .unwrap();
+        zw.finish().unwrap();
+    }
+    // A file with a RAR signature but no supported extractor.
+    let rar = root.join("bad.rar");
+    std::fs::write(&rar, b"Rar!\x1a\x07\x00padding").unwrap();
+
+    let cli = json(&run(&[
+        "scan",
+        zip_path.to_str().unwrap(),
+        "--format",
+        "json",
+    ]));
+    let mut m = Mcp::start(&root.path);
+    m.handshake();
+    let p1 = m.call_tool(
+        "vibelint_scan",
+        json!({"path": "bundle.zip", "page": 1, "page_size": 25}),
+    );
+    assert!(!is_error(&p1), "{}", text(&p1));
+    let s1 = structured(&p1);
+    assert_eq!(s1["findings"], cli["findings"]);
+    assert!(s1["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|f| f["rule_id"] == "DEAD002" && f["location"]["path"] == "src/index.ts"));
+    assert_eq!(s1["coverage"]["analyzed"], cli["coverage"]["analyzed"]);
+    assert_eq!(s1["coverage"]["failed"], cli["coverage"]["failed"]);
+    let report_text = text(&p1);
+    assert!(!report_text.contains("vibelint-archive-"), "{report_text}");
+    assert!(s1["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|d| d["code"] == "archive" && d["message"].as_str().unwrap().contains("bundle.zip")));
+
+    // Second call hits the in-memory content cache with the same report_id.
+    let p2 = m.call_tool("vibelint_scan", json!({"path": "bundle.zip"}));
+    let s2 = structured(&p2);
+    assert_eq!(s2["report_id"], s1["report_id"]);
+    assert_eq!(s2["cache"]["hit"], true);
+
+    // Archive has no Git history: diff must fail with an explicit tool error.
+    let d = m.call_tool("vibelint_diff", json!({"path": "bundle.zip"}));
+    assert!(is_error(&d), "{}", text(&d));
+    assert!(text(&d).contains("archive-no-git"), "{}", text(&d));
+
+    // RAR is detected by signature and rejected as unsupported.
+    let r = m.call_tool("vibelint_scan", json!({"path": "bad.rar"}));
+    assert!(is_error(&r), "{}", text(&r));
+    assert!(text(&r).contains("unsupported-archive"), "{}", text(&r));
+
+    // Attempts to escape the fixed root are still rejected.
+    let esc = m.call_tool("vibelint_scan", json!({"path": "../bundle.zip"}));
+    assert!(is_error(&esc), "{}", text(&esc));
+    assert!(text(&esc).contains("path-outside-root"), "{}", text(&esc));
+    let _ = m.shutdown();
+}
+
+#[test]
 fn no_subcommand_or_missing_flags_fail_with_exit_2() {
     let o = run(&["mcp", "--root", "."]);
     assert_eq!(code(&o), 2, "{}", stderr(&o));

@@ -35,13 +35,17 @@ pub struct CloneMember {
 /// Compute verified duplicate groups for one side.
 pub fn clone_groups(side: &SideAnalysis) -> Vec<CloneGroup> {
     let min_tokens = side.settings.min_clone_tokens;
-    // Group by (family, hash) first, then verify canonical equality.
-    let mut by_hash: BTreeMap<(&'static str, String), Vec<(CloneMember, String)>> = BTreeMap::new();
+    // Group by (family, project, hash) first, then verify canonical equality.
+    // Scoping per project prevents identical boilerplate in unrelated
+    // applications of a monorepo from becoming one duplicate finding.
+    type CloneBucket = Vec<(CloneMember, String)>;
+    let mut by_hash: BTreeMap<(&'static str, String, String), CloneBucket> = BTreeMap::new();
     for (path, facts) in &side.files {
         let Some(lang) = facts.language() else {
             continue;
         };
         let family = lang.family();
+        let project = side.project_for(path);
         for f in facts.functions() {
             let Some(c) = &f.clone else { continue };
             if !c.eligible(min_tokens) {
@@ -63,13 +67,13 @@ pub fn clone_groups(side: &SideAnalysis) -> Vec<CloneGroup> {
                 },
             };
             by_hash
-                .entry((family, c.hash.clone()))
+                .entry((family, project.clone(), c.hash.clone()))
                 .or_default()
                 .push((member, c.canonical.clone()));
         }
     }
     let mut groups: Vec<CloneGroup> = Vec::new();
-    for ((family, hash), raw_members) in by_hash {
+    for ((family, _project, hash), raw_members) in by_hash {
         // Verify canonical equality: partition by the exact canonical stream.
         // Equal canonical streams always have equal significant-token counts.
         let mut by_canonical: BTreeMap<String, Vec<CloneMember>> = BTreeMap::new();

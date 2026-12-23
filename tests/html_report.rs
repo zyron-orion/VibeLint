@@ -85,6 +85,12 @@ fn sample_diff_report() -> Report {
         )],
         health: None,
         roast: None,
+        projects: Vec::new(),
+        generated_summary: None,
+        scan_stats: None,
+        scope: None,
+        comparison: None,
+        snippets: Default::default(),
     }
 }
 
@@ -271,6 +277,12 @@ fn html_empty_report_is_a_genuine_empty_state() {
         diagnostics: vec![],
         health: None,
         roast: None,
+        projects: Vec::new(),
+        generated_summary: None,
+        scan_stats: None,
+        scope: None,
+        comparison: None,
+        snippets: Default::default(),
     };
     let html = html::render_html(&r);
     let (payload, _) = split_payload(&html);

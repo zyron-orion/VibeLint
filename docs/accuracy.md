@@ -1,5 +1,7 @@
 # Accuracy audit for the 0.2.0 candidate
 
+> For VibeLint 0.4.0, see [ACCURACY_REPORT.md](../ACCURACY_REPORT.md). It records 0.4.0 prediction parity with the frozen 0.3.0 results on these labelled fixtures, archive/folder finding parity, and constructed accuracy tests for monorepo scoping, generated modes, embedded scripts, structural formats, encodings, AI scope and cache behavior.
+
 The two fixture sets are small developer checks. The labels belong to the supplied project. They are not independent evidence of accuracy on production repositories. Scans use a threshold strictly above 10 for complexity and at least 20 tokens for clones.
 
 - [Corpus results](../bench/accuracy/results/corpus/tables.md)

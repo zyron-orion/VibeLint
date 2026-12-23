@@ -2,34 +2,34 @@
 
 VibeLint ships as a single executable per platform. This document covers the installers, the release assets, platform support status, checksum verification and uninstall steps.
 
-> **Release status:** v0.3.0 is prepared locally in this repository. The tag, release assets and GitHub Pages deployment are **not** published by this work. The one-line commands below become functional once the maintainer creates the `v0.3.0` tag and attaches the assets produced by the CI workflow (see `docs/release-v0.3.0.md`). Until then, build from source with Cargo.
+> [Download v0.4.0](https://github.com/zyron-orion/VibeLint/releases/tag/v0.4.0) and compare the SHA-256 digest with `SHA256SUMS`. For the desktop app, choose the Windows x64, Linux x64 or macOS Universal archive. See [desktop setup](desktop.md).
 
 ## One-line install
 
 ### Linux and macOS
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.sh | sh
 ```
 
 ### Windows (PowerShell 5.1 or PowerShell 7)
 
 ```powershell
-irm https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.ps1 | iex
+irm https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.ps1 | iex
 ```
 
 Prefer not to pipe a remote script into a shell? Download and inspect it first:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.sh
+curl -fsSLO https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.sh
 less install.sh
-sh install.sh --version v0.3.0
+sh install.sh --version v0.4.0
 ```
 
 ```powershell
-Invoke-WebRequest https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.ps1 -OutFile install.ps1
+Invoke-WebRequest https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.ps1 -OutFile install.ps1
 notepad install.ps1
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -Version v0.3.0
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Version v0.4.0
 ```
 
 ## Installer options
@@ -38,7 +38,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Version v0.3.0
 
 | Option / variable | Meaning |
 | --- | --- |
-| `--version TAG` or `VIBELINT_VERSION` | Release tag, for example `v0.3.0` or `0.3.0`. Default: latest published release. |
+| `--version TAG` or `VIBELINT_VERSION` | Release tag, for example `v0.4.0` or `0.3.0`. Default: latest published release. |
 | `--dir DIR` or `VIBELINT_INSTALL_DIR` | Installation directory. Default: `$HOME/.local/bin`. |
 | `--help` | Usage, inspect-first alternative and uninstall command. |
 | `VIBELINT_LIBC=gnu\|musl` | Preference on Linux x86_64. Default prefers the glibc build `vibelint-Linux-X64` and falls back to `vibelint-Linux-X64-MUSL` when only the musl build is listed. Alpine Linux prefers musl automatically. |
@@ -68,7 +68,7 @@ Uninstall: `Remove-Item -LiteralPath "$env:LOCALAPPDATA\Programs\VibeLint\vibeli
 | Asset | Platform | Rust target | Status |
 | --- | --- | --- | --- |
 | `vibelint-Linux-X64` | Linux x86_64 (glibc) | `x86_64-unknown-linux-gnu` | **Existing target.** CI verify job tests and builds it natively on `ubuntu-latest`. Not built or executed in this Windows environment. |
-| `vibelint-Windows-X64.exe` | Windows x86_64 | `x86_64-pc-windows-gnu` locally, `x86_64-pc-windows-msvc` on CI | **Existing target. Built and tested:** compiled and executed locally with Rust 1.100.1 GNU toolchain, and tested on `windows-latest` by CI. |
+| `vibelint-Windows-X64.exe` | Windows x86_64 | `x86_64-pc-windows-gnu` locally, `x86_64-pc-windows-msvc` on CI | **Existing target. Built and tested locally for 0.4.0:** compiled and executed with Rust 1.100.1 GNU toolchain in this environment. The `windows-latest` CI leg was run for earlier releases only; 0.4.0 CI has not run yet. |
 | `vibelint-macOS-ARM64` | macOS Apple Silicon | `aarch64-apple-darwin` | Existing release target; CI verify job runs on `macos-latest`. Not built or executed locally in this environment. |
 | `vibelint-macOS-X64` | macOS Intel | `x86_64-apple-darwin` | **New.** Cross-compiled on `macos-latest` in CI; built, not executed here. |
 | `vibelint-Linux-X64-MUSL` | Linux x86_64 (static musl) | `x86_64-unknown-linux-musl` | **New.** Built with `cross` in CI; CI runs a native smoke test on the Ubuntu runner. Not built here. |
@@ -82,7 +82,7 @@ Status meanings:
 - **Experimentally supported:** CI attempts a build; failures do not block CI and the release script attaches the asset only if it exists.
 - **Unsupported:** other operating systems/architectures (FreeBSD, 32-bit x86, Windows on ARM32, RISC-V, etc.). Build from source with Cargo if it compiles; no official binary is provided.
 
-Dependency compatibility for the new targets was inspected at the source level: the Rust crates added in v0.3.0 (`resvg`, `usvg`, `tiny-skia`, `png`, `harfrust`) are pure Rust; native C code comes only from the existing Tree-sitter grammars (and `gcc`/`musl-gcc`/MSVC handle it through `cc`). `gix` and Oxc remain pure Rust with `gix` SHA-1. The new targets have **not** been compiled in this environment; their CI job is configured but unexecuted here.
+Dependency compatibility for the new targets was inspected at the source level: the Rust crates added in v0.3.0 (`resvg`, `usvg`, `tiny-skia`, `png`, `harfrust`) are pure Rust; native C code comes only from the existing Tree-sitter grammars and the v0.4.0 archive codecs (`bzip2`, `xz2`, `zstd`, handled through `cc`). `gix` and Oxc remain pure Rust with `gix` SHA-1. The new targets have **not** been compiled in this environment; their CI job is configured but unexecuted here.
 
 The CI `targets` job uploads `vibelint-target-<name>` artifacts. The `release-assets.yml` workflow downloads them, verifies each checksum file, builds the final `SHA256SUMS` and uploads the binaries to an existing draft release. Required new artifacts: `Linux-X64-MUSL`, `Linux-ARM64-MUSL`, `macOS-X64`. Optional/experimental: `Windows-ARM64`.
 
@@ -94,10 +94,10 @@ Requirements:
 - A C compiler for the bundled Tree-sitter grammars and SHA-1 code in `gix`. On Windows GNU toolchain: `gcc` (MinGW). On Windows MSVC, macOS and Linux: the usual platform toolchain.
 - Git is only needed for `vibelint diff`.
 
-From a checkout of the `v0.3.0` tag:
+From a checkout of the `v0.4.0` tag:
 
 ```sh
-cargo install --git https://github.com/zyron-orion/VibeLint --tag v0.3.0 --locked
+cargo install --git https://github.com/zyron-orion/VibeLint --tag v0.4.0 --locked
 # or from a local checkout:
 cargo install --path . --locked
 # or build in place:
@@ -112,8 +112,8 @@ On Windows PowerShell, the binary is `target\release\vibelint.exe`.
 Every release includes `SHA256SUMS`. Before running a downloaded binary:
 
 ```sh
-curl -fLO https://github.com/zyron-orion/VibeLint/releases/download/v0.3.0/SHA256SUMS
-curl -fLO https://github.com/zyron-orion/VibeLint/releases/download/v0.3.0/vibelint-Linux-X64
+curl -fLO https://github.com/zyron-orion/VibeLint/releases/download/v0.4.0/SHA256SUMS
+curl -fLO https://github.com/zyron-orion/VibeLint/releases/download/v0.4.0/vibelint-Linux-X64
 sha256sum -c --ignore-missing SHA256SUMS
 chmod +x vibelint-Linux-X64
 ./vibelint-Linux-X64 --version
@@ -148,4 +148,4 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.profile   # bash/zsh; or ~/.ba
 fish_add_path "$HOME/.local/bin"
 ```
 
-On Windows, reopen the terminal after adding the directory to PATH. Check `vibelint --version` prints `vibelint 0.3.0`.
+On Windows, reopen the terminal after adding the directory to PATH. Check `vibelint --version` prints `vibelint 0.4.0`.

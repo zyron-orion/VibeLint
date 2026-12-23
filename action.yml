@@ -49,7 +49,7 @@ inputs:
   version:
     description: "VibeLint release tag to download (ignored when vibelint-bin is set)."
     required: false
-    default: "v0.3.0"
+    default: "v0.4.0"
   vibelint-bin:
     description: "Path to an existing VibeLint executable. Intended for local development and testing before release assets exist; skips the download and checksum step."
     required: false

@@ -83,7 +83,7 @@ jobs:
       - name: Install VibeLint
         run: |
           set -euo pipefail
-          curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.sh | sh
+          curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Write badge files

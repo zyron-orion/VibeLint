@@ -207,7 +207,7 @@ fn partial_scans_are_never_mocked() {
     let t = TempDir::new("roast-partial");
     clean_project(&t);
     add_orphan(&t);
-    t.write_bytes("src/broken.ts", &[0xff, 0xfe, 0x00, 0x80]);
+    t.write_bytes("src/broken.ts", &[0xff, 0xfe, 0x00, 0xd8]);
     let o = run_in(&t.path, &["scan", ".", "--format", "json", "--roast"], &[]);
     assert_eq!(code(&o), 3, "partial analysis keeps exit code 3");
     let v = json(&o);

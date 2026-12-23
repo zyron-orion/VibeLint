@@ -110,6 +110,12 @@ struct HtmlReport<'a> {
     health: Option<&'a crate::health::HealthReport>,
     roast: Option<&'a crate::roast::RoastReport>,
     roast_catalog: RoastCatalog,
+    projects: &'a [crate::projects::ProjectReport],
+    generated_summary: Option<&'a GeneratedSummary>,
+    scan_stats: Option<&'a ScanStats>,
+    scope: Option<&'a crate::scope::ScopeSummary>,
+    comparison: Option<&'a crate::compare::CompareSummary>,
+    snippets: &'a std::collections::BTreeMap<String, CodeSnippet>,
 }
 
 #[derive(Debug, serde::Serialize)]
@@ -130,18 +136,82 @@ struct HtmlFinding<'a> {
 
 pub fn language_for_path(path: &str) -> &'static str {
     let lower = path.to_ascii_lowercase();
-    let ext = lower.rsplit('.').next().unwrap_or("");
-    match ext {
-        "py" | "pyi" => "python",
-        "go" => "go",
-        "java" => "java",
-        "rs" => "rust",
-        "ts" | "mts" | "cts" => "typescript",
-        "tsx" => "tsx",
-        "jsx" => "jsx",
-        "js" | "mjs" | "cjs" => "javascript",
-        _ => "other",
+    let name = lower.rsplit('/').next().unwrap_or(&lower);
+    if name == "dockerfile" || name.starts_with("dockerfile.") {
+        return "dockerfile";
     }
+    if matches!(name, "makefile" | "gnumakefile" | "cmakelists.txt") {
+        return "build";
+    }
+    let ext = lower.rsplit('.').next().unwrap_or("");
+    const EXTENSIONS: &[(&str, &str)] = &[
+        ("bash", "shell"),
+        ("c", "c"),
+        ("cc", "cpp"),
+        ("cjs", "javascript"),
+        ("cpp", "cpp"),
+        ("cs", "csharp"),
+        ("css", "css"),
+        ("cts", "typescript"),
+        ("cxx", "cpp"),
+        ("dart", "dart"),
+        ("gemspec", "ruby"),
+        ("go", "go"),
+        ("h", "c"),
+        ("hh", "cpp"),
+        ("hpp", "cpp"),
+        ("htm", "html"),
+        ("html", "html"),
+        ("hxx", "cpp"),
+        ("java", "java"),
+        ("js", "javascript"),
+        ("json", "json"),
+        ("jsonc", "json"),
+        ("jsx", "jsx"),
+        ("ksh", "shell"),
+        ("kt", "kotlin"),
+        ("kts", "kotlin"),
+        ("less", "css"),
+        ("lua", "lua"),
+        ("markdown", "markdown"),
+        ("md", "markdown"),
+        ("mjs", "javascript"),
+        ("mts", "typescript"),
+        ("php", "php"),
+        ("phtml", "php"),
+        ("plist", "xml"),
+        ("ps1", "powershell"),
+        ("psd1", "powershell"),
+        ("psm1", "powershell"),
+        ("py", "python"),
+        ("pyi", "python"),
+        ("rb", "ruby"),
+        ("rs", "rust"),
+        ("sass", "css"),
+        ("sc", "scala"),
+        ("scala", "scala"),
+        ("scss", "css"),
+        ("sh", "shell"),
+        ("sql", "sql"),
+        ("svelte", "svelte"),
+        ("swift", "swift"),
+        ("toml", "toml"),
+        ("ts", "typescript"),
+        ("tsx", "tsx"),
+        ("vue", "vue"),
+        ("xml", "xml"),
+        ("xsd", "xml"),
+        ("xsl", "xml"),
+        ("xslt", "xml"),
+        ("yaml", "yaml"),
+        ("yml", "yaml"),
+        ("zsh", "shell"),
+    ];
+    EXTENSIONS
+        .binary_search_by_key(&ext, |&(key, _)| key)
+        .ok()
+        .map(|i| EXTENSIONS[i].1)
+        .unwrap_or("other")
 }
 
 impl<'a> HtmlReport<'a> {
@@ -179,6 +249,12 @@ impl<'a> HtmlReport<'a> {
                 en: crate::roast::catalog_json(crate::roast::RoastLanguage::En),
                 fa: crate::roast::catalog_json(crate::roast::RoastLanguage::Fa),
             },
+            projects: &r.projects,
+            generated_summary: r.generated_summary.as_ref(),
+            scan_stats: r.scan_stats.as_ref(),
+            scope: r.scope.as_ref(),
+            comparison: r.comparison.as_ref(),
+            snippets: &r.snippets,
         }
     }
 }
@@ -200,7 +276,7 @@ pub fn render_localized(report: &Report, persian: Option<bool>) -> String {
         "<meta http-equiv=\"Content-Security-Policy\" content=\"{}\">\n",
         escape_html(CSP)
     ));
-    out.push_str("<meta name=\"color-scheme\" content=\"light\">\n");
+    out.push_str("<meta name=\"color-scheme\" content=\"light dark\">\n");
     let _ = writeln!(out, "<title>{}</title>", escape_html(&title));
     out.push_str("<style>\n");
     out.push_str(CSS);
@@ -221,7 +297,11 @@ pub fn render_localized(report: &Report, persian: Option<bool>) -> String {
             "document.documentElement.dataset.locale='en';"
         });
     }
+    out.push_str(include_str!("../site/assets/hash.js"));
+    out.push_str(include_str!("dashboard/shared.js"));
     out.push_str(JS);
+    out.push_str(ENHANCE_JS);
+    out.push_str(CHAT_JS);
     out.push_str("</script>\n</body>\n</html>\n");
     out
 }
@@ -230,6 +310,7 @@ fn mode_label(m: Mode) -> &'static str {
     match m {
         Mode::Scan => "Scan",
         Mode::Diff => "Diff",
+        Mode::Compare => "Compare",
     }
 }
 
@@ -239,3 +320,5 @@ const CSS: &str = concat!(
     include_str!("dashboard/dashboard.css")
 );
 const JS: &str = include_str!("dashboard/dashboard.js");
+const ENHANCE_JS: &str = include_str!("dashboard/enhance.js");
+const CHAT_JS: &str = include_str!("dashboard/chat.js");

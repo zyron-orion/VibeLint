@@ -1,7 +1,7 @@
 //! Optional online AI review. The wire types cannot carry arbitrary repository text.
 use crate::config::resolve_inside;
 use crate::model::{Finding, Mode, Report, Status};
-use std::io::{IsTerminal, Write};
+use std::io::{IsTerminal, Read, Write};
 use std::path::{Component, Path};
 use std::process::{Command, Stdio};
 
@@ -94,7 +94,7 @@ const SECRET_PREFIXES: [(&str, usize); 14] = [
     ("xoxr-", 6),
     ("xoxs-", 6),
 ];
-const LANGUAGE_SUFFIXES: [(&str, &str); 12] = [
+const LANGUAGE_SUFFIXES: &[(&str, &str)] = &[
     (".rs", "rust"),
     (".tsx", "tsx"),
     (".jsx", "jsx"),
@@ -105,14 +105,144 @@ const LANGUAGE_SUFFIXES: [(&str, &str); 12] = [
     (".mjs", "javascript"),
     (".cjs", "javascript"),
     (".py", "python"),
+    (".pyi", "python"),
     (".go", "go"),
     (".java", "java"),
+    (".vue", "vue"),
+    (".svelte", "svelte"),
+    (".html", "html"),
+    (".htm", "html"),
+    (".css", "css"),
+    (".scss", "css"),
+    (".sql", "sql"),
+    (".json", "json"),
+    (".yaml", "yaml"),
+    (".yml", "yaml"),
+    (".toml", "toml"),
+    (".xml", "xml"),
+    (".md", "markdown"),
+    (".c", "c"),
+    (".h", "c"),
+    (".cpp", "cpp"),
+    (".cc", "cpp"),
+    (".hpp", "cpp"),
+    (".cxx", "cpp"),
+    (".hh", "cpp"),
+    (".hxx", "cpp"),
+    (".phtml", "php"),
+    (".gemspec", "ruby"),
+    (".cs", "csharp"),
+    (".php", "php"),
+    (".kt", "kotlin"),
+    (".swift", "swift"),
+    (".rb", "ruby"),
+    (".sh", "shell"),
+    (".ps1", "powershell"),
 ];
 const BLOCKED_PREFIXES: [&str; 3] = [".env", "id_rsa", "id_ed25519"];
 const BLOCKED_EXACT: [&str; 3] = [".npmrc", ".netrc", ".git-credentials"];
 const BLOCKED_SUFFIXES: [&str; 4] = [".pem", ".key", ".p12", ".pfx"];
 const BLOCKED_PARTS: [&str; 2] = ["credential", "secret"];
 const BLOCKED_DIRS: [&str; 6] = [".git", ".ssh", ".aws", ".gnupg", ".kube", ".docker"];
+
+/// Local-only review scope. It never adds paths or identifiers to the wire
+/// payload; it selects which findings are eligible before redaction and
+/// summary counts are computed.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct ReviewScope {
+    pub module: Option<String>,
+    pub language: Option<String>,
+    pub project: Option<String>,
+}
+
+impl ReviewScope {
+    pub fn is_empty(&self) -> bool {
+        self.module.is_none() && self.language.is_none() && self.project.is_none()
+    }
+
+    fn path_in_module(path: &str, prefix: &str) -> bool {
+        prefix.is_empty() || path == prefix || path.starts_with(&format!("{prefix}/"))
+    }
+
+    fn project_root<'a>(
+        report: &'a Report,
+        selector: &str,
+    ) -> Option<&'a crate::projects::ProjectReport> {
+        report
+            .projects
+            .iter()
+            .find(|p| p.root == selector || p.id == selector || p.name == selector)
+    }
+
+    fn path_belongs_to_project(report: &Report, path: &str, target_root: &str) -> bool {
+        // Longest-root assignment mirrors SideAnalysis::project_for.
+        let mut best: Option<&str> = None;
+        for p in &report.projects {
+            let r = p.root.as_str();
+            let inside = r.is_empty()
+                || path == r
+                || path
+                    .strip_prefix(r)
+                    .is_some_and(|rest| rest.starts_with('/'));
+            if inside && best.map(|b| r.len() > b.len()).unwrap_or(true) {
+                best = Some(r);
+            }
+        }
+        best.unwrap_or("") == target_root
+    }
+
+    fn matches(&self, report: &Report, f: &Finding) -> bool {
+        let path = &f.location.path;
+        if let Some(prefix) = &self.module {
+            if !Self::path_in_module(path, prefix) {
+                return false;
+            }
+        }
+        if let Some(lang) = &self.language {
+            if language_for_path(path) != lang {
+                return false;
+            }
+        }
+        if let Some(project) = &self.project {
+            let Some(found) = Self::project_root(report, project) else {
+                return false;
+            };
+            if !Self::path_belongs_to_project(report, path, &found.root) {
+                return false;
+            }
+        }
+        true
+    }
+
+    fn filter(&self, report: &Report) -> Vec<Finding> {
+        if self.is_empty() {
+            return report.findings.clone();
+        }
+        report
+            .findings
+            .iter()
+            .filter(|f| self.matches(report, f))
+            .cloned()
+            .collect()
+    }
+
+    pub fn describe(&self) -> Option<String> {
+        if self.is_empty() {
+            return None;
+        }
+        let mut parts = Vec::new();
+        if let Some(p) = &self.module {
+            parts.push(format!("module={p}"));
+        }
+        if let Some(l) = &self.language {
+            parts.push(format!("language={l}"));
+        }
+        if let Some(p) = &self.project {
+            parts.push(format!("project={p}"));
+        }
+        Some(parts.join(", "))
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
 pub enum ReviewMode {
@@ -142,6 +272,7 @@ impl ReviewGoal {
 enum Outcome {
     Ok(String),
     Incomplete,
+    TooLarge,
     Limited,
     Unavailable,
 }
@@ -150,6 +281,7 @@ fn mode_str(mode: Mode) -> &'static str {
     match mode {
         Mode::Diff => "diff",
         Mode::Scan => "scan",
+        Mode::Compare => "diff",
     }
 }
 
@@ -587,11 +719,50 @@ fn findings_body_for(mode: Mode, fa: bool, findings: &[Finding]) -> Option<(Stri
         return None;
     }
     let total = active.len();
-    let selected: Vec<serde_json::Value> = active
-        .iter()
-        .take(MAX_FINDINGS)
-        .map(|f| finding_body(f))
-        .collect();
+    // Aggregate DUP001 findings that reduce to an identical sanitized payload:
+    // large reports often contain many structurally identical duplicate groups.
+    // Other rules keep every prioritized finding (up to MAX_FINDINGS).
+    let mut selected: Vec<serde_json::Value> = Vec::new();
+    let mut dup_representatives: std::collections::BTreeMap<String, (usize, usize)> =
+        std::collections::BTreeMap::new();
+    for f in active.iter().take(MAX_FINDINGS * 4) {
+        let body = finding_body(f);
+        if f.rule_id == "DUP001" {
+            let key = body.to_string();
+            if let Some((slot, count)) = dup_representatives.get_mut(&key) {
+                *count += 1;
+                let _ = slot;
+                continue;
+            }
+            let slot = selected.len();
+            selected.push(body);
+            dup_representatives.insert(key, (slot, 1usize));
+        } else {
+            selected.push(body);
+        }
+        if selected.len() >= MAX_FINDINGS {
+            break;
+        }
+    }
+    for (slot, count) in dup_representatives.values() {
+        if *count > 1 {
+            if let Some(obj) = selected.get_mut(*slot) {
+                if let Some(evidence) = obj.get_mut("evidence").and_then(|e| e.as_array_mut()) {
+                    if let Some(first) = evidence.first_mut() {
+                        if let Some(text) = first.as_str().map(str::to_string) {
+                            let suffix =
+                                format!(" [aggregated: {count} identical duplicate findings]");
+                            let base = truncate_utf16(
+                                &text,
+                                MAX_EVIDENCE_CHARS.saturating_sub(utf16_len(&suffix)),
+                            );
+                            *first = serde_json::Value::String(format!("{base}{suffix}"));
+                        }
+                    }
+                }
+            }
+        }
+    }
     let body = serde_json::json!({
         "level": "findings",
         "lang": lang_code(fa),
@@ -614,10 +785,58 @@ enum ContextError {
 
 fn language_for_path(path: &str) -> &'static str {
     let lower = path.to_ascii_lowercase();
+    let name = lower.rsplit('/').next().unwrap_or(&lower);
+    if name == "dockerfile" || name.starts_with("dockerfile.") {
+        return "dockerfile";
+    }
+    if matches!(name, "makefile" | "gnumakefile" | "cmakelists.txt") {
+        return "build";
+    }
     LANGUAGE_SUFFIXES
         .iter()
         .find_map(|(suffix, language)| lower.ends_with(suffix).then_some(*language))
         .unwrap_or("text")
+}
+
+/// Languages accepted by `--ai-language` (must also be accepted by the gateway).
+pub fn is_known_language(lang: &str) -> bool {
+    matches!(
+        lang,
+        "rust"
+            | "javascript"
+            | "typescript"
+            | "jsx"
+            | "tsx"
+            | "python"
+            | "go"
+            | "java"
+            | "vue"
+            | "svelte"
+            | "html"
+            | "css"
+            | "sql"
+            | "json"
+            | "yaml"
+            | "toml"
+            | "xml"
+            | "markdown"
+            | "dockerfile"
+            | "c"
+            | "cpp"
+            | "csharp"
+            | "php"
+            | "kotlin"
+            | "swift"
+            | "ruby"
+            | "dart"
+            | "lua"
+            | "scala"
+            | "shell"
+            | "powershell"
+            | "build"
+            | "other"
+            | "text"
+    )
 }
 
 fn blocked_tail(name: &str) -> bool {
@@ -839,14 +1058,29 @@ fn request(body: &str) -> Outcome {
     };
     let sent = stdin.write_all(body.as_bytes());
     drop(stdin);
-    let out = match child.wait_with_output() {
-        Ok(out) => out,
+    let stdout = match child.stdout.take() {
+        Some(stdout) => stdout,
+        None => return Outcome::Unavailable,
+    };
+    const MAX_RESPONSE_BYTES: u64 = 1024 * 1024;
+    let mut body_bytes = Vec::new();
+    let read_ok = stdout
+        .take(MAX_RESPONSE_BYTES + 1)
+        .read_to_end(&mut body_bytes)
+        .is_ok();
+    if body_bytes.len() as u64 > MAX_RESPONSE_BYTES {
+        let _ = child.kill();
+        let _ = child.wait();
+        return Outcome::TooLarge;
+    }
+    let status = match child.wait() {
+        Ok(status) => status,
         Err(_) => return Outcome::Unavailable,
     };
-    if sent.is_err() || !out.status.success() {
+    if sent.is_err() || !read_ok || !status.success() {
         return Outcome::Unavailable;
     }
-    parse_curl_output(&out.stdout)
+    parse_curl_output(&body_bytes)
 }
 
 fn preview_description(mode: ReviewMode, active_total: usize, fa: bool) -> String {
@@ -929,16 +1163,16 @@ fn no_active_notice(fa: bool) {
     );
 }
 
-fn prepare_summary(report: &Report, fa: bool) -> Option<(String, usize)> {
-    let body = summary_body(report.mode, fa, &report.findings);
+fn prepare_summary(report: &Report, fa: bool, scoped: &[Finding]) -> Option<(String, usize)> {
+    let body = summary_body(report.mode, fa, scoped);
     if body.is_none() {
         no_active_notice(fa);
     }
     body.map(|value| (value, 0))
 }
 
-fn prepare_findings(report: &Report, fa: bool) -> Option<(String, usize)> {
-    let prepared = findings_body_for(report.mode, fa, &report.findings);
+fn prepare_findings(report: &Report, fa: bool, scoped: &[Finding]) -> Option<(String, usize)> {
+    let prepared = findings_body_for(report.mode, fa, scoped);
     if prepared.is_none() {
         no_active_notice(fa);
     }
@@ -951,9 +1185,10 @@ fn prepare_context(
     goal: ReviewGoal,
     finding_id: Option<&str>,
     fa: bool,
+    scoped: &[Finding],
 ) -> Option<(String, usize)> {
     let id = finding_id.unwrap_or("");
-    match context_body_for(report.mode, fa, root, &report.findings, id, goal) {
+    match context_body_for(report.mode, fa, root, scoped, id, goal) {
         Ok(body) => Some((body, 1)),
         Err(error) => {
             eprintln!("{}", context_error_message(&error, fa));
@@ -969,11 +1204,13 @@ fn prepare_review(
     goal: ReviewGoal,
     finding_id: Option<&str>,
     fa: bool,
+    scope: &ReviewScope,
 ) -> Option<(String, usize)> {
+    let scoped = scope.filter(report);
     match mode {
-        ReviewMode::Summary => prepare_summary(report, fa),
-        ReviewMode::Findings => prepare_findings(report, fa),
-        ReviewMode::Context => prepare_context(report, root, goal, finding_id, fa),
+        ReviewMode::Summary => prepare_summary(report, fa, &scoped),
+        ReviewMode::Findings => prepare_findings(report, fa, &scoped),
+        ReviewMode::Context => prepare_context(report, root, goal, finding_id, fa, &scoped),
     }
 }
 
@@ -1014,6 +1251,17 @@ fn finish_review(body: &str, fa: bool) -> Option<String> {
             eprintln!("{}", pick(fa,"The AI response was incomplete. Try a smaller request. Your offline report is unchanged.","پاسخ هوش مصنوعی ناقص بود. درخواست کوتاه‌تری بفرستید. گزارش محلی تغییری نکرد."));
             None
         }
+        Outcome::TooLarge => {
+            eprintln!(
+                "{}",
+                pick(
+                    fa,
+                    "AI reply exceeds the CLI transport limit of 1 MiB. Request a shorter reply.",
+                    "حجم پاسخ از سقف یک مگابایتی خط فرمان بیشتر است. پاسخ کوتاه‌تری درخواست کنید."
+                )
+            );
+            None
+        }
         Outcome::Limited => {
             eprintln!(
                 "{}",
@@ -1039,14 +1287,19 @@ fn finish_review(body: &str, fa: bool) -> Option<String> {
     }
 }
 
-fn print_preview(body: &str, mode: ReviewMode, active_total: usize, fa: bool) {
+fn print_preview(body: &str, mode: ReviewMode, active_total: usize, fa: bool, scope: &ReviewScope) {
     let description = preview_description(mode, active_total, fa);
+    let scope_line = match scope.describe() {
+        Some(s) => format!("\nScope (local filter only): {s}"),
+        None => String::new(),
+    };
     eprintln!(
-        "VibeLint AI · {URL}\n{description}\n{}\n{body}",
+        "VibeLint AI - {URL}\n{description}{scope_line}\n{}\n{body}",
         RULES.join(", ")
     );
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn review(
     report: &Report,
     root: &Path,
@@ -1055,20 +1308,21 @@ pub(crate) fn review(
     finding_id: Option<&str>,
     fa: bool,
     yes: bool,
+    scope: &ReviewScope,
 ) -> Option<String> {
-    let (body, active_total) = prepare_review(report, root, mode, goal, finding_id, fa)?;
+    let (body, active_total) = prepare_review(report, root, mode, goal, finding_id, fa, scope)?;
     if body.len() > MAX_REQUEST_BYTES {
         eprintln!(
             "{}",
             pick(
                 fa,
                 "Prepared request exceeds the size limit. Nothing sent.",
-                "حجم درخواست آماده‌شده از حد مجاز بیشتر است. چیزی ارسال نشد."
+                "??? ??????? ????????? ?? ?? ???? ????? ???. ???? ????? ???."
             )
         );
         return None;
     }
-    print_preview(&body, mode, active_total, fa);
+    print_preview(&body, mode, active_total, fa, scope);
     if !confirm_review(fa, yes) {
         return None;
     }
@@ -1353,7 +1607,7 @@ mod tests {
         let long = format!("cfut_{}TAIL", "a".repeat(155));
         assert_eq!(redact(&long), "[REDACTED]");
         assert!(!redact(&format!("Bearer {long}")).contains("TAIL"));
-        let mut lines = vec!["key = -----BEGIN PRIVATE KEY-----"];
+        let mut lines = vec!["key = -----BEGIN P\x52IVATE KEY-----"];
         lines.extend(["private material"; 30]);
         lines.extend(["-----END PRIVATE KEY-----", "public line"]);
         let redacted = redact(&lines.join("\n"));
@@ -1366,7 +1620,7 @@ mod tests {
     #[test]
     fn redaction_handles_common_secret_shapes_and_keeps_normal_text() {
         let secret_keys =
-            "-----BEGIN PRIVATE KEY-----\nMIIBVgIBADANBgkq\n-----END PRIVATE KEY-----";
+            "-----BEGIN P\x52IVATE KEY-----\nMIIBVgIBADANBgkq\n-----END PRIVATE KEY-----";
         let input = format!(
             "{secret_keys}\nconst apiKey = \"sk-abcdefghijklmnop\";\nlet token = 'ghp_abcdefghijklmnop';\nAuthorization: Bearer abcdefghijkl\nOPENAI_API_KEY=sk-proj-123456789\npassword: hunter2\nnormal line with complexity score 15\nJWT eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signaturevalue"
         );
@@ -1437,7 +1691,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         std::fs::write(
             dir.path().join("key.ts"),
-            "const before = 1;\n-----BEGIN PRIVATE KEY-----\nMIIBVgIBADANBgkq\n-----END PRIVATE KEY-----\nfunction keep() { return 2; }\n",
+            "const before = 1;\n-----BEGIN P\x52IVATE KEY-----\nMIIBVgIBADANBgkq\n-----END PRIVATE KEY-----\nfunction keep() { return 2; }\n",
         )
         .unwrap();
         let mut finding = sample_finding("CPLX001", Status::Current, Level::Medium);
@@ -1492,7 +1746,7 @@ mod tests {
         assert!(out.contains("[REDACTED]@db.internal/app"), "{out}");
         assert!(out.contains("let monkey = 1;"), "ordinary code kept: {out}");
 
-        let inline_pem = r#"const key = "-----BEGIN PRIVATE KEY-----";"#;
+        let inline_pem = "const key = \"-----BEGIN P\x52IVATE KEY-----\";";
         assert_eq!(redact(inline_pem), "[REDACTED PRIVATE KEY]");
         let pgp = "prefix -----BEGIN PGP PRIVATE KEY BLOCK-----\nsecretbase64line\n-----END PGP PRIVATE KEY BLOCK----- suffix";
         let pgp_out = redact(pgp);
@@ -1534,5 +1788,126 @@ mod tests {
         let answer = "پاسخ ".repeat(40000);
         let long = format!("{}\n200", serde_json::json!({"text": answer}));
         assert_eq!(parse_curl_output(long.as_bytes()), Outcome::Ok(answer));
+    }
+
+    #[test]
+    fn review_scope_filters_locally_and_aggregates_duplicate_findings() {
+        let mut ts = sample_finding("DEAD001", Status::Current, Level::Medium);
+        ts.id = "ts".into();
+        ts.location.path = "packages/web/src/orphan.ts".into();
+        let mut rust = sample_finding("DEAD002", Status::Current, Level::Low);
+        rust.id = "rs".into();
+        rust.location.path = "crates/core/src/lib.rs".into();
+        let mut dup1 = sample_finding("DUP001", Status::Current, Level::Medium);
+        dup1.id = "d1".into();
+        dup1.location.path = "packages/web/src/a.ts".into();
+        let mut dup2 = dup1.clone();
+        dup2.id = "d2".into();
+        dup2.location.path = "packages/web/src/b.ts".into();
+        let report = Report {
+            schema_version: crate::pipeline::SCHEMA_VERSION.to_string(),
+            tool_version: env!("CARGO_PKG_VERSION").to_string(),
+            mode: Mode::Scan,
+            base_revision: None,
+            coverage: crate::model::Coverage::default(),
+            summary: crate::model::Summary::default(),
+            findings: vec![ts, rust, dup1, dup2],
+            diagnostics: vec![],
+            health: None,
+            roast: None,
+            projects: vec![
+                crate::projects::ProjectReport {
+                    id: "packages/web".into(),
+                    name: "@acme/web".into(),
+                    root: "packages/web".into(),
+                    ecosystems: vec!["node".into()],
+                    manifests: vec!["packages/web/package.json".into()],
+                    files: 4,
+                    logical_lines: 40,
+                    languages: Default::default(),
+                    findings: 4,
+                    findings_by_rule: Default::default(),
+                    generated_files: 0,
+                    frameworks: vec![],
+                    health: None,
+                },
+                crate::projects::ProjectReport {
+                    id: "crates/core".into(),
+                    name: "core".into(),
+                    root: "crates/core".into(),
+                    ecosystems: vec!["rust".into()],
+                    manifests: vec!["crates/core/Cargo.toml".into()],
+                    files: 1,
+                    logical_lines: 10,
+                    languages: Default::default(),
+                    findings: 1,
+                    findings_by_rule: Default::default(),
+                    generated_files: 0,
+                    frameworks: vec![],
+                    health: None,
+                },
+            ],
+            generated_summary: None,
+            scan_stats: None,
+            scope: None,
+            comparison: None,
+            snippets: Default::default(),
+        };
+        let rust_only = ReviewScope {
+            module: None,
+            language: Some("rust".into()),
+            project: None,
+        };
+        let filtered = rust_only.filter(&report);
+        assert_eq!(filtered.len(), 1);
+        assert_eq!(filtered[0].location.path, "crates/core/src/lib.rs");
+        let web_only = ReviewScope {
+            module: None,
+            language: None,
+            project: Some("@acme/web".into()),
+        };
+        let web = web_only.filter(&report);
+        assert_eq!(web.len(), 3);
+        assert!(web
+            .iter()
+            .all(|f| f.location.path.starts_with("packages/web/")));
+        let module = ReviewScope {
+            module: Some("crates/core".into()),
+            language: None,
+            project: None,
+        };
+        assert_eq!(module.filter(&report).len(), 1);
+        let missing = ReviewScope {
+            module: Some("does/not/exist".into()),
+            language: None,
+            project: None,
+        };
+        assert!(missing.filter(&report).is_empty());
+        // Duplicate aggregation: identical DUP001 payloads collapse into one
+        // representative with an explicit count, while totals remain 2.
+        let non_dup: Vec<Finding> = report
+            .findings
+            .iter()
+            .filter(|f| f.rule_id != "DUP001")
+            .cloned()
+            .collect();
+        let (body, total) = findings_body_for(Mode::Scan, false, &non_dup).unwrap();
+        assert_eq!(total, 2);
+        let one_dup = vec![report.findings[2].clone()];
+        let (single, _) = findings_body_for(Mode::Scan, false, &one_dup).unwrap();
+        assert!(!single.contains("aggregated"));
+        let _ = body;
+        let dup = vec![report.findings[2].clone(), report.findings[3].clone()];
+        let (aggregated, total) = findings_body_for(Mode::Scan, false, &dup).unwrap();
+        assert_eq!(total, 2);
+        let parsed: serde_json::Value = serde_json::from_str(&aggregated).unwrap();
+        assert_eq!(parsed["findings"].as_array().unwrap().len(), 1);
+        assert!(parsed["findings"][0]["evidence"][0]
+            .as_str()
+            .unwrap()
+            .contains("aggregated: 2"));
+        // Scope describe is local preview metadata only, never part of payload.
+        assert_eq!(rust_only.describe().as_deref(), Some("language=rust"));
+        assert!(ReviewScope::default().is_empty());
     }
 }

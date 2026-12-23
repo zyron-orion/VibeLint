@@ -11,7 +11,7 @@ use crate::model::*;
 use tree_sitter::{Node, Parser, Tree};
 
 /// One name reference found inside a function body or at module level.
-#[derive(Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 pub struct RefOcc {
     pub name: String,
     pub line: u32,
@@ -25,7 +25,7 @@ pub struct RefOcc {
 }
 
 /// A function/method call candidate resolved after all files are parsed.
-#[derive(Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 pub struct CallSite {
     pub name: String,
     pub receiver: Option<String>,
@@ -37,13 +37,14 @@ pub struct CallSite {
     pub qualified_path: Vec<String>,
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct ParsedTs {
     pub facts: ModuleFacts,
     pub extras: TsExtras,
     pub language: Language,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Default)]
 pub struct TsExtras {
     pub callables: Vec<CallableDef>,
     pub refs: Vec<RefOcc>,
@@ -102,6 +103,7 @@ impl<'a> HasherCtx<'a> {
 // Language dispatch
 // ---------------------------------------------------------------------------
 
+mod extended;
 pub mod go;
 pub mod java;
 pub mod python;
@@ -112,6 +114,18 @@ pub fn parse_file(path: &str, src: &str, lang: Language) -> Result<ParsedTs, Str
         Language::Python => tree_sitter_python::LANGUAGE.into(),
         Language::Go => tree_sitter_go::LANGUAGE.into(),
         Language::Java => tree_sitter_java::LANGUAGE.into(),
+        Language::C => tree_sitter_c::LANGUAGE.into(),
+        Language::Cpp => tree_sitter_cpp::LANGUAGE.into(),
+        Language::Csharp => tree_sitter_c_sharp::LANGUAGE.into(),
+        Language::Php => tree_sitter_php::LANGUAGE_PHP.into(),
+        Language::Ruby => tree_sitter_ruby::LANGUAGE.into(),
+        Language::Kotlin => tree_sitter_kotlin_ng::LANGUAGE.into(),
+        Language::Swift => tree_sitter_swift::LANGUAGE.into(),
+        Language::Dart => tree_sitter_dart::LANGUAGE.into(),
+        Language::Lua => tree_sitter_lua::LANGUAGE.into(),
+        Language::Scala => tree_sitter_scala::LANGUAGE.into(),
+        Language::Shell => tree_sitter_bash::LANGUAGE.into(),
+        Language::PowerShell => tree_sitter_powershell::LANGUAGE.into(),
         _ => return Err("not a v0.2 language".to_string()),
     };
     let tree = parse_with(language, src)?;
@@ -140,24 +154,22 @@ pub fn parse_file(path: &str, src: &str, lang: Language) -> Result<ParsedTs, Str
         Language::Python => python::extract(path, src, root, &mut out)?,
         Language::Go => go::extract(path, src, root, &mut out)?,
         Language::Java => java::extract(path, src, root, &mut out)?,
-        _ => {}
+        _ => extended::extract(src, root, &mut out),
     }
     Ok(out)
 }
 
-fn first_error(node: Node) -> Option<Node> {
-    if node.is_error() || node.is_missing() {
-        return Some(node);
-    }
-    let mut cursor = node.walk();
-    for child in node.children(&mut cursor) {
-        if child.has_error() {
-            if let Some(e) = first_error(child) {
-                return Some(e);
-            }
+fn first_error(mut node: Node) -> Option<Node> {
+    loop {
+        if node.is_error() || node.is_missing() {
+            return Some(node);
         }
+        let mut cursor = node.walk();
+        let next = node
+            .children(&mut cursor)
+            .find(|n| n.has_error() || n.is_missing())?;
+        node = next;
     }
-    None
 }
 
 /// Language detection for the new extensions.
@@ -170,7 +182,21 @@ pub fn language_for_extra_path(path: &str) -> Option<Language> {
     } else if lower.ends_with(".java") {
         Some(Language::Java)
     } else {
-        None
+        match crate::structural::detect(path)?.0 {
+            "c" => Some(Language::C),
+            "cpp" => Some(Language::Cpp),
+            "csharp" => Some(Language::Csharp),
+            "php" => Some(Language::Php),
+            "ruby" => Some(Language::Ruby),
+            "kotlin" => Some(Language::Kotlin),
+            "swift" => Some(Language::Swift),
+            "dart" => Some(Language::Dart),
+            "lua" => Some(Language::Lua),
+            "scala" => Some(Language::Scala),
+            "shell" => Some(Language::Shell),
+            "powershell" => Some(Language::PowerShell),
+            _ => None,
+        }
     }
 }
 

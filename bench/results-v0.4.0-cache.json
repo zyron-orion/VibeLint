@@ -1,0 +1,41 @@
+{
+  "repo": "repo-10000",
+  "threads": 4,
+  "memory_mb": 64,
+  "cold_fresh_cache_runs": [
+    {
+      "seconds": 4.885,
+      "peak_mb": 78.5,
+      "findings": 135
+    },
+    {
+      "seconds": 4.9306,
+      "peak_mb": 77.7,
+      "findings": 135
+    },
+    {
+      "seconds": 5.0181,
+      "peak_mb": 78.1,
+      "findings": 135
+    }
+  ],
+  "cold_median_seconds": 4.9306,
+  "cold_median_peak_mb": 78.1,
+  "hit_runs_after_first_fill": [
+    {
+      "seconds": 3.1572,
+      "peak_mb": 17.5
+    },
+    {
+      "seconds": 3.063,
+      "peak_mb": 23.9
+    },
+    {
+      "seconds": 3.1458,
+      "peak_mb": 23.9
+    }
+  ],
+  "hit_median_seconds": 3.1458,
+  "hit_median_peak_mb": 23.9,
+  "findings": 135
+}
