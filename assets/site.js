@@ -36,7 +36,7 @@
       "proof.shotEn": "English dashboard on the polyglot sample",
       "proof.shotFa": "Same report, Persian RTL layout",
       "demo.title": "Open the hood on real reports",
-      "demo.lede": "Five bundled sample projects, analysed by the actual VibeLint 0.3.0 engine. Switch projects, filter findings, try the roast and preview a real share card. Nothing is uploaded or scanned in your browser.",
+      "demo.lede": "Five bundled sample projects, recorded with the VibeLint 0.3.0 engine. Switch projects, filter findings, try the roast and preview a real share card. Nothing is uploaded or scanned in your browser.",
       "demo.sampleLabel": "SAMPLE ANALYSES · BUNDLED FIXTURES · NO LIVE SCANNING",
       "demo.findingsTitle": "Findings",
       "demo.roastTitle": "Roast My Code",
@@ -130,7 +130,7 @@
       "install.tabMacos": "macOS",
       "install.tabCargo": "Cargo",
       "install.tabManual": "Manual download",
-      "install.pending": "Prefer a desktop app? Extract the archive, open VibeLint and drop your project folder into the window.",
+      "install.pending": "The installers check the downloaded CLI against SHA256SUMS. Desktop packages are available on GitHub Releases.",
       "install.details": "Platform matrix and uninstall instructions",
       "install.then": "Then run",
       "privacy.title": "Your code stays on your machine. Optional AI is opt-in.",
@@ -276,7 +276,7 @@
       "install.tabMacos": "مک",
       "install.tabCargo": "Cargo",
       "install.tabManual": "دانلود دستی",
-      "install.pending": "برای اسکن بدون ترمینال، فایل دسکتاپ را استخراج کنید، برنامه را باز کنید و پوشهٔ پروژه را روی پنجره رها کنید.",
+      "install.pending": "نصب‌کننده‌ها هش ابزار خط فرمان را با SHA256SUMS تطبیق می‌دهند. بسته‌های دسکتاپ در GitHub Releases قرار دارند.",
       "install.details": "ماتریس پلتفرم‌ها و راهنمای حذف نصب",
       "install.then": "بعد اجرا کنید",
       "privacy.title": "کد شما روی دستگاه خودتان می‌ماند. هوش مصنوعی اختیاری است.",
@@ -308,15 +308,15 @@
   const installData = {
     en: {
       windows: {
-        command: "irm https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.ps1 | iex",
-        note: "Works in Windows PowerShell 5.1 and PowerShell 7. Detects x64 (ARM64 is experimental), verifies SHA-256, installs to %LOCALAPPDATA%\\Programs\\VibeLint and prints the PATH line. Prefer to inspect first? Download install.ps1, read it, then run it with -Version v0.3.0.",
+        command: "irm https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.ps1 | iex",
+        note: "Works in Windows PowerShell 5.1 and PowerShell 7. Detects x64 (ARM64 is experimental), verifies SHA-256, installs to %LOCALAPPDATA%\\Programs\\VibeLint and prints the PATH line. Prefer to inspect first? Download install.ps1, read it, then run it with -Version v0.4.0.",
       },
       linux: {
-        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.sh | sh",
+        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.sh | sh",
         note: "Detects Linux x86_64 and arm64, verifies SHA-256, installs to ~/.local/bin and never uses sudo. Choose another directory with sh -s -- --dir DIR, or inspect the script before running it.",
       },
       macos: {
-        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.sh | sh",
+        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.sh | sh",
         note: "Detects Apple Silicon (ARM64) and Intel (x86_64), verifies SHA-256 and installs to ~/.local/bin without touching your shell configuration.",
       },
       cargo: {
@@ -330,15 +330,15 @@
     },
     fa: {
       windows: {
-        command: "irm https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.ps1 | iex",
-        note: "در Windows PowerShell 5.1 و PowerShell 7 کار می‌کند. معماری x64 را تشخیص می‌دهد (ARM64 آزمایشی است)، هش SHA-256 را بررسی می‌کند، در %LOCALAPPDATA%\\Programs\\VibeLint نصب می‌کند و خط PATH را چاپ می‌کند. می‌خواهید اول ببینید؟ فایل install.ps1 را دانلود و مطالعه کنید و با ‎-Version v0.3.0 اجرا کنید.",
+        command: "irm https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.ps1 | iex",
+        note: "در Windows PowerShell 5.1 و PowerShell 7 کار می‌کند. معماری x64 را تشخیص می‌دهد (ARM64 آزمایشی است)، هش SHA-256 را بررسی می‌کند، در %LOCALAPPDATA%\\Programs\\VibeLint نصب می‌کند و خط PATH را چاپ می‌کند. می‌خواهید اول ببینید؟ فایل install.ps1 را دانلود و مطالعه کنید و با ‎-Version v0.4.0 اجرا کنید.",
       },
       linux: {
-        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.sh | sh",
+        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.sh | sh",
         note: "لینوکس x86_64 و arm64 را تشخیص می‌دهد، هش SHA-256 را بررسی می‌کند، در ~/.local/bin نصب می‌کند و هیچ‌وقت sudo نمی‌خواهد. با sh -s -- --dir DIR پوشهٔ دیگری بدهید یا اول اسکریپت را بررسی کنید.",
       },
       macos: {
-        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.3.0/install.sh | sh",
+        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.sh | sh",
         note: "اپل سیلیکون (ARM64) و اینتل (x86_64) را تشخیص می‌دهد، هش SHA-256 را بررسی می‌کند و بدون دست زدن به تنظیمات شل در ~/.local/bin نصب می‌کند.",
       },
       cargo: {
@@ -522,14 +522,7 @@
     return build(f, symbol);
   }
   // Mirrors src/roast.rs so "Another roast" is reproducible and offline.
-  function fnv1a32(str) {
-    let h = 0x811c9dc5;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i) & 0xff;
-      h = Math.imul(h, 0x01000193) >>> 0;
-    }
-    return h >>> 0;
-  }
+
   function liveRuleCount(report, rule) {
     return report.findings.filter((f) => f.rule_id === rule && f.status !== "resolved" && f.status !== "unknown").length;
   }

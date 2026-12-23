@@ -11,6 +11,7 @@
   <link rel="preload" href="assets/fonts/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
   <script defer src="assets/demo-data.js"></script>
+  <script defer src="assets/hash.js"></script>
   <script defer src="assets/site.js"></script>
 </head>
 <body>
@@ -24,7 +25,7 @@
           <path d="M11 14l7 14 7-14M24 28l7-14" fill="none" stroke="var(--brand-mark-ink)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span class="brand-word">VibeLint</span>
-        <span class="brand-version mono">v0.3.0</span>
+        <span class="brand-version mono">v0.4.0</span>
       </a>
 
       <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
@@ -120,7 +121,7 @@ Who cleans up the mess?</h1>
         <div class="section-head">
           <p class="section-tag mono">DEMO</p>
           <h2 id="demo-title" data-i18n="demo.title">Open the hood on real reports</h2>
-          <p class="section-lede" data-i18n="demo.lede">Five bundled sample projects, analysed by the actual VibeLint 0.3.0 engine. Switch projects, filter findings, try the roast and preview a real share card. Nothing is uploaded or scanned in your browser.</p>
+          <p class="section-lede" data-i18n="demo.lede">Five bundled sample projects, recorded with the VibeLint 0.3.0 engine. Switch projects, filter findings, try the roast and preview a real share card. Nothing is uploaded or scanned in your browser.</p>
         </div>
 
         <div class="demo-label mono" data-i18n="demo.sampleLabel">SAMPLE ANALYSES · BUNDLED FIXTURES · NO LIVE SCANNING</div>
@@ -330,9 +331,7 @@ Who cleans up the mess?</h1>
             <p class="install-note" id="install-note"></p>
           </div>
           <div class="install-foot">
-            <div><p class="muted small" data-i18n="install.pending">Prefer a desktop app? Extract the archive, open VibeLint and drop your project folder into the window.</p>
-            <a class="small" href="https://github.com/zyron-orion/VibeLint/releases/download/v0.3.0/vibelint-desktop-Windows-X64.zip">Desktop · Windows x64</a> &nbsp; 
-            <a class="small" href="https://github.com/zyron-orion/VibeLint/releases/download/v0.3.0/vibelint-desktop-Linux-X64.tar.gz">Desktop · Linux x64</a></div>
+            <p class="muted small" data-i18n="install.pending">The installers check the downloaded CLI against SHA256SUMS. Desktop packages are available on GitHub Releases.</p>
             <a href="https://github.com/zyron-orion/VibeLint/blob/main/docs/installation.md" class="small" data-i18n="install.details">Platform matrix and uninstall instructions</a>
           </div>
         </div>
