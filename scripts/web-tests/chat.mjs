@@ -448,11 +448,12 @@ try {
     const preview = JSON.parse(await page.textContent("#ai-preview"));
     check(posts.length === count && !await page.isChecked("#ai-consent"), "chat: continuation requires fresh consent");
     check(preview.messages.at(-2).content.endsWith("TAIL123"), "chat: continuation includes tail");
-    reply = {text:"Completed next step."};
+    reply = {text:"4. Completed next step.\n\n5. Final check."};
     await page.check("#ai-consent");
     await page.click("#ai-submit");
     await page.waitForSelector(".fromAi:last-child .chatMsgActions");
     check((await page.textContent(".fromAi:last-child")).includes("Completed next step."), "chat: continuation visible");
+    check((await page.locator(".fromAi:last-child ol").evaluateAll(nodes=>nodes.map(n=>n.start))).join(",")==="4,5", "chat: separated list items preserve numbering across continuations");
     await ctx.close();
   }
 
