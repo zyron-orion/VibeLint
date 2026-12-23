@@ -89,7 +89,11 @@ fn desktop_inspects_and_analyzes_archives_with_cleanup_and_parity() {
     assert_eq!(preview.kind, "archive");
     assert_eq!(preview.format, "zip");
     assert_eq!(preview.name, "project.zip");
-    assert_eq!(preview.path, zip.to_string_lossy());
+    // Windows may give TempDir an 8.3 alias and macOS may symlink the temp root.
+    assert_eq!(
+        Path::new(&preview.path).canonicalize().unwrap(),
+        zip.canonicalize().unwrap()
+    );
     assert_eq!(preview.files, 4);
     assert!(preview.compressed_size.unwrap() > 0);
     assert_eq!(preview.languages.get("typescript"), Some(&2));
