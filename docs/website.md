@@ -1,6 +1,6 @@
 # Website and GitHub Pages
 
-The product landing page is a static site in [`site/`](../site). It uses semantic HTML, modern CSS and vanilla JavaScript with no framework, no build step and no external runtime resources. The 0.4.0 source updates the visible brand version, install command examples and copy to 0.4.0; the bundled interactive demo reports remain recorded with the 0.3.0 engine and are labelled that way rather than being presented as regenerated 0.4.0 output. The 0.4.0 features (archive inputs, streaming/cache, project scopes, language matrix) are documented in the README, `docs/archives.md`, `LANGUAGE_SUPPORT.md` and the release notes.
+The product landing page is a static site in [`site/`](../site). It uses semantic HTML, modern CSS and vanilla JavaScript with no framework, no build step and no external runtime resources. The 0.5.0 source updates the visible brand version and install command examples to 0.5.0; the bundled interactive demo reports remain recorded with the 0.3.0 engine and are labelled that way rather than being presented as regenerated 0.5.0 output. The 0.5.0 features (readiness scanner fix, time-boxed readiness exceptions, SARIF output, `vibelint init`, MCP readiness/compare tools and GitHub Action compare mode) are documented in the README, `docs/github-action.md`, `docs/mcp/README.md`, `CHANGELOG.md` and `docs/release-v0.5.0.md`. The 0.4.0 feature set (archive inputs, streaming/cache, project scopes, language matrix) remains documented in `docs/archives.md`, `LANGUAGE_SUPPORT.md` and the 0.4.0 release notes.
 
 ## Structure
 

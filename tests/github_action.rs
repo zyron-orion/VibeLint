@@ -134,6 +134,7 @@ fn run_action(workspace: &Path, runner_temp: &Path, env: &[(&str, &str)]) -> Act
         .env("GITHUB_STEP_SUMMARY", posix(&sum_file))
         .env("INPUT_PATH", ".")
         .env("INPUT_MODE", "scan")
+        .env("INPUT_BASE_PATH", "")
         .env("INPUT_FAIL_ON", "off")
         .env("INPUT_FORMAT", "html")
         .env("INPUT_UPLOAD_ARTIFACT", "true")
@@ -181,6 +182,7 @@ fn action_yml_declares_contract_and_security_constraints() {
         "path:",
         "mode:",
         "base:",
+        "base-path:",
         "fail-on:",
         "min-health-score:",
         "roast:",
@@ -245,6 +247,11 @@ fn action_yml_declares_contract_and_security_constraints() {
         !runner.contains("git fetch"),
         "the action must not fetch remote history itself"
     );
+    assert!(action.contains("compare"));
+    assert!(action.contains("sarif"), "format input must document SARIF");
+    assert!(action.contains("base-path"));
+    assert!(runner.contains("INPUT_BASE_PATH"));
+    assert!(runner.contains("sarif) EXT=\"sarif\""));
 }
 
 // ---------------------------------------------------------------------------
@@ -561,6 +568,490 @@ fn diff_mode_on_non_git_directory_fails_with_exit_2_and_summary() {
     assert_eq!(r.code(), 2, "{}", r.log());
     assert_eq!(r.output("analysis-status"), Some("error"));
     assert!(r.summary.contains("Analysis failed"));
+}
+
+// ---------------------------------------------------------------------------
+// Compare mode
+// ---------------------------------------------------------------------------
+
+fn add_extra_orphan(dir: &Path) {
+    std::fs::write(
+        dir.join("src/extra.ts"),
+        "export function extraOrphan(name: string, times: number) {\n  let out = name;\n  for (let i = 0; i < times; i += 1) {\n    out = out + \"-\" + i;\n  }\n  return out;\n}\n",
+    )
+    .unwrap();
+}
+
+/// `snapshots/base` has one existing orphan; `snapshots/current` keeps it and
+/// adds a second orphan file, so the comparison has one existing and one
+/// introduced finding.
+fn prepare_compare_repo(ws: &Path) {
+    let base = ws.join("snapshots/base");
+    let current = ws.join("snapshots/current");
+    write_orphan_project(&base);
+    copy_dir(&base, &current);
+    add_extra_orphan(&current);
+}
+
+fn zip_directory_named(src: &Path, zip_path: &Path, wrapper: &str) {
+    use std::io::Write as _;
+
+    fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
+        for entry in std::fs::read_dir(dir).unwrap().flatten() {
+            let p = entry.path();
+            if p.is_dir() {
+                collect(&p, out);
+            } else if p.is_file() {
+                out.push(p);
+            }
+        }
+    }
+
+    let file = std::fs::File::create(zip_path).unwrap();
+    let mut zw = zip::ZipWriter::new(file);
+    let opts = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    let mut files = Vec::new();
+    collect(src, &mut files);
+    files.sort();
+    for p in files {
+        let rel = p
+            .strip_prefix(src)
+            .unwrap()
+            .to_string_lossy()
+            .replace('\\', "/");
+        zw.start_file(format!("{wrapper}/{rel}"), opts).unwrap();
+        zw.write_all(&std::fs::read(&p).unwrap()).unwrap();
+    }
+    zw.finish().unwrap();
+}
+
+#[test]
+fn compare_mode_reports_metrics_and_gates_introduced_findings_only() {
+    if find_python().is_none() {
+        panic!("python3 or python is required to test the action");
+    }
+    let t = TempDir::new("action-compare");
+    let ws = t.join("repo");
+    let rt = t.join("runner");
+    std::fs::create_dir_all(&ws).unwrap();
+    std::fs::create_dir_all(&rt).unwrap();
+    prepare_compare_repo(&ws);
+
+    // One introduced and one pre-existing medium finding, gated at high: passes.
+    let r = run_action(
+        &ws,
+        &rt,
+        &[
+            ("INPUT_MODE", "compare"),
+            ("INPUT_PATH", "snapshots/current"),
+            ("INPUT_BASE_PATH", "snapshots/base"),
+            ("INPUT_FORMAT", "json"),
+            ("INPUT_FAIL_ON", "high"),
+        ],
+    );
+    assert_eq!(r.code(), 0, "{}", r.log());
+    assert_eq!(r.output("introduced-findings"), Some("1"));
+    assert_eq!(r.output("total-findings"), Some("2"));
+    assert_eq!(r.output("dead-code-count"), Some("2"));
+    assert_eq!(r.output("duplicate-count"), Some("0"));
+    assert_eq!(r.output("complexity-count"), Some("0"));
+    assert_eq!(r.output("analysis-status"), Some("complete"));
+    let score: u32 = r.output("health-score").unwrap().parse().unwrap();
+    assert!(score < 100, "dead code should lower the score: {score}");
+    assert_ne!(r.output("grade"), Some("n/a"));
+    assert_eq!(
+        r.output("report-path"),
+        Some(".vibelint-action/vibelint-report.json")
+    );
+    assert!(r.summary.contains("Mode: `compare`"), "{}", r.summary);
+    assert!(
+        r.summary.contains("| Introduced findings | 1 |"),
+        "{}",
+        r.summary
+    );
+    assert!(r.summary.contains("| Added files | 1 |"), "{}", r.summary);
+    assert!(r.summary.contains("| Removed files | 0 |"), "{}", r.summary);
+    assert!(r.summary.contains("| Changed files | 0 |"), "{}", r.summary);
+    assert!(
+        r.summary.contains("| Fixed findings | 0 |"),
+        "{}",
+        r.summary
+    );
+    assert!(r.summary.contains("**Result: passed**"), "{}", r.summary);
+    let report = ws.join(r.output("report-path").unwrap());
+    let v: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&report).unwrap()).unwrap();
+    assert_eq!(v["mode"], "compare");
+    assert_eq!(v["base_revision"], "base -> current");
+    assert_eq!(v["health"]["status"], "scored");
+    assert_eq!(v["summary"]["introduced"], 1);
+    assert_eq!(v["summary"]["existing"], 1);
+    assert_eq!(v["summary"]["resolved"], 0);
+    let cmp = &v["comparison"];
+    assert_eq!(cmp["base_label"], "base");
+    assert_eq!(cmp["current_label"], "current");
+    assert_eq!(cmp["new_findings"], 1);
+    assert_eq!(cmp["fixed_findings"], 0);
+    assert_eq!(cmp["remaining_findings"], 1);
+    assert_eq!(cmp["added_files"], 1);
+    assert_eq!(cmp["removed_files"], 0);
+    assert_eq!(cmp["changed_files"], 0);
+    assert_eq!(cmp["added_paths"], serde_json::json!(["src/extra.ts"]));
+    assert!(cmp["removed_paths"].as_array().unwrap().is_empty());
+    assert!(cmp["changed_paths"].as_array().unwrap().is_empty());
+
+    // The introduced medium finding trips a medium gate and still writes its report.
+    let failed = run_action(
+        &ws,
+        &rt,
+        &[
+            ("INPUT_MODE", "compare"),
+            ("INPUT_PATH", "snapshots/current"),
+            ("INPUT_BASE_PATH", "snapshots/base"),
+            ("INPUT_FORMAT", "markdown"),
+            ("INPUT_FAIL_ON", "medium"),
+        ],
+    );
+    assert_eq!(failed.code(), 1, "{}", failed.log());
+    assert_eq!(failed.output("introduced-findings"), Some("1"));
+    assert_eq!(failed.output("analysis-status"), Some("complete"));
+    assert_eq!(
+        failed.output("report-path"),
+        Some(".vibelint-action/vibelint-report.md")
+    );
+    assert!(
+        failed.summary.contains("**Result: failed**"),
+        "{}",
+        failed.summary
+    );
+    assert!(
+        failed.summary.contains("fail-on threshold (medium)"),
+        "{}",
+        failed.summary
+    );
+    assert!(ws.join(failed.output("report-path").unwrap()).is_file());
+
+    // Existing findings alone never trip the compare gate, even at medium.
+    let existing_only = run_action(
+        &ws,
+        &rt,
+        &[
+            ("INPUT_MODE", "compare"),
+            ("INPUT_PATH", "snapshots/current"),
+            ("INPUT_BASE_PATH", "snapshots/current"),
+            ("INPUT_FORMAT", "json"),
+            ("INPUT_FAIL_ON", "medium"),
+        ],
+    );
+    assert_eq!(existing_only.code(), 0, "{}", existing_only.log());
+    assert_eq!(existing_only.output("introduced-findings"), Some("0"));
+    assert_eq!(existing_only.output("total-findings"), Some("2"));
+    assert!(
+        existing_only.summary.contains("**Result: passed**"),
+        "{}",
+        existing_only.summary
+    );
+    assert!(
+        existing_only
+            .summary
+            .contains("| Introduced findings | 0 |"),
+        "{}",
+        existing_only.summary
+    );
+    let eo: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(ws.join(existing_only.output("report-path").unwrap())).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(eo["summary"]["introduced"], 0);
+    assert_eq!(eo["summary"]["existing"], 2);
+    assert_eq!(eo["comparison"]["new_findings"], 0);
+    assert_eq!(eo["comparison"]["remaining_findings"], 2);
+    assert_eq!(eo["comparison"]["added_files"], 0);
+    assert_eq!(eo["comparison"]["removed_files"], 0);
+    assert_eq!(eo["comparison"]["changed_files"], 0);
+
+    // Reversing the snapshots resolves a finding; fixed findings do not gate either.
+    let reverse = run_action(
+        &ws,
+        &rt,
+        &[
+            ("INPUT_MODE", "compare"),
+            ("INPUT_PATH", "snapshots/base"),
+            ("INPUT_BASE_PATH", "snapshots/current"),
+            ("INPUT_FORMAT", "json"),
+            ("INPUT_FAIL_ON", "medium"),
+        ],
+    );
+    assert_eq!(reverse.code(), 0, "{}", reverse.log());
+    assert_eq!(reverse.output("introduced-findings"), Some("0"));
+    assert_eq!(reverse.output("total-findings"), Some("2"));
+    assert!(
+        reverse.summary.contains("| Removed files | 1 |"),
+        "{}",
+        reverse.summary
+    );
+    assert!(
+        reverse.summary.contains("| Fixed findings | 1 |"),
+        "{}",
+        reverse.summary
+    );
+    let rv: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(ws.join(reverse.output("report-path").unwrap())).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(rv["summary"]["introduced"], 0);
+    assert_eq!(rv["summary"]["resolved"], 1);
+    assert_eq!(rv["comparison"]["new_findings"], 0);
+    assert_eq!(rv["comparison"]["fixed_findings"], 1);
+    assert_eq!(rv["comparison"]["added_files"], 0);
+    assert_eq!(rv["comparison"]["removed_files"], 1);
+    assert_eq!(
+        rv["comparison"]["removed_paths"],
+        serde_json::json!(["src/extra.ts"])
+    );
+}
+
+#[test]
+fn compare_mode_writes_sarif_and_accepts_archive_snapshots() {
+    if find_python().is_none() {
+        panic!("python3 or python is required to test the action");
+    }
+    let t = TempDir::new("action-compare-sarif");
+    let ws = t.join("repo");
+    let rt = t.join("runner");
+    std::fs::create_dir_all(&ws).unwrap();
+    std::fs::create_dir_all(&rt).unwrap();
+    prepare_compare_repo(&ws);
+
+    let r = run_action(
+        &ws,
+        &rt,
+        &[
+            ("INPUT_MODE", "compare"),
+            ("INPUT_PATH", "snapshots/current"),
+            ("INPUT_BASE_PATH", "snapshots/base"),
+            ("INPUT_FORMAT", "sarif"),
+        ],
+    );
+    assert_eq!(r.code(), 0, "{}", r.log());
+    assert_eq!(r.output("introduced-findings"), Some("1"));
+    assert_eq!(
+        r.output("report-path"),
+        Some(".vibelint-action/vibelint-report.sarif")
+    );
+    assert!(r.summary.contains("Mode: `compare`"), "{}", r.summary);
+    assert!(
+        r.summary
+            .contains("Report: `.vibelint-action/vibelint-report.sarif`"),
+        "{}",
+        r.summary
+    );
+    let report = ws.join(r.output("report-path").unwrap());
+    let sarif: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&report).unwrap()).unwrap();
+    assert!(sarif["$schema"].as_str().unwrap().contains("sarif-2.1.0"));
+    assert_eq!(sarif["version"], "2.1.0");
+    let run = &sarif["runs"][0];
+    assert_eq!(run["tool"]["driver"]["name"], "VibeLint");
+    assert_eq!(run["tool"]["driver"]["version"], env!("CARGO_PKG_VERSION"));
+    assert_eq!(run["automationDetails"]["id"], "vibelint/compare");
+    let results = run["results"].as_array().unwrap();
+    assert_eq!(results.len(), 2);
+    let states: std::collections::BTreeSet<&str> = results
+        .iter()
+        .filter_map(|r| r["baselineState"].as_str())
+        .collect();
+    let expected: std::collections::BTreeSet<&str> = ["new", "unchanged"].into_iter().collect();
+    assert_eq!(states, expected);
+    let new_result = results
+        .iter()
+        .find(|r| r["baselineState"] == "new")
+        .unwrap();
+    assert_eq!(new_result["ruleId"], "DEAD001");
+    assert_eq!(new_result["level"], "warning");
+    assert_eq!(
+        new_result["locations"][0]["physicalLocation"]["artifactLocation"]["uri"],
+        "src/extra.ts"
+    );
+    assert!(new_result["partialFingerprints"]["vibelint/v1"].is_string());
+    let raw_sarif = std::fs::read_to_string(&report).unwrap();
+    assert!(
+        !raw_sarif.contains("orphanValue"),
+        "SARIF must not embed source snippets"
+    );
+
+    // Archives are accepted for both snapshots without Git.
+    let snapshots = ws.join("snapshots");
+    let base_zip = snapshots.join("base.zip");
+    let current_zip = snapshots.join("current.zip");
+    zip_directory_named(&snapshots.join("base"), &base_zip, "snapshot");
+    zip_directory_named(&snapshots.join("current"), &current_zip, "snapshot");
+    let archived = run_action(
+        &ws,
+        &rt,
+        &[
+            ("INPUT_MODE", "compare"),
+            ("INPUT_PATH", "snapshots/current.zip"),
+            ("INPUT_BASE_PATH", "snapshots/base.zip"),
+            ("INPUT_FORMAT", "json"),
+            ("INPUT_FAIL_ON", "medium"),
+        ],
+    );
+    assert_eq!(archived.code(), 1, "{}", archived.log());
+    assert_eq!(archived.output("introduced-findings"), Some("1"));
+    assert_eq!(archived.output("total-findings"), Some("2"));
+    let v: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(ws.join(archived.output("report-path").unwrap())).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(v["mode"], "compare");
+    assert_eq!(v["base_revision"], "base.zip -> current.zip");
+    assert_eq!(v["summary"]["introduced"], 1);
+    assert_eq!(v["summary"]["existing"], 1);
+    assert_eq!(v["comparison"]["added_files"], 1);
+    assert_eq!(
+        v["comparison"]["added_paths"],
+        serde_json::json!(["src/extra.ts"])
+    );
+    assert_eq!(v["comparison"]["new_findings"], 1);
+    assert_eq!(v["comparison"]["remaining_findings"], 1);
+    assert!(!serde_json::to_string(&v)
+        .unwrap()
+        .contains("vibelint-archive-"));
+}
+
+#[test]
+fn compare_mode_requires_a_safe_base_path_inside_the_workspace() {
+    if find_python().is_none() {
+        panic!("python3 or python is required to test the action");
+    }
+    let t = TempDir::new("action-compare-paths");
+    let ws = t.join("repo");
+    let rt = t.join("runner");
+    std::fs::create_dir_all(&ws).unwrap();
+    std::fs::create_dir_all(&rt).unwrap();
+    prepare_compare_repo(&ws);
+    let outside = t.join("outside");
+    write_clean_project(&outside);
+
+    // Missing base-path is rejected before any analysis or report directory.
+    let missing = run_action(
+        &ws,
+        &rt,
+        &[
+            ("INPUT_MODE", "compare"),
+            ("INPUT_PATH", "snapshots/current"),
+        ],
+    );
+    assert_eq!(missing.code(), 2, "{}", missing.log());
+    assert!(
+        missing
+            .log()
+            .contains("base-path is required in compare mode"),
+        "{}",
+        missing.log()
+    );
+    assert!(missing.log().contains("::error::"), "{}", missing.log());
+    assert!(!ws.join(".vibelint-action").exists());
+
+    let invalid = [
+        ("../outside", "'..' is not allowed"),
+        ("snapshots/../../outside", "'..' is not allowed"),
+        ("/etc", "Pass a path relative to the repository root"),
+        ("C:/Windows", "Pass a path relative to the repository root"),
+        (
+            "\\\\server\\share",
+            "Pass a path relative to the repository root",
+        ),
+        ("does-not-exist", "does not exist in the repository"),
+        ("base\ncurrent", "control characters are not allowed"),
+    ];
+    for (raw, expected) in invalid {
+        let r = run_action(
+            &ws,
+            &rt,
+            &[
+                ("INPUT_MODE", "compare"),
+                ("INPUT_PATH", "snapshots/current"),
+                ("INPUT_BASE_PATH", raw),
+            ],
+        );
+        assert_eq!(
+            r.code(),
+            2,
+            "base-path {raw:?} must be rejected:\n{}",
+            r.log()
+        );
+        assert!(
+            r.log().contains(expected),
+            "base-path {raw:?} error:\n{}",
+            r.log()
+        );
+        assert!(
+            !ws.join(".vibelint-action").exists(),
+            "no run should happen for base-path {raw:?}"
+        );
+    }
+
+    // A symlink inside the repository that points outside is rejected too.
+    let link = ws.join("linked-base");
+    #[cfg(unix)]
+    let linked = std::os::unix::fs::symlink(&outside, &link).is_ok();
+    #[cfg(windows)]
+    let linked = std::os::windows::fs::symlink_dir(&outside, &link).is_ok();
+    #[cfg(not(any(unix, windows)))]
+    let linked = false;
+    if linked {
+        let r = run_action(
+            &ws,
+            &rt,
+            &[
+                ("INPUT_MODE", "compare"),
+                ("INPUT_PATH", "snapshots/current"),
+                ("INPUT_BASE_PATH", "linked-base"),
+            ],
+        );
+        assert_eq!(r.code(), 2, "{}", r.log());
+        assert!(
+            r.log()
+                .contains("resolves outside the repository workspace"),
+            "{}",
+            r.log()
+        );
+        assert!(!ws.join(".vibelint-action").exists());
+        let _ = std::fs::remove_dir(&link);
+    }
+
+    // A regular non-archive file is accepted by input validation and then
+    // rejected by VibeLint's snapshot loader with an explicit error.
+    let regular = run_action(
+        &ws,
+        &rt,
+        &[
+            ("INPUT_MODE", "compare"),
+            ("INPUT_PATH", "snapshots/current/package.json"),
+            ("INPUT_BASE_PATH", "snapshots/base"),
+        ],
+    );
+    assert_eq!(regular.code(), 2, "{}", regular.log());
+    assert_eq!(regular.output("analysis-status"), Some("error"));
+    assert_eq!(regular.output("report-path"), Some(""));
+
+    // base-path is ignored outside compare mode.
+    let ignored = run_action(
+        &ws,
+        &rt,
+        &[
+            ("INPUT_PATH", "snapshots/current"),
+            ("INPUT_MODE", "scan"),
+            ("INPUT_BASE_PATH", "../outside"),
+        ],
+    );
+    assert_eq!(ignored.code(), 0, "{}", ignored.log());
+    assert!(ws
+        .join("snapshots/current/.vibelint-action/vibelint-report.html")
+        .is_file());
 }
 
 // ---------------------------------------------------------------------------

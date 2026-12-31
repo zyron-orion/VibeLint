@@ -1,8 +1,12 @@
-# VibeLint Desktop 0.4.0
+# VibeLint Desktop 0.5.0
 
-The desktop launcher runs the same Rust engine and streaming pipeline as `vibelint scan`, with the same project settings, ignore rules, archive security, coverage reporting and offline HTML dashboard. Git comparisons, MCP, automation and extra export formats remain available from the CLI.
+The desktop launcher runs the same Rust engine and streaming pipeline as `vibelint scan`, with the same project settings, ignore rules, archive security, coverage reporting and offline HTML dashboard. Git comparisons, snapshot comparison without Git, release readiness, SARIF output, project bootstrap, MCP, automation and extra export formats remain available from the CLI.
 
-## What is new in 0.4.0
+## What is new in 0.5.0
+
+Version 0.5.0 keeps the desktop launcher, its CSP, archive handling and scan flow unchanged from 0.4.0. The bundled engine includes the readiness scanner fix (no duplicate secret findings on very long lines and content-based binary detection), so CLI and desktop scans use the same corrected code. SARIF output, time-boxed readiness exceptions and `vibelint init` are CLI and MCP features; see the [0.5.0 release notes](release-v0.5.0.md).
+
+## Desktop features introduced in 0.4.0
 
 - Enable **Compare with a previous version**, then choose a previous folder or archive. The main input represents the current version. History is opt-in and you can clear previously saved paths and scores from Recent analyses.
 - برای مقایسه، ابتدا نسخهٔ فعلی را انتخاب کنید. گزینهٔ «مقایسه با نسخهٔ قبلی» را بزنید و پوشه یا آرشیو قدیمی را مشخص کنید. ثبت مسیرها پیش‌فرض خاموش است. «پاک کردن سابقه» فایل گزارش را حذف نمی‌کند.

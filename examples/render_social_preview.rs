@@ -46,7 +46,7 @@ fn build_svg() -> String {
         62.0 + 12.0
     ));
     s.push_str(&text(146.0, 92.0, 34.0, 700, cream, sans, "VibeLint"));
-    s.push_str(&text(148.0, 114.0, 14.0, 400, muted, mono, "v0.4.0"));
+    s.push_str(&text(148.0, 114.0, 14.0, 400, muted, mono, "v0.5.0"));
     // Headline
     s.push_str(&text(
         72.0,

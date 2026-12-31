@@ -23,10 +23,13 @@ with sync_playwright() as playwright:
         page.click("#reset")
         page.wait_for_function('document.querySelector("tr.finding")')
         assert rows.count() == total
-        page.locator(".bar-row").first.click()
-        if name == "scan-polyglot":
+        if page.locator(".bar-row").count():
+            page.locator(".bar-row").first.click()
             assert 0 < rows.count() < total
-        page.click("#reset")
+            page.click("#reset")
+            assert rows.count() == total
+        else:
+            assert page.locator(".charts").count() == 0
         rows.first.click()
         assert page.locator(".detail").count() == 1
         page.get_by_role("button", name="فارسی").click()
@@ -37,8 +40,10 @@ with sync_playwright() as playwright:
         for width in (360, 390, 768, 1440):
             page.set_viewport_size(dict(width=width, height=900))
             assert page.evaluate("document.documentElement.scrollWidth") <= width
-        page.locator(".bar-row").first.click()
+        if page.locator(".bar-row").count():
+            page.locator(".bar-row").first.click()
         filtered = rows.count()
+        assert 0 < filtered <= total
         page.get_by_role("button", name="English").click()
         assert page.locator("html").get_attribute("dir") == "ltr"
         assert rows.count() == filtered

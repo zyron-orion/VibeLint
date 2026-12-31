@@ -4,7 +4,7 @@
 //! writes newline-delimited JSON-RPC to stdin and reads responses from stdout,
 //! checking stdout purity (every line must be a valid JSON-RPC message), the
 //! lifecycle (initialize, initialized, ping, tools/list, tools/call,
-//! cancellation, EOF shutdown), all four tools, pagination, the session cache,
+//! cancellation, EOF shutdown), all six tools, pagination, the session cache,
 //! root confinement and tool-level errors.
 
 mod common;
@@ -31,14 +31,20 @@ struct Mcp {
 
 impl Mcp {
     fn start(root: &Path) -> Mcp {
-        let mut child = Command::new(bin())
-            .args(["mcp", "--stdio", "--root"])
+        Mcp::start_with_env(root, &[])
+    }
+
+    fn start_with_env(root: &Path, env: &[(&str, &str)]) -> Mcp {
+        let mut cmd = Command::new(bin());
+        cmd.args(["mcp", "--stdio", "--root"])
             .arg(root)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
-            .expect("spawn vibelint mcp");
+            .stderr(Stdio::piped());
+        for (k, v) in env {
+            cmd.env(k, v);
+        }
+        let mut child = cmd.spawn().expect("spawn vibelint mcp");
         let stdin = child.stdin.take().unwrap();
         let stdout = child.stdout.take().unwrap();
         let stderr = child.stderr.take().unwrap();
@@ -280,7 +286,9 @@ fn handshake_ping_list_tools_and_clean_eof_shutdown() {
             "vibelint_scan",
             "vibelint_diff",
             "vibelint_explain_rule",
-            "vibelint_get_finding"
+            "vibelint_get_finding",
+            "vibelint_readiness",
+            "vibelint_compare"
         ]
     );
     for t in tools {
@@ -309,6 +317,27 @@ fn handshake_ping_list_tools_and_clean_eof_shutdown() {
     assert_eq!(
         tools[3]["inputSchema"]["required"],
         json!(["report_id", "finding_id"])
+    );
+    let readiness_props = tools[4]["inputSchema"]["properties"]
+        .as_object()
+        .expect("readiness properties");
+    for key in ["path", "advisory_db", "exceptions", "refresh"] {
+        assert!(
+            readiness_props.contains_key(key),
+            "readiness schema missing {key}"
+        );
+    }
+    assert!(tools[4]["inputSchema"].get("required").is_none());
+    assert!(tools[5]["inputSchema"]["properties"]["base"].is_object());
+    assert!(tools[5]["inputSchema"]["properties"]["current"].is_object());
+    assert!(tools[5]["inputSchema"]["properties"].get("path").is_none());
+    assert_eq!(
+        tools[5]["inputSchema"]["required"],
+        json!(["base", "current"])
+    );
+    assert_eq!(
+        tools[5]["inputSchema"]["properties"]["page_size"]["maximum"],
+        100
     );
 
     let (code, stderr) = m.shutdown();
@@ -1244,7 +1273,7 @@ fn stdout_stays_protocol_only_across_many_calls() {
         let _ = m.call_tool("vibelint_explain_rule", json!({"rule_id": rid}));
     }
     let list = m.request("tools/list", json!({}));
-    assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 4);
+    assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 6);
     m.ping();
     assert!(ids.iter().all(|i| i == &ids[0]));
     let (code, stderr) = m.shutdown();
@@ -1253,6 +1282,977 @@ fn stdout_stays_protocol_only_across_many_calls() {
     // read_message); nothing but protocol went to stdout.
     assert!(!m.stdout_log.is_empty());
     assert!(m.stdout_log.iter().all(|l| l.trim_start().starts_with('{')));
+}
+
+fn high_token() -> String {
+    "ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8".to_string()
+}
+
+fn readiness_fixture(root: &TempDir, prefix: &str) {
+    root.write(
+        &format!("{prefix}/README.md"),
+        "# Ready demo\n\nA small project used to test release readiness through MCP.\n",
+    );
+    root.write(
+        &format!("{prefix}/LICENSE"),
+        "MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software.\n",
+    );
+    root.write(&format!("{prefix}/.gitignore"), ".env\ntarget/\n");
+    root.write(
+        &format!("{prefix}/package.json"),
+        "{\"name\":\"ready-demo\",\"main\":\"src/main.ts\",\"dependencies\":{}}\n",
+    );
+    root.write(
+        &format!("{prefix}/src/main.ts"),
+        "import { compute } from \"./compute\";\nconsole.log(compute(2, 3));\n",
+    );
+    root.write(
+        &format!("{prefix}/src/compute.ts"),
+        "export function compute(a: number, b: number) {\n  const total = a * 3 + b;\n  return total > 10 ? total : total + 1;\n}\n",
+    );
+    root.write(
+        &format!("{prefix}/tests/compute.test.ts"),
+        "import { compute } from \"../src/compute\";\nconsole.log(compute(1, 2));\n",
+    );
+    root.write(
+        &format!("{prefix}/report.html"),
+        "<html><body>generated report</body></html>\n",
+    );
+    root.write(
+        &format!("{prefix}/.env"),
+        "API_KEY=abcdefghijklmnop123456\n",
+    );
+}
+
+fn assert_dir_empty(dir: &Path) {
+    let entries: Vec<String> = std::fs::read_dir(dir)
+        .unwrap_or_else(|e| panic!("read dir {}: {e}", dir.display()))
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    assert!(
+        entries.is_empty(),
+        "temporary archive workspaces were not cleaned up: {entries:?}"
+    );
+}
+
+fn list_files_under(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
+    for entry in std::fs::read_dir(dir).unwrap().flatten() {
+        let p = entry.path();
+        if p.is_dir() {
+            list_files_under(&p, out);
+        } else if p.is_file() {
+            out.push(p);
+        }
+    }
+}
+
+fn zip_folder_named(src: &Path, zip_path: &Path, wrapper: &str) {
+    let file = std::fs::File::create(zip_path).unwrap();
+    let mut zw = zip::ZipWriter::new(file);
+    let opts = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    let mut files = Vec::new();
+    list_files_under(src, &mut files);
+    files.sort();
+    for p in files {
+        let rel = p
+            .strip_prefix(src)
+            .unwrap()
+            .to_string_lossy()
+            .replace('\\', "/");
+        zw.start_file(format!("{wrapper}/{rel}"), opts).unwrap();
+        zw.write_all(&std::fs::read(&p).unwrap()).unwrap();
+    }
+    zw.finish().unwrap();
+}
+
+fn zip_entries(zip_path: &Path, wrapper: &str, entries: &[(&str, &str)]) {
+    let file = std::fs::File::create(zip_path).unwrap();
+    let mut zw = zip::ZipWriter::new(file);
+    let opts = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    for (name, body) in entries {
+        zw.start_file(format!("{wrapper}/{name}"), opts).unwrap();
+        zw.write_all(body.as_bytes()).unwrap();
+    }
+    zw.finish().unwrap();
+}
+
+#[test]
+fn readiness_tool_matches_cli_caches_waivers_and_never_leaks_secrets() {
+    let archive_tmp = TempDir::new("mcp-readiness-archives");
+    let root = TempDir::new("mcp-readiness");
+    readiness_fixture(&root, "project");
+    let token = high_token();
+    root.write(
+        "project/src/leak.ts",
+        &format!("export const token = \"{token}\";\n"),
+    );
+
+    let cli = run_in(
+        &root.path,
+        &["readiness", "project", "--format", "json"],
+        &[],
+    );
+    assert_eq!(code(&cli), 1, "stderr: {}", stderr(&cli));
+    let cli_j = json(&cli);
+
+    let temp_env = archive_tmp.path.to_str().unwrap().to_string();
+    let mut m = Mcp::start_with_env(&root.path, &[("VIBELINT_ARCHIVE_TEMP_DIR", &temp_env)]);
+    m.handshake();
+
+    let r1 = m.call_tool("vibelint_readiness", json!({"path": "project"}));
+    assert!(!is_error(&r1), "{}", text(&r1));
+    let s1 = structured(&r1).clone();
+    let report_id = s1["report_id"].as_str().unwrap().to_string();
+    assert!(
+        report_id.starts_with("RDY-") && report_id.len() == 20,
+        "{report_id}"
+    );
+    assert_eq!(s1["tool"], "vibelint_readiness");
+    assert_eq!(s1["root"], ".");
+    assert_eq!(s1["path"], "project");
+    assert_eq!(s1["target"], cli_j["target"]);
+    assert_eq!(s1["score"], cli_j["score"]);
+    assert_eq!(s1["status"], cli_j["status"]);
+    assert_eq!(s1["status"], "blocked");
+    assert_eq!(s1["checks"], cli_j["checks"]);
+    assert_eq!(s1["findings"], cli_j["findings"]);
+    assert_eq!(s1["health_score"], cli_j["health_score"]);
+    assert_eq!(
+        s1["coverage_gaps"].as_u64().unwrap(),
+        cli_j
+            .get("coverage_gaps")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0)
+    );
+    assert!(s1["advisory_database"].is_null());
+    assert!(s1["exceptions"].is_null());
+    assert_eq!(s1["cache"]["hit"], false);
+    assert_eq!(s1["cache"]["stored"], true);
+    assert_eq!(s1["cache"]["entries"], 1);
+    assert_eq!(s1["cache"]["max_entries"], 4);
+    assert_eq!(s1["cache"]["max_bytes"], 32 * 1024 * 1024);
+    assert!(!s1["cache"]["content_stamp"].as_str().unwrap().is_empty());
+    assert!(s1["notes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|n| n.as_str().unwrap().contains("untrusted")));
+    let t1 = text(&r1);
+    assert!(t1.contains("VibeLint readiness"), "{t1}");
+    assert!(t1.contains(&report_id), "{t1}");
+    assert!(t1.contains("untrusted data"), "{t1}");
+    assert!(!t1.contains(&token), "readiness text leaked the secret");
+    assert!(!serde_json::to_string(&s1).unwrap().contains(&token));
+
+    let r2 = m.call_tool("vibelint_readiness", json!({"path": "project"}));
+    let s2 = structured(&r2);
+    assert_eq!(s2["report_id"], report_id.as_str());
+    assert_eq!(s2["cache"]["hit"], true);
+    assert_eq!(s2["cache"]["entries"], 1);
+    assert_eq!(s2["findings"], s1["findings"]);
+    let refreshed = m.call_tool(
+        "vibelint_readiness",
+        json!({"path": "project", "refresh": true}),
+    );
+    let sr = structured(&refreshed);
+    assert_eq!(sr["cache"]["hit"], false);
+    assert_eq!(sr["report_id"], report_id.as_str());
+    assert_eq!(sr["cache"]["entries"], 1);
+
+    // Time-boxed exceptions waive the non-secret findings; the high-confidence
+    // secret stays active and the report remains blocked.
+    let findings = s1["findings"].as_array().unwrap();
+    let env_fp = findings.iter().find(|f| f["kind"] == "env").unwrap()["fingerprint"]
+        .as_str()
+        .unwrap();
+    let artifact_fp = findings.iter().find(|f| f["kind"] == "artifact").unwrap()["fingerprint"]
+        .as_str()
+        .unwrap();
+    let exceptions = json!({
+        "schema_version": "1.0",
+        "exceptions": [
+            {"fingerprint": env_fp, "reason": "mcp triage", "expires": "2099-12-31"},
+            {"fingerprint": artifact_fp, "reason": "mcp triage", "expires": "2099-12-31"}
+        ]
+    });
+    root.write(
+        "project/exceptions.json",
+        &(serde_json::to_string_pretty(&exceptions).unwrap() + "\n"),
+    );
+    let r3 = m.call_tool(
+        "vibelint_readiness",
+        json!({"path": "project", "exceptions": "project/exceptions.json"}),
+    );
+    assert!(!is_error(&r3), "{}", text(&r3));
+    let s3 = structured(&r3).clone();
+    assert_ne!(s3["report_id"], report_id.as_str());
+    assert_eq!(s3["cache"]["hit"], false);
+    assert_eq!(s3["status"], "blocked");
+    assert!(s3["score"].as_u64().unwrap() > s1["score"].as_u64().unwrap());
+    let ex = &s3["exceptions"];
+    assert_eq!(ex["total"], 2);
+    assert_eq!(ex["valid"], 2);
+    assert_eq!(ex["expired"], 0);
+    assert_eq!(ex["waived"], 2);
+    assert_eq!(ex["reactivated"], 0);
+    assert_eq!(ex["unmatched"], 0);
+    let waived_findings = s3["findings"].as_array().unwrap();
+    let secret = waived_findings
+        .iter()
+        .find(|f| f["kind"] == "secret")
+        .unwrap();
+    assert!(secret.get("status").is_none());
+    assert!(secret.get("exception").is_none());
+    for kind in ["env", "artifact"] {
+        let f = waived_findings.iter().find(|f| f["kind"] == kind).unwrap();
+        assert_eq!(f["status"], "waived", "{kind}");
+        assert_eq!(f["exception"]["reason"], "mcp triage");
+        assert_eq!(f["exception"]["expires"], "2099-12-31");
+        assert_eq!(f["exception"]["expired"], false);
+    }
+    let release_check = s3["checks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["id"] == "release_files")
+        .unwrap();
+    assert_eq!(release_check["status"], "pass");
+    let t3 = text(&r3);
+    assert!(t3.contains("mcp triage"), "{t3}");
+    assert!(
+        !t3.contains(&token),
+        "waived readiness text leaked the secret"
+    );
+    assert!(!serde_json::to_string(&s3).unwrap().contains(&token));
+
+    let r4 = m.call_tool(
+        "vibelint_readiness",
+        json!({"path": "project", "exceptions": "project/exceptions.json"}),
+    );
+    assert_eq!(structured(&r4)["cache"]["hit"], true);
+    assert_eq!(structured(&r4)["report_id"], s3["report_id"]);
+
+    // Invalid advisory and exception inputs are tool errors with sanitized paths.
+    root.write("bad-exceptions.json", "{not json");
+    let folder_name = root
+        .path
+        .file_name()
+        .unwrap()
+        .to_string_lossy()
+        .into_owned();
+    let e = m.call_tool(
+        "vibelint_readiness",
+        json!({"path": "project", "exceptions": "bad-exceptions.json"}),
+    );
+    let msg = assert_tool_error(&e, "invalid-exceptions");
+    assert!(msg.contains("invalid exception file"), "{msg}");
+    assert!(!msg.contains(&folder_name), "root path leaked: {msg}");
+    assert!(
+        !e["structuredContent"]["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains(&folder_name),
+        "root path leaked into structured error"
+    );
+    let e = m.call_tool(
+        "vibelint_readiness",
+        json!({"path": "project", "exceptions": "project"}),
+    );
+    assert_tool_error(&e, "invalid-arguments");
+    let e = m.call_tool(
+        "vibelint_readiness",
+        json!({"path": "project", "exceptions": "../outside.json"}),
+    );
+    assert_tool_error(&e, "path-outside-root");
+    let e = m.call_tool(
+        "vibelint_readiness",
+        json!({"path": "project", "exceptions": "missing.json"}),
+    );
+    assert_tool_error(&e, "path-not-found");
+    let e = m.call_tool(
+        "vibelint_readiness",
+        json!({"path": "project", "advisory_db": "project"}),
+    );
+    assert_tool_error(&e, "invalid-arguments");
+    root.write("bad-advisory.json", "[]\n");
+    let e = m.call_tool(
+        "vibelint_readiness",
+        json!({"path": "project", "advisory_db": "bad-advisory.json"}),
+    );
+    let msg = assert_tool_error(&e, "readiness-error");
+    assert!(
+        msg.contains("advisory database must be a JSON object"),
+        "{msg}"
+    );
+    assert!(!msg.contains(&folder_name), "root path leaked: {msg}");
+    root.write("broken-advisory.json", "{not json");
+    let e = m.call_tool(
+        "vibelint_readiness",
+        json!({"path": "project", "advisory_db": "broken-advisory.json"}),
+    );
+    let msg = assert_tool_error(&e, "readiness-error");
+    assert!(msg.contains("invalid JSON"), "{msg}");
+    assert!(!msg.contains(&folder_name), "root path leaked: {msg}");
+
+    root.write("advisories.json", "{\"advisories\":[]}\n");
+    let rad = m.call_tool(
+        "vibelint_readiness",
+        json!({
+            "path": "project",
+            "advisory_db": "advisories.json",
+            "exceptions": "project/exceptions.json"
+        }),
+    );
+    assert!(!is_error(&rad), "{}", text(&rad));
+    let sad = structured(&rad);
+    assert_eq!(sad["advisory_database"], "advisories.json");
+    let vuln_check = sad["checks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["id"] == "vulnerabilities")
+        .unwrap();
+    assert_eq!(vuln_check["status"], "pass");
+
+    // Target confinement and argument validation.
+    for (args, expect) in [
+        (json!({"path": "../outside"}), "path-outside-root"),
+        (json!({"path": "missing"}), "path-not-found"),
+        (json!({"path": ".git"}), "path-outside-root"),
+        (json!({"path": "project/README.md"}), "invalid-arguments"),
+        (json!({"path": 5}), "invalid-arguments"),
+        (json!({"refresh": "yes"}), "invalid-arguments"),
+        (
+            json!({"path": "project", "unknown": true}),
+            "invalid-arguments",
+        ),
+    ] {
+        let e = m.call_tool("vibelint_readiness", args);
+        assert_tool_error(&e, expect);
+    }
+    assert_dir_empty(&archive_tmp.path);
+    m.ping();
+    let (code, stderr) = m.shutdown();
+    assert_eq!(code, Some(0), "stderr: {stderr}");
+}
+
+#[test]
+fn readiness_tool_handles_archives_and_cleans_temporary_workspaces() {
+    let archive_tmp = TempDir::new("mcp-readiness-arch-tmp");
+    let root = TempDir::new("mcp-readiness-arch");
+    let zip_path = root.join("bundle.zip");
+    zip_entries(
+        &zip_path,
+        "bundle",
+        &[
+            (
+                "README.md",
+                "# Ready demo\n\nA small project used to test release readiness through MCP.\n",
+            ),
+            (
+                "LICENSE",
+                "MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software.\n",
+            ),
+            (".gitignore", ".env\ntarget/\n"),
+            (
+                "package.json",
+                "{\"name\":\"ready-demo\",\"main\":\"src/main.ts\",\"dependencies\":{}}\n",
+            ),
+            (
+                "src/main.ts",
+                "import { compute } from \"./compute\";\nconsole.log(compute(2, 3));\n",
+            ),
+            (
+                "src/compute.ts",
+                "export function compute(a: number, b: number) {\n  const total = a * 3 + b;\n  return total > 10 ? total : total + 1;\n}\n",
+            ),
+            (
+                "tests/compute.test.ts",
+                "import { compute } from \"../src/compute\";\nconsole.log(compute(1, 2));\n",
+            ),
+            (
+                "report.html",
+                "<html><body>generated report</body></html>\n",
+            ),
+        ],
+    );
+
+    let cli = run_in(
+        &root.path,
+        &["readiness", "bundle.zip", "--format", "json"],
+        &[],
+    );
+    assert_ne!(code(&cli), 2, "stderr: {}", stderr(&cli));
+    let cli_j = json(&cli);
+
+    let temp_env = archive_tmp.path.to_str().unwrap().to_string();
+    let mut m = Mcp::start_with_env(&root.path, &[("VIBELINT_ARCHIVE_TEMP_DIR", &temp_env)]);
+    m.handshake();
+    let r1 = m.call_tool("vibelint_readiness", json!({"path": "bundle.zip"}));
+    assert!(!is_error(&r1), "{}", text(&r1));
+    let s1 = structured(&r1).clone();
+    let report_id = s1["report_id"].as_str().unwrap().to_string();
+    assert!(report_id.starts_with("RDY-"));
+    assert_eq!(s1["path"], "bundle.zip");
+    assert_eq!(s1["target"], "bundle.zip");
+    assert_eq!(s1["score"], cli_j["score"]);
+    assert_eq!(s1["status"], cli_j["status"]);
+    assert_eq!(s1["checks"], cli_j["checks"]);
+    assert_eq!(s1["findings"], cli_j["findings"]);
+    assert!(s1["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|f| f["kind"] == "artifact" && f["path"] == "report.html"));
+    let raw_json = serde_json::to_string(&s1).unwrap();
+    assert!(!raw_json.contains("vibelint-archive-"), "{raw_json}");
+    assert!(!text(&r1).contains("vibelint-archive-"));
+    assert_dir_empty(&archive_tmp.path);
+
+    // Cache hit still extracts for the content stamp and must clean up again.
+    let r2 = m.call_tool("vibelint_readiness", json!({"path": "bundle.zip"}));
+    assert_eq!(structured(&r2)["report_id"], report_id.as_str());
+    assert_eq!(structured(&r2)["cache"]["hit"], true);
+    assert_dir_empty(&archive_tmp.path);
+
+    // A broken archive is rejected without leaving a workspace behind.
+    root.write_bytes("broken.zip", b"PK\x03\x04not a real archive payload");
+    let e = m.call_tool("vibelint_readiness", json!({"path": "broken.zip"}));
+    assert!(is_error(&e), "{}", text(&e));
+    assert_dir_empty(&archive_tmp.path);
+    m.ping();
+    let (code, stderr) = m.shutdown();
+    assert_eq!(code, Some(0), "stderr: {stderr}");
+}
+
+#[test]
+fn readiness_cache_is_bounded_and_separate_from_code_reports() {
+    let root = TempDir::new("mcp-readiness-cache");
+    for i in 1..=5 {
+        root.write(&format!("r{i}/a.py"), "def run():\n    return 1\n");
+    }
+    let mut m = Mcp::start(&root.path);
+    m.handshake();
+
+    let scan1 = m.call_tool("vibelint_scan", json!({"path": "r1"}));
+    assert!(!is_error(&scan1), "{}", text(&scan1));
+    let scan_id = structured(&scan1)["report_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert_eq!(structured(&scan1)["cache"]["entries"], 1);
+
+    let mut ids = Vec::new();
+    for i in 1..=5 {
+        let r = m.call_tool("vibelint_readiness", json!({"path": format!("r{i}")}));
+        assert!(!is_error(&r), "{}", text(&r));
+        let s = structured(&r);
+        let id = s["report_id"].as_str().unwrap().to_string();
+        assert!(id.starts_with("RDY-"), "{id}");
+        assert_eq!(s["root"], ".");
+        assert_eq!(s["path"], format!("r{i}"));
+        assert_eq!(s["cache"]["hit"], false);
+        assert_eq!(s["cache"]["entries"], i.min(4));
+        assert_eq!(s["cache"]["max_entries"], 4);
+        assert_eq!(s["cache"]["max_bytes"], 32 * 1024 * 1024);
+        ids.push(id);
+    }
+
+    // The oldest readiness entry was evicted; a recomputation returns the same
+    // report_id and keeps the cache at its four-entry cap.
+    let again1 = m.call_tool("vibelint_readiness", json!({"path": "r1"}));
+    let s1 = structured(&again1);
+    assert_eq!(s1["cache"]["hit"], false);
+    assert_eq!(s1["report_id"], ids[0].as_str());
+    assert_eq!(s1["cache"]["entries"], 4);
+
+    // A more recent entry is still cached; refresh re-runs without a new ID.
+    let again5 = m.call_tool("vibelint_readiness", json!({"path": "r5"}));
+    assert_eq!(structured(&again5)["cache"]["hit"], true);
+    assert_eq!(structured(&again5)["report_id"], ids[4].as_str());
+    let refresh5 = m.call_tool("vibelint_readiness", json!({"path": "r5", "refresh": true}));
+    let sr5 = structured(&refresh5);
+    assert_eq!(sr5["cache"]["hit"], false);
+    assert_eq!(sr5["report_id"], ids[4].as_str());
+    assert_eq!(sr5["cache"]["entries"], 4);
+
+    // Readiness entries never touch the code-report cache.
+    let scan2 = m.call_tool("vibelint_scan", json!({"path": "r1"}));
+    let ss2 = structured(&scan2);
+    assert_eq!(ss2["report_id"], scan_id.as_str());
+    assert_eq!(ss2["cache"]["hit"], true);
+    assert_eq!(ss2["cache"]["entries"], 1);
+    assert_eq!(ss2["cache"]["max_entries"], 4);
+    assert_eq!(ss2["cache"]["max_bytes"], 32 * 1024 * 1024);
+
+    let e = m.call_tool("vibelint_readiness", json!({"path": "nope"}));
+    assert_tool_error(&e, "path-not-found");
+    let after_error = m.call_tool("vibelint_readiness", json!({"path": "r5"}));
+    assert_eq!(structured(&after_error)["cache"]["hit"], true);
+    m.ping();
+    let (code, stderr) = m.shutdown();
+    assert_eq!(code, Some(0), "stderr: {stderr}");
+}
+
+fn complex_fn(name: &str) -> String {
+    let mut s =
+        format!("export function {name}(x: number, y: number) {{\n  let total = x * 3 + y;\n");
+    for i in 1..=11 {
+        s.push_str(&format!("  if (total > {i}) {{ total += {i}; }}\n"));
+    }
+    s.push_str("  return total;\n}\n");
+    s
+}
+
+fn write_compare_snapshot(root: &TempDir, dir: &str, current: bool) {
+    root.write(
+        &format!("{dir}/package.json"),
+        "{\"name\":\"compare-mcp\",\"main\":\"src/main.ts\"}\n",
+    );
+    root.write(
+        &format!("{dir}/vibelint.toml"),
+        "entries = [\"src/main.ts\"]\n",
+    );
+    let main_ts = if current {
+        "import { workA } from \"./complex\";\nconsole.log(workA(2, 3));\n"
+    } else {
+        "import { workA, workB } from \"./complex\";\nconsole.log(workA(2, 3), workB(2, 3));\n"
+    };
+    root.write(&format!("{dir}/src/main.ts"), main_ts);
+    let complex = if current {
+        complex_fn("workA")
+    } else {
+        format!("{}{}", complex_fn("workA"), complex_fn("workB"))
+    };
+    root.write(&format!("{dir}/src/complex.ts"), &complex);
+    if current {
+        root.write(
+            &format!("{dir}/src/extra.ts"),
+            "export function extraUnused() { return 9; }\n",
+        );
+    } else {
+        root.write(
+            &format!("{dir}/src/removed.ts"),
+            "export const removed = 1;\n",
+        );
+    }
+}
+
+#[test]
+fn compare_tool_matches_cli_caches_filters_and_serves_get_finding() {
+    let root = TempDir::new("mcp-compare");
+    write_compare_snapshot(&root, "before", false);
+    write_compare_snapshot(&root, "after", true);
+    copy_dir(&root.path.join("after"), &root.path.join("after-bad"));
+    root.write("after-bad/vibelint.toml", "not_a_key = 1\n");
+
+    let cli = run_in(
+        &root.path,
+        &[
+            "compare",
+            "before",
+            "after",
+            "--format",
+            "json",
+            "--no-cache",
+        ],
+        &[],
+    );
+    assert_eq!(code(&cli), 0, "stderr: {}", stderr(&cli));
+    let cli_j = json(&cli);
+    let cli_findings = cli_j["findings"].as_array().unwrap();
+    assert!(cli_findings.len() >= 4, "{}", pretty(&cli_j["summary"]));
+    assert!(cli_j["summary"]["introduced"].as_u64().unwrap() >= 1);
+    assert!(cli_j["summary"]["resolved"].as_u64().unwrap() >= 1);
+    assert!(cli_j["summary"]["existing"].as_u64().unwrap() >= 1);
+
+    let mut m = Mcp::start(&root.path);
+    m.handshake();
+    let r1 = m.call_tool(
+        "vibelint_compare",
+        json!({"base": "before", "current": "after", "page_size": 100}),
+    );
+    assert!(!is_error(&r1), "{}", text(&r1));
+    let s1 = structured(&r1).clone();
+    let report_id = s1["report_id"].as_str().unwrap().to_string();
+    assert!(
+        report_id.starts_with("RPT-") && report_id.len() == 20,
+        "{report_id}"
+    );
+    assert_eq!(s1["tool"], "vibelint_compare");
+    assert_eq!(s1["mode"], "compare");
+    assert_eq!(s1["root"], ".");
+    assert_eq!(s1["path"], "before -> after");
+    assert_eq!(s1["findings"], cli_j["findings"]);
+    assert_eq!(s1["summary"], cli_j["summary"]);
+    assert_eq!(s1["comparison"], cli_j["comparison"]);
+    assert_eq!(s1["totals"]["findings_in_report"], cli_findings.len());
+    assert_eq!(s1["totals"]["matched"], cli_findings.len());
+    assert_eq!(s1["totals"]["returned"], cli_findings.len());
+    assert_eq!(s1["page"], 1);
+    assert_eq!(s1["page_size"], 100);
+    assert_eq!(s1["next_page"], Value::Null);
+    assert_eq!(s1["truncated"], false);
+    assert_eq!(s1["cache"]["hit"], false);
+    assert_eq!(s1["cache"]["stored"], true);
+    assert_eq!(s1["cache"]["entries"], 1);
+    assert_eq!(s1["cache"]["max_entries"], 4);
+    assert_eq!(s1["cache"]["max_bytes"], 32 * 1024 * 1024);
+    let cmp = &s1["comparison"];
+    assert!(cmp["new_findings"].as_u64().unwrap() >= 1);
+    assert!(cmp["fixed_findings"].as_u64().unwrap() >= 1);
+    assert!(cmp["remaining_findings"].as_u64().unwrap() >= 1);
+    assert_eq!(cmp["added_files"], 1);
+    assert_eq!(cmp["removed_files"], 1);
+    assert!(cmp["changed_files"].as_u64().unwrap() >= 1);
+    assert_eq!(cmp["added_paths"], json!(["src/extra.ts"]));
+    assert_eq!(cmp["removed_paths"], json!(["src/removed.ts"]));
+    assert!(pretty(&cmp["changed_paths"]).contains("src/complex.ts"));
+    let statuses: std::collections::BTreeSet<&str> = cli_findings
+        .iter()
+        .filter_map(|f| f["status"].as_str())
+        .collect();
+    for status in ["introduced", "existing", "resolved"] {
+        assert!(statuses.contains(status), "missing {status}: {statuses:?}");
+    }
+    let t1 = text(&r1);
+    assert!(t1.contains("VibeLint compare"), "{t1}");
+    assert!(t1.contains(&report_id), "{t1}");
+    assert!(t1.contains("before -> after"), "{t1}");
+    assert!(t1.contains("untrusted data"), "{t1}");
+    assert!(s1["notes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|n| n.as_str().unwrap().contains("untrusted")));
+
+    // Same arguments hit the cache and keep the same report_id.
+    let r2 = m.call_tool(
+        "vibelint_compare",
+        json!({"base": "before", "current": "after", "page_size": 100}),
+    );
+    let s2 = structured(&r2);
+    assert_eq!(s2["report_id"], report_id.as_str());
+    assert_eq!(s2["cache"]["hit"], true);
+    assert_eq!(s2["findings"], s1["findings"]);
+
+    // Pagination applies to the cached report without changing its ID.
+    let total = cli_findings.len();
+    let pages = total.div_ceil(2);
+    let p1 = m.call_tool(
+        "vibelint_compare",
+        json!({"base": "before", "current": "after", "page": 1, "page_size": 2}),
+    );
+    let sp1 = structured(&p1);
+    assert_eq!(sp1["report_id"], report_id.as_str());
+    assert_eq!(sp1["cache"]["hit"], true);
+    assert_eq!(sp1["findings"], json!(cli_findings[..2].to_vec()));
+    assert_eq!(sp1["pages"], pages);
+    assert_eq!(sp1["next_page"], 2);
+    assert_eq!(sp1["prev_page"], Value::Null);
+    assert_eq!(sp1["truncated"], true);
+    let p2 = m.call_tool(
+        "vibelint_compare",
+        json!({"base": "before", "current": "after", "page": 2, "page_size": 2}),
+    );
+    let sp2 = structured(&p2);
+    assert_eq!(sp2["report_id"], report_id.as_str());
+    assert_eq!(sp2["findings"], json!(cli_findings[2..4].to_vec()));
+    assert_eq!(sp2["next_page"], 3);
+    assert_eq!(sp2["prev_page"], 1);
+
+    // Filters are applied after the cached report is selected.
+    let intro = m.call_tool(
+        "vibelint_compare",
+        json!({
+            "base": "before",
+            "current": "after",
+            "status": ["introduced"],
+            "page_size": 100
+        }),
+    );
+    let si = structured(&intro);
+    assert_eq!(si["report_id"], report_id.as_str());
+    assert_eq!(si["cache"]["hit"], true);
+    assert_eq!(
+        si["findings"].as_array().unwrap().len() as u64,
+        s1["summary"]["introduced"].as_u64().unwrap()
+    );
+    assert!(si["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|f| f["status"] == "introduced"));
+    let dead = m.call_tool(
+        "vibelint_compare",
+        json!({
+            "base": "before",
+            "current": "after",
+            "category": ["dead"],
+            "page_size": 100
+        }),
+    );
+    let sd = structured(&dead);
+    assert_eq!(sd["report_id"], report_id.as_str());
+    assert!(!sd["findings"].as_array().unwrap().is_empty());
+    assert!(sd["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|f| f["category"] == "dead"));
+    assert!(sd["notes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|n| n.as_str().unwrap().contains("Filters are applied")));
+
+    // get_finding resolves findings from compare reports in the shared cache.
+    let introduced = cli_findings
+        .iter()
+        .find(|f| f["status"] == "introduced")
+        .unwrap();
+    let introduced_id = introduced["id"].as_str().unwrap();
+    let gf = m.call_tool(
+        "vibelint_get_finding",
+        json!({"report_id": report_id, "finding_id": introduced_id}),
+    );
+    assert!(!is_error(&gf), "{}", text(&gf));
+    let gs = structured(&gf);
+    assert_eq!(gs["report_id"], report_id.as_str());
+    assert_eq!(gs["finding_id"], introduced_id);
+    assert_eq!(gs["mode"], "compare");
+    assert_eq!(gs["finding"], *introduced);
+    assert_eq!(gs["rule"]["rule_id"], introduced["rule_id"]);
+
+    // only changes the report (and therefore its report_id); refresh re-runs.
+    let only = m.call_tool(
+        "vibelint_compare",
+        json!({
+            "base": "before",
+            "current": "after",
+            "only": ["dead"],
+            "page_size": 100
+        }),
+    );
+    let so = structured(&only);
+    assert_eq!(so["cache"]["hit"], false);
+    assert_ne!(so["report_id"], report_id.as_str());
+    assert!(!so["findings"].as_array().unwrap().is_empty());
+    assert!(so["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|f| f["category"] == "dead"));
+    let refresh = m.call_tool(
+        "vibelint_compare",
+        json!({
+            "base": "before",
+            "current": "after",
+            "page_size": 100,
+            "refresh": true
+        }),
+    );
+    let sr = structured(&refresh);
+    assert_eq!(sr["report_id"], report_id.as_str());
+    assert_eq!(sr["cache"]["hit"], false);
+
+    // Any content change invalidates the cached comparison.
+    root.write(
+        "after/src/extra.ts",
+        "export function extraUnused() {\n  return 10;\n}\n",
+    );
+    let changed = m.call_tool(
+        "vibelint_compare",
+        json!({"base": "before", "current": "after", "page_size": 100}),
+    );
+    let sc = structured(&changed);
+    assert!(!is_error(&changed), "{}", text(&changed));
+    assert_eq!(sc["cache"]["hit"], false);
+    assert_ne!(sc["report_id"], report_id.as_str());
+    assert!(sc["summary"]["introduced"].as_u64().unwrap() >= 1);
+
+    // Required arguments, types, confinement, invalid config and unknown keys.
+    let invalid_cases: Vec<(Value, &str)> = vec![
+        (json!({"current": "after"}), "invalid-arguments"),
+        (json!({"base": "before"}), "invalid-arguments"),
+        (json!({}), "invalid-arguments"),
+        (json!({"base": 5, "current": "after"}), "invalid-arguments"),
+        (json!({"base": "before", "current": 5}), "invalid-arguments"),
+        (json!({"base": "", "current": "after"}), "invalid-arguments"),
+        (
+            json!({"base": "before", "current": "after", "path": "."}),
+            "invalid-arguments",
+        ),
+        (
+            json!({"base": "before", "current": "after", "page": 0}),
+            "invalid-arguments",
+        ),
+        (
+            json!({"base": "before", "current": "after", "page_size": 101}),
+            "invalid-arguments",
+        ),
+        (
+            json!({"base": "before", "current": "after", "status": ["nope"]}),
+            "invalid-arguments",
+        ),
+        (
+            json!({"base": "../outside", "current": "after"}),
+            "path-outside-root",
+        ),
+        (
+            json!({"base": "before", "current": "../outside"}),
+            "path-outside-root",
+        ),
+        (
+            json!({"base": ".git", "current": "after"}),
+            "path-outside-root",
+        ),
+        (
+            json!({"base": "before/package.json", "current": "after"}),
+            "invalid-arguments",
+        ),
+        (
+            json!({"base": "before", "current": "before/package.json"}),
+            "invalid-arguments",
+        ),
+        (
+            json!({"base": "before", "current": "missing"}),
+            "path-not-found",
+        ),
+        (
+            json!({"base": "before", "current": "after-bad"}),
+            "invalid-config",
+        ),
+    ];
+    for (args, expect) in invalid_cases {
+        let e = m.call_tool("vibelint_compare", args.clone());
+        assert_tool_error(&e, expect);
+    }
+    m.ping();
+    let (code, stderr) = m.shutdown();
+    assert_eq!(code, Some(0), "stderr: {stderr}");
+}
+
+#[test]
+fn compare_tool_handles_archives_and_cleans_workspaces_on_success_and_error() {
+    let archive_tmp = TempDir::new("mcp-compare-arch-tmp");
+    let root = TempDir::new("mcp-compare-arch");
+    write_compare_snapshot(&root, "before", false);
+    write_compare_snapshot(&root, "after", true);
+    let base_zip = root.path.join("before.zip");
+    let current_zip = root.path.join("after.zip");
+    zip_folder_named(&root.path.join("before"), &base_zip, "Snapshot");
+    zip_folder_named(&root.path.join("after"), &current_zip, "Snapshot");
+    root.write_bytes("bad.rar", b"Rar!\x1a\x07\x00padding");
+    root.write_bytes("broken.zip", b"PK\x03\x04not a real archive payload");
+
+    let temp_env = archive_tmp.path.to_str().unwrap().to_string();
+    let mut m = Mcp::start_with_env(&root.path, &[("VIBELINT_ARCHIVE_TEMP_DIR", &temp_env)]);
+    m.handshake();
+
+    let folder = m.call_tool(
+        "vibelint_compare",
+        json!({"base": "before", "current": "after", "page_size": 100}),
+    );
+    assert!(!is_error(&folder), "{}", text(&folder));
+    let f = structured(&folder).clone();
+    assert_dir_empty(&archive_tmp.path);
+
+    let zipped = m.call_tool(
+        "vibelint_compare",
+        json!({"base": "before.zip", "current": "after.zip", "page_size": 100}),
+    );
+    assert!(!is_error(&zipped), "{}", text(&zipped));
+    let z = structured(&zipped).clone();
+    let z_id = z["report_id"].as_str().unwrap().to_string();
+    assert_eq!(z["path"], "before.zip -> after.zip");
+    assert_eq!(z["findings"], f["findings"]);
+    assert_eq!(z["summary"], f["summary"]);
+    assert_eq!(
+        z["comparison"]["new_findings"],
+        f["comparison"]["new_findings"]
+    );
+    assert_eq!(
+        z["comparison"]["fixed_findings"],
+        f["comparison"]["fixed_findings"]
+    );
+    assert_eq!(
+        z["comparison"]["remaining_findings"],
+        f["comparison"]["remaining_findings"]
+    );
+    assert_eq!(
+        z["comparison"]["added_files"],
+        f["comparison"]["added_files"]
+    );
+    assert_eq!(
+        z["comparison"]["removed_files"],
+        f["comparison"]["removed_files"]
+    );
+    assert_eq!(
+        z["comparison"]["changed_files"],
+        f["comparison"]["changed_files"]
+    );
+    assert_eq!(
+        z["comparison"]["added_paths"],
+        f["comparison"]["added_paths"]
+    );
+    assert_eq!(
+        z["comparison"]["removed_paths"],
+        f["comparison"]["removed_paths"]
+    );
+    assert_eq!(
+        z["comparison"]["changed_paths"],
+        f["comparison"]["changed_paths"]
+    );
+    assert_eq!(z["comparison"]["base_label"], "before.zip");
+    assert_eq!(z["comparison"]["current_label"], "after.zip");
+    let raw = serde_json::to_string(&z).unwrap();
+    assert!(!raw.contains("vibelint-archive-"), "{raw}");
+    assert!(!text(&zipped).contains("vibelint-archive-"));
+    assert_dir_empty(&archive_tmp.path);
+
+    // Cache hit still extracts both sides for the content stamp, then cleans up.
+    let zipped2 = m.call_tool(
+        "vibelint_compare",
+        json!({"base": "before.zip", "current": "after.zip", "page_size": 100}),
+    );
+    assert_eq!(structured(&zipped2)["report_id"], z_id.as_str());
+    assert_eq!(structured(&zipped2)["cache"]["hit"], true);
+    assert_dir_empty(&archive_tmp.path);
+
+    // If the second archive fails after the first was extracted, the first
+    // workspace is still removed.
+    let bad = m.call_tool(
+        "vibelint_compare",
+        json!({"base": "before.zip", "current": "bad.rar"}),
+    );
+    assert_tool_error(&bad, "unsupported-archive");
+    assert_dir_empty(&archive_tmp.path);
+    let broken = m.call_tool(
+        "vibelint_compare",
+        json!({"base": "before.zip", "current": "broken.zip"}),
+    );
+    let e = m.call_tool(
+        "vibelint_compare",
+        json!({"base": "broken.zip", "current": "after.zip"}),
+    );
+    assert!(is_error(&broken), "{}", text(&broken));
+    assert!(is_error(&e), "{}", text(&e));
+    assert_dir_empty(&archive_tmp.path);
+
+    // An archive cannot be mixed with a regular non-archive file.
+    let file_mix = m.call_tool(
+        "vibelint_compare",
+        json!({"base": "before.zip", "current": "before/package.json"}),
+    );
+    assert_tool_error(&file_mix, "invalid-arguments");
+    assert_dir_empty(&archive_tmp.path);
+
+    m.ping();
+    let (code, stderr) = m.shutdown();
+    assert_eq!(code, Some(0), "stderr: {stderr}");
 }
 
 #[test]

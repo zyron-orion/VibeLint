@@ -308,19 +308,19 @@
   const installData = {
     en: {
       windows: {
-        command: "irm https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.ps1 | iex",
-        note: "Works in Windows PowerShell 5.1 and PowerShell 7. Detects x64 (ARM64 is experimental), verifies SHA-256, installs to %LOCALAPPDATA%\\Programs\\VibeLint and prints the PATH line. Prefer to inspect first? Download install.ps1, read it, then run it with -Version v0.4.0.",
+        command: "irm https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.5.0/install.ps1 | iex",
+        note: "Works in Windows PowerShell 5.1 and PowerShell 7. Detects x64 (ARM64 is experimental), verifies SHA-256, installs to %LOCALAPPDATA%\\Programs\\VibeLint and prints the PATH line. Prefer to inspect first? Download install.ps1, read it, then run it with -Version v0.5.0.",
       },
       linux: {
-        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.sh | sh",
+        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.5.0/install.sh | sh",
         note: "Detects Linux x86_64 and arm64, verifies SHA-256, installs to ~/.local/bin and never uses sudo. Choose another directory with sh -s -- --dir DIR, or inspect the script before running it.",
       },
       macos: {
-        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.sh | sh",
+        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.5.0/install.sh | sh",
         note: "Detects Apple Silicon (ARM64) and Intel (x86_64), verifies SHA-256 and installs to ~/.local/bin without touching your shell configuration.",
       },
       cargo: {
-        command: "cargo install --git https://github.com/zyron-orion/VibeLint --rev a72ecfc7f12298160fe2577df0de8941d09ed116 --locked",
+        command: "cargo install --git https://github.com/zyron-orion/VibeLint --tag v0.5.0 --locked",
         note: "Needs stable Rust 1.97 or newer and a C compiler for the bundled grammars. Building a local checkout instead: cargo install --path . --locked",
       },
       manual: {
@@ -330,19 +330,19 @@
     },
     fa: {
       windows: {
-        command: "irm https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.ps1 | iex",
-        note: "در Windows PowerShell 5.1 و PowerShell 7 کار می‌کند. معماری x64 را تشخیص می‌دهد (ARM64 آزمایشی است)، هش SHA-256 را بررسی می‌کند، در %LOCALAPPDATA%\\Programs\\VibeLint نصب می‌کند و خط PATH را چاپ می‌کند. می‌خواهید اول ببینید؟ فایل install.ps1 را دانلود و مطالعه کنید و با ‎-Version v0.4.0 اجرا کنید.",
+        command: "irm https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.5.0/install.ps1 | iex",
+        note: "در Windows PowerShell 5.1 و PowerShell 7 کار می‌کند. معماری x64 را تشخیص می‌دهد (ARM64 آزمایشی است)، هش SHA-256 را بررسی می‌کند، در %LOCALAPPDATA%\\Programs\\VibeLint نصب می‌کند و خط PATH را چاپ می‌کند. می‌خواهید اول ببینید؟ فایل install.ps1 را دانلود و مطالعه کنید و با ‎-Version v0.5.0 اجرا کنید.",
       },
       linux: {
-        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.sh | sh",
+        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.5.0/install.sh | sh",
         note: "لینوکس x86_64 و arm64 را تشخیص می‌دهد، هش SHA-256 را بررسی می‌کند، در ~/.local/bin نصب می‌کند و هیچ‌وقت sudo نمی‌خواهد. با sh -s -- --dir DIR پوشهٔ دیگری بدهید یا اول اسکریپت را بررسی کنید.",
       },
       macos: {
-        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.4.0/install.sh | sh",
+        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.5.0/install.sh | sh",
         note: "اپل سیلیکون (ARM64) و اینتل (x86_64) را تشخیص می‌دهد، هش SHA-256 را بررسی می‌کند و بدون دست زدن به تنظیمات شل در ~/.local/bin نصب می‌کند.",
       },
       cargo: {
-        command: "cargo install --git https://github.com/zyron-orion/VibeLint --rev a72ecfc7f12298160fe2577df0de8941d09ed116 --locked",
+        command: "cargo install --git https://github.com/zyron-orion/VibeLint --tag v0.5.0 --locked",
         note: "به Rust پایدار ۱٫۹۷ یا جدیدتر و یک کامپایلر C برای گرامرهای همراه نیاز دارد. برای ساخت از کپی محلی: cargo install --path . --locked",
       },
       manual: {

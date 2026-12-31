@@ -23,7 +23,7 @@ vibelint diff . --base HEAD --format prompt
 
 Open `changes.html` locally. Use a fresh filename inside the project. Outside a Git repository, start with `vibelint scan .`.
 
-> [Download VibeLint 0.4.0](https://github.com/zyron-orion/VibeLint/releases/tag/v0.4.0). Choose a `vibelint-desktop` archive for Windows, Linux or macOS to scan a folder or archive without a terminal. [Release notes](docs/release-v0.4.0.md)
+> [Download VibeLint 0.5.0](https://github.com/zyron-orion/VibeLint/releases/tag/v0.5.0). Choose a `vibelint-desktop` archive for Windows, Linux or macOS to scan a folder or archive without a terminal. [Release notes](docs/release-v0.5.0.md)
 
 [![English dashboard showing the health score and category breakdown](docs/dashboard.png)](https://zyron-orion.github.io/VibeLint/?lang=en#demo)
 
@@ -47,6 +47,11 @@ Open `changes.html` locally. Use a fresh filename inside the project. Outside a 
 | Custom folders, languages or ignored rules | `vibelint scan . --scan-mode custom --include 'src/**' --ignore CPLX001` |
 | Compare two folders or ZIPs without Git | `vibelint compare before.zip after.zip --format html -o compare.html` |
 | Check release readiness and secrets | `vibelint readiness . --format text` |
+| Time-box existing readiness findings | `vibelint readiness . --write-baseline readiness-baseline.json --expires 2027-03-31 --reason "Legacy release triage"` |
+| Apply a readiness exception file | `vibelint readiness . --exceptions readiness-baseline.json --format json -o readiness.json` |
+| Check a folder or ZIP before sharing it | `vibelint share ./my-project` |
+| Export SARIF 2.1.0 for code scanning | `vibelint scan . --format sarif -o vibelint.sarif` |
+| Set up config, workflow and hooks offline | `vibelint init . --github-workflow --hook pre-commit --dry-run` |
 | Reuse the persistent content cache | `vibelint scan .` (second unchanged run skips parsing) |
 | Generate an offline dashboard | `vibelint scan . --format html -o report.html` |
 | Preview optional AI advice (counts only) | `vibelint scan . --ai` |
@@ -61,6 +66,17 @@ Open `changes.html` locally. Use a fresh filename inside the project. Outside a 
 | Expose VibeLint to a coding agent | `vibelint mcp --stdio --root /absolute/path/to/project` |
 
 The HTML report is a single self-contained file. Open it in a browser; switch between **English** and **فارسی** in the header without losing filters or expanded evidence. Press `/` to search, click chart bars or rows to filter, click a finding to see evidence and the suggested next check. Download a PNG or SVG share card from the built-in studio. Everything offline works from `file://` with no server and no remote requests; optional AI review is the only feature that uses the network, and only after explicit confirmation.
+
+## What's new in 0.5.0
+
+- **Pre-share security check.** `vibelint share [PATH]` checks a folder or a supported archive before you send or upload it and prints a plain-language traffic light: green (nothing found), yellow (review first) or red (do not share yet, exit code 1). It lists the exact files and folders to remove and the exact files whose secrets must be cleaned and rotated, detects provider tokens, private key blocks, `.env` files, credential files, extra dependency/build/cache folders, temporary files, logs, nested archives and local databases, and never prints or stores a matched secret value. Output formats are `text`, `json`, `markdown` and offline `html`; `--lang fa` renders Persian right-to-left.
+- **Readiness scanner accuracy.** Secret scanning no longer reports the same match twice when it crosses the 4096-byte read overlap on lines longer than 1 MiB. Files with unknown extensions are also classified by content (magic bytes, NUL bytes and control-byte ratio), so opaque binaries are skipped even without a known binary extension.
+- **Time-boxed readiness exceptions.** Every readiness finding carries a stable `RF-...` fingerprint. `vibelint readiness PATH --exceptions FILE` applies waivers that each have a reason and an expiry date: waived findings leave the score and are listed explicitly, and expired exceptions reactivate automatically and count toward the score again. `--write-baseline FILE --expires YYYY-MM-DD --reason TEXT` writes an exception file for the current findings and never auto-waives high-confidence secrets.
+- **SARIF 2.1.0 output.** `--format sarif` works for `scan`, `diff`, `compare` and `readiness`. Code rule IDs are the existing deterministic rule IDs, readiness reports use `VLB-SECRET`, `VLB-ENV`, `VLB-ARTIFACT`, `VLB-VULN` and `VLB-OTHER`, severities map high to `error`, medium to `warning` and the rest to `note`, artifact URIs are relative, and every result carries a stable fingerprint. Diff and compare reports mark `new`, `unchanged` and `absent` baseline states. Raw secret values and secret evidence are never written to SARIF.
+- **Offline project bootstrap.** `vibelint init [PATH]` initializes an existing project directory (default `.`) with a starter `vibelint.toml` and, when requested, `.github/workflows/vibelint.yml` and `.githooks/pre-commit` or `pre-push`. It supports `--dry-run`, never overwrites existing files without `--force`, makes no network calls, and installs hooks into Git only after explicit confirmation (`--install-hooks` plus an interactive prompt or `--yes`).
+- **MCP readiness and comparison tools.** Two new read-only tools, `vibelint_readiness` and `vibelint_compare`, join the four existing tools. Every input stays relative to the fixed root, archive limits, the 120-second timeout and the two-job concurrency bound are shared, and archive workspaces are cleaned up. Readiness reports use a separate cache with the same four-report and 32 MiB limits; compare reports reuse the report cache and work with `vibelint_get_finding`.
+- **GitHub Action compare mode and SARIF.** `mode: compare` compares `base-path` (an earlier folder or supported archive inside the repository) with `path`, reports added, removed, changed and fixed counts, and applies `fail-on` only to `introduced` findings. `format: sarif` writes `vibelint-report.sarif` in the action report directory (at the workspace root in compare mode), which can be uploaded to GitHub code scanning by an optional step.
+- **Compatibility.** `schema_version` stays `"1.0"` and `health.algorithm_version` stays `"1.0"`; readiness JSON adds optional `fingerprint`, `status`, `exception` and `exceptions` fields. Cards, badges, roast mode, chat, gateway and desktop behavior are unchanged; the four existing MCP tools keep their contracts and two read-only tools are added. Offline stays the default, and there is still no fixed provider deadline or fixed model output-token cap.
 
 ## What's new in 0.4.0
 
@@ -80,7 +96,7 @@ The HTML report is a single self-contained file. Open it in a browser; switch be
 - **Desktop archive workflow and history.** Three explicit options (Open Folder, Open Archive, Drag & Drop / انتخاب پوشه، انتخاب فایل فشرده، کشیدن و رها کردن), native archive picker with filters plus All Files, preview metadata from signature inspection, scan mode/memory/thread controls, real progress phases with throughput and ETA, cancellation, private workspace cleanup, bilingual errors, report parity, recent analyses, health trend, dark mode and report summary score.
 - **Reports and compatibility.** `schema_version` stays `"1.0"`; `projects` (with `frameworks`), `generated_summary`, `scan_stats`, `scope`, `comparison`, `snippets` and health `coverage_ratio`/`failed_ratio` are optional additive fields documented in the JSON Schema. Live throughput and ETA are delivered through progress events, not report fields, so serialized reports stay byte-identical across runs and thread counts. `mode` adds `"compare"`. `health.algorithm_version` remains `"1.0"`. Cargo manifests, desktop app, action/install defaults, docs, examples and site copy are updated to 0.4.0.
 
-## Snapshot comparison and release readiness
+## Snapshot comparison, release readiness and CI output
 
 ```sh
 # Compare two folders or archives without Git history
@@ -90,11 +106,76 @@ vibelint compare before-folder after-folder --format html -o compare.html
 # Release readiness with optional local advisory database
 vibelint readiness . --format text
 vibelint readiness project.zip --format json --advisory-db advisories.json -o readiness.json
+
+# Time-boxed exceptions: write a baseline, then apply it on later runs
+vibelint readiness . --write-baseline readiness-baseline.json --expires 2027-03-31 --reason "Legacy release triage"
+vibelint readiness . --exceptions readiness-baseline.json --format json -o readiness.json
+
+# SARIF 2.1.0 for code scanning or CI annotations
+vibelint scan . --format sarif -o vibelint.sarif
+vibelint diff . --base origin/main --format sarif -o vibelint.sarif
+vibelint readiness . --format sarif -o readiness.sarif
+
+# Pre-share check before sending or uploading a folder or archive
+vibelint share ./my-project
+vibelint share ./my-project.zip --format html -o share-report.html
+vibelint share ./my-project --lang fa --no-color
 ```
 
-`compare` matches findings by the same line-independent identities used by Git diff, so the report distinguishes new, fixed and remaining findings without requiring a repository. File changes use candidate content hashes. Health before/after comes from independent smart/full/custom scans of each snapshot. The local impact summary always states measured counts; AI commentary is optional and labeled as model output.
+`compare` matches findings by the same line-independent identities used by Git diff, so the report distinguishes new, fixed and remaining findings without requiring a repository. File changes use candidate content hashes. Health before/after comes from independent smart/full/custom scans of each snapshot. The local impact summary always states measured counts; AI commentary is optional and labeled as model output. In compare mode, `--fail-on` gates only findings whose status is `introduced`, matching diff mode.
 
-`readiness` checks real project files and emits pass, warn, fail or not-checked rows. Known-vulnerability matching only runs when a local JSON advisory database is provided; without it the row is explicitly `not_checked`. Secret detection uses provider-specific and generic patterns and skips gitignored `.env` content from the secret check while still warning that `.env` files are unsuitable for release.
+`readiness` checks real project files and emits pass, warn, fail or not-checked rows. Known-vulnerability matching only runs when a local JSON advisory database is provided; without it the row is explicitly `not_checked`. Secret detection uses provider-specific and generic patterns and skips gitignored `.env` content from the secret check while still warning that `.env` files are unsuitable for release. Long lines are scanned in overlapping chunks with duplicate suppression, and files with unknown extensions are sniffed by content so binary files are skipped.
+
+Every readiness finding has a deterministic `RF-...` fingerprint derived from its kind, severity, path, line and message; the message names the rule or pattern but never includes a matched value. Exception files are JSON: `{"schema_version":"1.0","exceptions":[{"fingerprint":"RF-...","kind":"env","path":".env","reason":"...","expires":"YYYY-MM-DD"}]}`; unknown fields are rejected. A finding covered by an unexpired exception is reported as `waived`, keeps its reason and expiry, and is excluded from the score. After the expiry date (UTC), the finding is reported as `expired` and counts toward the score again. `--write-baseline` requires `--expires` (a future `YYYY-MM-DD`) and a non-empty `--reason`, and skips high-confidence secret findings with a warning instead of waiving them. Readiness reports add optional `status`, `exception` per finding and an `exceptions` summary.
+
+SARIF output is deterministic for a given input; code reports are independent of `--threads`. Code reports use the rule IDs from the table below; readiness reports use `VLB-SECRET`, `VLB-ENV`, `VLB-ARTIFACT`, `VLB-VULN` and `VLB-OTHER`. Code results carry a partial fingerprint under `vibelint/v1` (32 hex characters), readiness results carry their full `RF-...` fingerprint under `vibelint-readiness/v1`, and waived readiness findings are emitted with an accepted external suppression. Locations are root-relative and percent-encoded. Messages contain pattern names, paths and counts only: matched secret values and finding evidence are omitted. Diff and compare reports set `baselineState` to `new` for introduced findings, `unchanged` for existing findings and `absent` for resolved findings. VibeLint never uploads SARIF itself; the GitHub Action can write it for an optional code-scanning upload step.
+
+## Pre-share security check
+
+`vibelint share [PATH]` is a simple offline check for the moment before you send a folder, upload a ZIP or hand a project to someone. It answers three questions: what should I remove, what should I clean, and is it safe to share? It never modifies, deletes or moves any input file and never prints, logs or stores a matched secret value. Paths and file names still appear in the report, so treat the report itself as private.
+
+| Result | Meaning | Exit code |
+| --- | --- | --- |
+| **Red** | At least one high-severity finding: possible secret, `.env` file, private key or credential file. Do not share yet. | 1 |
+| **Yellow** | No high-severity finding, but extra files or folders, warnings or manual-review items exist. Review before sharing. | 0 |
+| **Green** | No findings in the scanned scope. Still review the files yourself once before sending. | 0 |
+
+What it checks:
+
+- **Secrets in text files.** Provider and tool tokens (AWS, GitHub, GitLab, OpenAI/Anthropic and compatible keys, Stripe, Slack, Discord, Google, SendGrid, Twilio, npm, PyPI, Hugging Face, DigitalOcean, Telegram, age, Azure and registry auth), private key blocks including PuTTY, generic hardcoded passwords and tokens, credentials in connection URLs, JWTs and Bearer headers. Each finding reports the rule ID, path and line; specific token rules take precedence over the generic rules on the same line.
+- **Environment files.** `.env`, `.env.local`, `.env.*` variants and `.envrc` are high-severity removals; `.env.example`, `.env.sample`, `.env.template`, `.env.dist`, `.env.defaults` and variants containing those words are treated as templates. Templates and examples are still scanned for real-looking secrets.
+- **Private keys and credentials.** SSH private keys, `.key`, `.p12`, `.pfx`, `.p8`, `.jks`, `.keystore`, `.ppk`, `.kdbx`, `.pem` files that contain private key material, and credential files such as `.git-credentials`, `.netrc`, `.pypirc`, `.aws/credentials`, `.docker/config.json`, `.kube/config`, gcloud and GitHub CLI credentials, Cargo and gem credentials, `.pgpass`, `.vault-token` and `credentials.tfrc.json`.
+- **Extra folders.** Dependency folders (`node_modules`, `bower_components`, `.pnpm-store`, `Pods`), build output (`target`, `dist`, `build`, `coverage`, `.next`, `.svelte-kit`, ...), caches and virtual environments (`.venv`, `venv`, `__pycache__`, `.gradle`, `.terraform`, ...), version control folders (`.git`, `.svn`, `.hg`), editor metadata (`.idea`, `.vscode`) and OS metadata folders. Each is reported once and is not scanned inside; removing the folder removes everything in it.
+- **Extra files.** OS metadata (`.DS_Store`, `Thumbs.db`, `desktop.ini`), temporary and backup files (`.bak`, `.tmp`, `.swp`, `~`, ...), logs, nested archives and local databases (`.sqlite`, `.db`, ...; database files are review items and are not added to the removal list automatically).
+
+Placeholder hygiene keeps the result readable: obvious examples such as `your_api_key_here`, `${VAR}`, `process.env.KEY`, `[REDACTED]`, all-`x` tokens, `test`/`fake`/`example` values, simple counters, the jwt.io sample token and `postgres://user:password@localhost` are skipped. The heuristics are deliberately conservative for high-confidence rules and stricter for generic assignments. A real secret that looks like a placeholder can be missed; a real key in a test fixture can still be red.
+
+```text
+VibeLint pre-share security check
+Target: my-project
+Result: RED - do not share yet
+
+Remove these files and folders before sharing (3):
+  - .env
+  - deploy/id_rsa
+  - node_modules/
+
+Clean these files, and rotate the key if it was real (2):
+  - .env
+  - src/config.js
+
+Findings (6):
+  [high] .env (env_file, remove): environment file; it holds local settings and often secrets
+  [high] .env:1 (secret.openai_key, clean): possible OpenAI, Anthropic or compatible API key
+  ...
+```
+
+Behavior and limits:
+
+- **Inputs.** Any folder or any archive format supported by VibeLint (ZIP/ZIP64, TAR, TAR.GZ, TAR.XZ, TAR.BZ2, TAR.ZST, GZIP, 7Z; RAR is rejected). Archives are extracted to the same private temporary workspace used by `scan` with the same safety limits and skipped-entry disclosure, and nested archives are scanned up to the archive depth limit. Symlinks, junctions and special entries are never followed; links that leave the target or loop back are reported as warnings.
+- **Formats.** `--format text` (default, human reading), `json` (stable field names, schema version `1.0`), `markdown` and `html` (self-contained, offline, no scripts, strict CSP). `--lang fa` translates text, Markdown and HTML; JSON stays English for tooling. Output is deterministic for a given input, and ANSI color is used only for interactive text output and can be disabled with `--no-color` or `NO_COLOR`.
+- **Coverage and caps.** Text files are scanned up to 64 MiB; larger files produce a `warning.truncated` finding. Lines are streamed in 1 MiB chunks with a 4096-byte overlap so one secret is not reported twice; a very long line adds `warning.long_line`. UTF-8, UTF-8 BOM and UTF-16 LE/BE text are decoded; binary content (known magic numbers, NUL bytes or a high control-byte ratio) is skipped. Unreadable files and skipped archive entries are reported as warnings. At most 400 findings are listed and the last one is `warning.findings_limit`.
+- **Exit codes.** `0` for green or yellow, `1` for red, `2` for invalid usage, an unreadable path, an unsupported or unsafe archive, or a refused output path. `-o` never overwrites an existing file. Findings never include the matched secret value in any format.
 
 ## Project health score (introduced in 0.3.0, extended in 0.4.0)
 
@@ -182,11 +263,17 @@ max_file_bytes = 2097152
 generated_mode = "exclude"
 ```
 
+`vibelint init [PATH]` generates a starter config offline in an existing project directory (default `.`). Existing files are kept unless `--force` is passed, and `--dry-run` prints the plan without writing anything. Optional flags add `.github/workflows/vibelint.yml` (`--github-workflow`) and `.githooks/pre-commit` or `.githooks/pre-push` (`--hook`, repeatable). `--install-hooks` copies the selected hooks into Git's hook directory only after an interactive confirmation or with `--yes`; otherwise enable them with `git config core.hooksPath .githooks`. The generated workflow uses `contents: read`, pins `actions/checkout`, and runs the action in `scan` mode with `fail-on: high`. Generated hooks are skipped with `VIBELINT_SKIP_HOOKS=1` and also skip when `vibelint` is not on `PATH`.
+
 ## CLI reference
 
 ```
 vibelint scan [PATH] [OPTIONS]
 vibelint diff [PATH] [--base REV] [OPTIONS]
+vibelint compare BASE CURRENT [OPTIONS]
+vibelint readiness [PATH] [OPTIONS]
+vibelint share [PATH] [OPTIONS]
+vibelint init [PATH] [OPTIONS]
 vibelint mcp --stdio --root ABSOLUTE_DIR
 vibelint --help
 vibelint --version
@@ -194,31 +281,41 @@ vibelint --version
 
 | Option | Meaning |
 | --- | --- |
-| `--format text\|compact\|json\|markdown\|html\|prompt` | Output format, default `text`. |
+| `--format text\|compact\|json\|markdown\|html\|prompt\|sarif` | Output format, default `text`. `sarif` emits SARIF 2.1.0. Readiness accepts `text`, `json`, `markdown`, `html` and `sarif`; `share` accepts `text`, `json`, `markdown` and `html`. |
 | `-o, --output FILE` | Write the report to `FILE` instead of stdout. Must be inside the scan root, must not already exist, must not be a symlink or an analyzed input. Atomic write. |
-| `--threads N` | Worker threads, 1 to 256. JSON is byte-identical for any thread count. |
+| `--threads N` | Worker threads, 1 to 256. JSON and SARIF are byte-identical for any thread count. |
 | `--no-color` | Disable ANSI color (`NO_COLOR` is honored). |
 | `--config FILE` | Configuration file instead of `<PATH>/vibelint.toml`. |
 | `--only LIST` | Comma-separated categories: `dead,duplicates,complexity,deps`. Also marks other categories not applicable for the health score. |
-| `--fail-on off\|low\|medium\|high` | Exit 1 when a visible finding meets the threshold. Diff mode gates only `introduced` findings. |
+| `--fail-on off\|low\|medium\|high` | Exit 1 when a visible finding meets the threshold. `diff` and `compare` gate only `introduced` findings. |
 | `--roast`, `--lang en\|fa`, `--roast-seed N` | Offline roast message, language and seed. |
 | `--card FILE`, `--card-theme light\|dark`, `--card-size social\|square`, `--project-name NAME` | Share card export. |
 | `--badge [KIND=]FILE` | SVG badge export (repeatable). |
 | `--generated-mode exclude\|separate\|include` | Generated/minified/bundled/third-party source handling. |
-| `--memory-mb MB` | Streaming batch memory budget, 8-4096 MiB (default 64). |
+| `--memory-mb MB` | Streaming batch memory budget, 8-4096 MiB (default 64). For `readiness` it budgets the embedded code-health scan. |
 | `--no-cache`, `--cache-dir DIR` | Disable or relocate the persistent content-addressed report cache. |
 | `--archive-max-depth N`, `--archive-max-mb MB`, `--archive-max-file-mb MB`, `--archive-max-files N`, `--archive-max-ratio R` | Operator-only archive limits (defaults 1, 1024 MiB, 256 MiB, 100000, 512). |
 | `--ai-module PREFIX`, `--ai-language LANG`, `--ai-project NAME` | Local-only filters for optional AI review; require `--ai`. |
+| `readiness --advisory-db FILE` | Optional local JSON advisory database for offline vulnerability matching. |
+| `readiness --exceptions FILE` | Apply time-boxed exceptions and report waived or expired findings. |
+| `readiness --write-baseline FILE --expires YYYY-MM-DD --reason TEXT` | Write a time-boxed exception file for current findings. `--expires` must be after today (UTC); high-confidence secrets are skipped. |
+| `share [PATH]` | Pre-share security check of a folder or supported archive. Exit 1 only when the light is red. |
+| `share --format text\|json\|markdown\|html` | Report format for `share`, default `text`. JSON uses schema `1.0` and stays English. |
+| `share --lang en\|fa` | Language of `share` text, Markdown and HTML labels, default `en`. |
+| `init --github-workflow` | Also generate `.github/workflows/vibelint.yml`. |
+| `init --hook pre-commit\|pre-push` | Generate `.githooks/` hooks (repeatable). |
+| `init --install-hooks`, `--yes` | Copy generated hooks into Git's hook directory after interactive confirmation (or with `-y`/`--yes`). |
+| `init --dry-run`, `--force` | Print the plan without writing; replace generated targets that already exist. |
 
-Paths for `scan` may be a directory or a supported archive. For archive scans, `-o`, `--card` and `--badge` may point to any new regular file, while directory scans still require outputs inside the scanned directory.
+Paths for `scan` may be a directory or a supported archive; `compare` accepts a directory or supported archive for each of `BASE` and `CURRENT`, and `readiness` and `share` accept either. For archive scans, `-o`, `--card` and `--badge` may point to any new regular file, while directory scans still require outputs inside the scanned directory. `share -o` writes to any new file whose parent folder exists and never overwrites an existing file or follows a symlink.
 
-Exit codes, in precedence order: **0** completed and no gate reached, **1** a finding met `--fail-on`, **2** invalid arguments/configuration, missing base or fatal error (no report), **3** partial analysis (usable report still emitted).
+Exit codes, in precedence order: **0** completed and no gate reached, **1** a finding met `--fail-on` (or a readiness report is `blocked`, or a `share` report is red), **2** invalid arguments/configuration, missing base or fatal error (no report), **3** partial analysis (usable report still emitted). `share` exits 0 for green and yellow, 1 for red and 2 for usage, input or output errors.
 
 ## GitHub Action
 
-> This example uses the v0.4.0 release. Use `vibelint-bin` to test a local build.
+> This example uses the v0.5.0 release. Use `vibelint-bin` to test a local build.
 
-A composite action at the repository root runs VibeLint on pushes and pull requests, uploads an HTML report artifact, writes a job summary and exposes `health-score`, `grade`, `total-findings`, `introduced-findings`, `dead-code-count`, `duplicate-count`, `complexity-count`, `analysis-status` and `report-path` outputs.
+A composite action at the repository root runs VibeLint on pushes and pull requests in `scan`, `diff` or `compare` mode, uploads a report artifact, writes a job summary and exposes `health-score`, `grade`, `total-findings`, `introduced-findings`, `dead-code-count`, `duplicate-count`, `complexity-count`, `analysis-status` and `report-path` outputs. `mode: compare` compares `base-path` (an earlier folder or archive inside the repository) with `path` and gates only `introduced` findings. `format: sarif` writes `vibelint-report.sarif` in the action report directory (at the workspace root in compare mode) for an optional GitHub code-scanning upload step.
 
 ```yaml
 name: VibeLint
@@ -235,7 +332,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: zyron-orion/VibeLint@v0.4.0
+      - uses: zyron-orion/VibeLint@v0.5.0
         with:
           path: .
           mode: diff
@@ -243,15 +340,26 @@ jobs:
           roast: false
 ```
 
-Least privilege by default (`contents: read`), checksum-verified release binaries, no `pull_request_target`, no shell interpolation of inputs, explicit shallow-clone guidance, and opt-in PR comments that never duplicate. For local testing, pass `vibelint-bin` with a local build. Full reference, five example workflows and local testing instructions: [docs/github-action.md](docs/github-action.md).
+```yaml
+      # Compare two committed snapshots without Git history and emit SARIF.
+      - uses: zyron-orion/VibeLint@v0.5.0
+        with:
+          path: snapshots/current
+          base-path: snapshots/base
+          mode: compare
+          format: sarif
+          fail-on: medium
+```
+
+Least privilege by default (`contents: read`), checksum-verified release binaries, no `pull_request_target`, no shell interpolation of inputs, explicit shallow-clone guidance, and opt-in PR comments that never duplicate. For local testing, pass `vibelint-bin` with a local build. Full reference, six example workflows and local testing instructions: [docs/github-action.md](docs/github-action.md).
 
 ## MCP server
 
-`vibelint mcp --stdio --root /absolute/path/to/project` starts a local, read-only Model Context Protocol server over stdio. It exposes four tools: `vibelint_scan`, `vibelint_diff`, `vibelint_explain_rule` and `vibelint_get_finding`. Every call is confined to the fixed root. Setup examples for Cursor, VS Code and Claude Desktop are in [docs/mcp/README.md](docs/mcp/README.md).
+`vibelint mcp --stdio --root /absolute/path/to/project` starts a local, read-only Model Context Protocol server over stdio. It exposes six tools: `vibelint_scan`, `vibelint_diff`, `vibelint_compare`, `vibelint_readiness`, `vibelint_explain_rule` and `vibelint_get_finding`. Every call is confined to the fixed root. Setup examples for Cursor, VS Code and Claude Desktop are in [docs/mcp/README.md](docs/mcp/README.md).
 
 ## Installation
 
-[Download the latest stable release](https://github.com/zyron-orion/VibeLint/releases/latest) and verify the file against `SHA256SUMS`. The 0.4.0 source in this tree can be built from a checkout with Rust 1.97+ and a C compiler using `cargo install --path . --locked`.
+[Download the latest stable release](https://github.com/zyron-orion/VibeLint/releases/latest) and verify the file against `SHA256SUMS`. The 0.5.0 source in this tree can be built from a checkout with Rust 1.97+ and a C compiler using `cargo install --path . --locked`.
 
 ### CLI targets
 
@@ -283,13 +391,16 @@ The gateway is operated with GitHub Actions secrets and can switch providers, mo
 
 - Local analysis by default: parsing, rules, scoring, cards, dashboards, MCP and roast mode run inside the VibeLint process with no network access.
 - No telemetry and no model calls by default. Optional AI review runs only after explicit consent through Cloudflare and an external AI provider, with an optional backup provider. Level 1 shares language, mode and rule counts; Level 2 adds redacted, path-stripped and truncated finding summaries; Level 3 adds one finding and a minimal snippet you provide or approve. Responses never include API keys, raw upstream errors or model metadata. Model identity cannot be made absolutely undiscoverable, and model output may be inaccurate.
-- Read-only: repository files are data; project code is never executed and source is never edited.
-- Normal local writes are the outputs you explicitly request with `-o`, `--card` and `--badge`, persistent content-cache entries under the user cache directory (`--no-cache` or `VIBELINT_NO_CACHE=1` disables them), and a private temporary archive workspace that is removed on completion, failure or cancellation. Archive limits come only from CLI flags/environment, never from an archive's config.
+- Read-only: repository files are data; project code is never executed and source is never edited. `vibelint share` never modifies, deletes or moves an input and never prints, logs or stores a matched secret value; its report still lists file paths and names, so treat the report as private.
+- Normal local writes are the outputs you explicitly request with `-o`, `--write-baseline`, `--card` and `--badge`, files generated by `vibelint init` (starter config, optional workflow, `.githooks/` scripts and, only with explicit confirmation, Git hooks), persistent content-cache entries under the user cache directory (`--no-cache` or `VIBELINT_NO_CACHE=1` disables them), and a private temporary archive workspace that is removed on completion, failure or cancellation. Archive limits come only from CLI flags/environment, never from an archive's config.
 - The landing page in `site/` is static, has no cookies or trackers and serves its fonts from its own directory.
 - The HTML report embeds project paths and evidence; review it before sharing.
 
-## Known limitations (0.4.0)
+## Known limitations (0.5.0)
 
+- **Readiness:** detection is pattern-based and cannot prove the absence of secrets; exceptions are only as trustworthy as the exception file. Baseline writing requires an explicit future expiry and reason, never waives high-confidence secrets, and expired exceptions reactivate automatically. Generated hooks skip themselves when `vibelint` is not on `PATH`.
+- **Share check:** the pre-share check is a heuristic pattern scanner, not a proof that a folder is safe. It does not crack encrypted archives or password-protected documents, does not scan inside the extra folders it reports (the whole folder is listed for removal), skips binary content, caps text files at 64 MiB and lists at most 400 findings. A real secret that looks like a placeholder can be missed, and a test fixture can still produce a red light. Git history, commit messages and file metadata are not checked.
+- **SARIF:** output is written locally only and is never uploaded by VibeLint. GitHub code scanning requires a separate `upload-sarif` step with the appropriate permissions and is not available for every repository type. SARIF contains rule IDs, relative paths, fingerprints and pattern names, never matched secret values or evidence payloads.
 - **Archives:** RAR is detected but not extracted; standalone `.bz2`/`.xz`/`.zst` (not TAR) are not supported; ZIP64 duplicate-entry rewriting is not exercised with a >4 GiB fixture; encryption is rejected rather than prompted for.
 - **Streaming scope:** bounded batches apply to `scan` (CLI, MCP scan, desktop, archives). `vibelint diff` still materializes its Git base snapshot eagerly; compact parsed facts and Rust source used for lexical macro scans are retained after each batch.
 - **Languages:** full six-rule analysis remains limited to Rust, JS/TS/JSX/TSX, Python, Go and Java. Vue/Svelte/HTML inline scripts are analyzed without templates/styles; C, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Lua, Scala, Shell and PowerShell have tree-sitter AST adapters for complexity and duplicate bodies only; inventory-only formats and structural checks never claim six-rule coverage. Latin-1/Windows-1252 are not decoded.
@@ -325,9 +436,9 @@ Additional tooling in the repository:
 - `scripts/web-tests/chat.mjs` (Playwright + Chrome) checks the dashboard AI chat workspace, preview/consent, streaming, markdown/code, redaction, persistence, comparison panel, dark mode and mobile layout; `scripts/web-tests/desktop.mjs` checks the desktop UI with mocked IPC.
 - `node --test gateway/test.mjs` checks the optional AI gateway validation, failover, redaction, error opacity and Durable Object quota logic; `.github/workflows/ai-gateway.yml` is a manual deployment workflow.
 - `examples/gen_bench.rs` generates a deterministic benchmark project; `examples/render_social_preview.rs` renders `docs/assets/social-preview.png`.
-- `IMPLEMENTATION_STATUS.md` records the 0.4.0 implementation and verification status; `ARCHITECTURE_AUDIT.md`, `PERFORMANCE_REPORT.md`, `ACCURACY_REPORT.md`, `SECURITY_REVIEW.md` and `LANGUAGE_SUPPORT.md` contain the v0.4.0 audits and measurements. `REVIEW.md` and `AI_REVIEW.md` are historical 0.3.0 verification records.
+- `IMPLEMENTATION_STATUS.md` records the 0.5.0 implementation and verification status; `ARCHITECTURE_AUDIT.md`, `PERFORMANCE_REPORT.md`, `ACCURACY_REPORT.md`, `SECURITY_REVIEW.md` and `LANGUAGE_SUPPORT.md` contain the v0.4.0 audits and measurements (the language capability set is unchanged in 0.5.0). `REVIEW.md` and `AI_REVIEW.md` are historical 0.3.0 verification records.
 
-Test suites: unit tests in `src/`, integration suites in `tests/` for the demo, Rust acceptance, JS/TS rules, Python/Go/Java rules, CLI contract, diff scenarios, discovery edges, HTML report, MCP server, health score, roast mode, cards and badges, installers, the GitHub Action, archives (`tests/archives.rs`), languages/monorepo/streaming/cache (`tests/languages_monorepo.rs`), AI scoping (`tests/ai_scope.rs`), scope/compare/readiness/languages/framework/ignore (`tests/new_features.rs`) and the desktop scan core (`tests/desktop.rs`).
+Test suites: unit tests in `src/`, integration suites in `tests/` for the demo, Rust acceptance, JS/TS rules, Python/Go/Java rules, CLI contract, diff scenarios, discovery edges, HTML report, MCP server, health score, roast mode, cards and badges, installers, the GitHub Action, archives (`tests/archives.rs`), languages/monorepo/streaming/cache (`tests/languages_monorepo.rs`), AI scoping (`tests/ai_scope.rs`), scope/compare/readiness/languages/framework/ignore (`tests/new_features.rs`), 0.5.0 features (`tests/v050_features.rs`), the pre-share security check (`tests/share_check.rs`) and the desktop scan core (`tests/desktop.rs`).
 
 ## Documentation
 
@@ -343,7 +454,7 @@ Test suites: unit tests in `src/`, integration suites in `tests/` for the demo, 
 - [Badges](docs/badges.md)
 - [Optional AI review](docs/ai.md) including the dashboard chat workspace and local scope selectors
 - [Website and GitHub Pages](docs/website.md)
-- [Release notes 0.4.0](docs/release-v0.4.0.md)
+- [Release notes 0.5.0](docs/release-v0.5.0.md) and [0.4.0](docs/release-v0.4.0.md)
 - [Rules coverage](docs/rules-coverage.md) and [accuracy](docs/accuracy.md)
 - [MCP setup](docs/mcp/README.md)
 - [JSON Schema 1.0](docs/schema/vibelint-report-v1.0.schema.json) and [example reports](docs/examples/)
@@ -364,7 +475,7 @@ MIT licensed. See [LICENSE](LICENSE). Third-party fonts in `src/assets/fonts/` a
 
 ## وایب‌لینت | راهنمای فارسی
 
-**بدون ترمینال** از [فایل‌های انتشار](https://github.com/zyron-orion/VibeLint/releases/tag/v0.4.0) بستهٔ `vibelint-desktop` مناسب ویندوز، لینوکس یا مک را بگیرید و از حالت فشرده خارج کنید. در برنامه، پوشه یا آرشیو پروژه را انتخاب کنید و روی «تحلیل و ساخت گزارش» بزنید. [راهنمای دسکتاپ](docs/desktop.md)
+**بدون ترمینال** از [فایل‌های انتشار](https://github.com/zyron-orion/VibeLint/releases/tag/v0.5.0) بستهٔ `vibelint-desktop` مناسب ویندوز، لینوکس یا مک را بگیرید و از حالت فشرده خارج کنید. در برنامه، پوشه یا آرشیو پروژه را انتخاب کنید و روی «تحلیل و ساخت گزارش» بزنید. [راهنمای دسکتاپ](docs/desktop.md)
 
 [وب‌سایت فارسی](https://zyron-orion.github.io/VibeLint/?lang=fa) · [دموی تعاملی](https://zyron-orion.github.io/VibeLint/?lang=fa#demo) · [دانلود نسخهٔ پایدار](https://github.com/zyron-orion/VibeLint/releases/latest)
 
@@ -385,7 +496,7 @@ vibelint diff . --base HEAD --format prompt
 
 فایل `changes.html` را در مرورگر باز کنید. اگر فایل هم‌نام دارید، نام تازه‌ای انتخاب کنید. اگر پروژه مخزن گیت ندارد، از `vibelint scan .` استفاده کنید.
 
-> [دانلود نسخهٔ ۰.۴.۰](https://github.com/zyron-orion/VibeLint/releases/tag/v0.4.0) · [تغییرات این نسخه](docs/release-v0.4.0.md)
+> [دانلود نسخهٔ ۰.۵.۰](https://github.com/zyron-orion/VibeLint/releases/tag/v0.5.0) · [تغییرات این نسخه](docs/release-v0.5.0.md)
 
 [![داشبورد فارسی با امتیاز سلامت و جزئیات چهار دسته](docs/dashboard-fa.png)](https://zyron-orion.github.io/VibeLint/?lang=fa#demo)
 
@@ -401,12 +512,28 @@ vibelint diff . --base HEAD --format prompt
 | محدودهٔ سفارشی با پوشه، زبان و نادیده‌گرفتن قاعده | `vibelint scan . --scan-mode custom --include 'src/**' --ignore CPLX001` |
 | مقایسهٔ دو پوشه یا ZIP بدون Git | `vibelint compare before.zip after.zip --format html -o compare.html` |
 | بررسی آمادگی انتشار و اطلاعات حساس | `vibelint readiness . --format text` |
+| استثنای زمان‌دار برای یافته‌های فعلی آمادگی | `vibelint readiness . --write-baseline readiness-baseline.json --expires 2027-03-31 --reason "Legacy release triage"` |
+| اعمال فایل استثنای آمادگی | `vibelint readiness . --exceptions readiness-baseline.json --format json -o readiness.json` |
+| بررسی امنیتی پوشه یا ZIP پیش از اشتراک‌گذاری | `vibelint share ./my-project` |
+| خروجی SARIF 2.1.0 برای اسکن کد | `vibelint scan . --format sarif -o vibelint.sarif` |
+| ساخت آفلاین کانفیگ، ورک‌فلو و هوک | `vibelint init . --github-workflow --hook pre-commit --dry-run` |
 | ساخت گزارش آفلاین | `vibelint scan . --format html -o report.html` |
 | کارت فارسی تیره | `vibelint scan . --card report.png --lang fa --card-theme dark` |
 | نقد طنزآمیز | `vibelint scan . --roast --lang fa` |
 | پیش‌نمایش بررسی اختیاری AI (فقط شمارش) | `vibelint scan . --ai` |
 | بررسی یافته‌های پاک‌سازی‌شده با AI | `vibelint scan . --ai --ai-mode findings` |
 | توضیح یک یافته با قطعهٔ کد | `vibelint scan . --ai --ai-mode context --ai-finding <id>` |
+
+### تازه‌های نسخهٔ ۰.۵.۰
+
+- **بررسی امنیتی پیش از اشتراک‌گذاری:** `vibelint share [PATH]` پوشه یا آرشیو پشتیبانی‌شده را پیش از ارسال یا بارگذاری بررسی می‌کند و با چراغ راهنمای ساده نتیجه را می‌گوید: سبز یعنی چیزی پیدا نشد، زرد یعنی پیش از اشتراک‌گذاری بازبینی کنید و قرمز یعنی هنوز به اشتراک نگذارید (خروج ۱). فهرست دقیق فایل‌ها و پوشه‌هایی که باید حذف شوند و فایل‌هایی که باید پاک‌سازی و در صورت واقعی بودن کلیدشان عوض شود را می‌دهد و هرگز مقدار خود کلید را چاپ یا ذخیره نمی‌کند. توکن‌های سرویس‌دهنده‌ها، کلیدهای خصوصی، فایل‌های `.env`، فایل‌های اعتبارنامه، پوشه‌های وابستگی/ساخت/کش، فایل‌های موقت، لاگ‌ها، آرشیوهای تودرتو و پایگاه‌های دادهٔ محلی را پیدا می‌کند. قالب‌های `text`، `json`، `markdown` و `html` آفلاین؛ `--lang fa` برای فارسی راست‌به‌چپ.
+- **دقت اسکنر آمادگی:** اسکن توکن‌های حساس دیگر در خطوط بلندتر از ۱ مگابایت که تطابق از مرز هم‌پوشانی ۴۰۹۶ بایتی می‌گذرد یافتهٔ تکراری نمی‌سازد. فایل‌های با پسوند ناشناخته بر پایهٔ محتوا (امضای فایل، بایت صفر و نسبت بایت‌های کنترلی) تشخیص داده می‌شوند تا فایل‌های دودویی بدون پسوند شناخته‌شده هم رد شوند.
+- **استثناهای زمان‌دار آمادگی:** هر یافتهٔ آمادگی اثرانگشت پایدار `RF-...` دارد. `vibelint readiness PATH --exceptions FILE` موارد waiveشده با دلیل و تاریخ انقضا را اعمال می‌کند: موارد waiveشده از امتیاز خارج و صریحاً گزارش می‌شوند و پس از پایان تاریخ انقضا خودکار فعال شده و دوباره در امتیاز شمرده می‌شوند. `--write-baseline FILE --expires YYYY-MM-DD --reason TEXT` فایل استثنا برای یافته‌های فعلی می‌سازد و هرگز توکن‌های حساس با اطمینان بالا را خودکار waive نمی‌کند.
+- **خروجی SARIF 2.1.0:** `--format sarif` برای `scan`، `diff`، `compare` و `readiness` کار می‌کند. شناسهٔ قوانین همان شناسه‌های قطعی موجود است، شدت high به error، medium به warning و بقیه به note نگاشت می‌شوند، مسیرها نسبی‌اند و هر نتیجه اثرانگشت پایدار دارد. گزارش‌های diff و compare وضعیت پایه را new، unchanged یا absent علامت می‌زنند. مقدار خام توکن‌های حساس و شواهد هرگز در SARIF نوشته نمی‌شود.
+- **راه‌اندازی آفلاین پروژه:** `vibelint init [PATH]` در یک پوشهٔ موجود پروژه (پیش‌فرض `.`) فایل شروع `vibelint.toml` و در صورت درخواست `.github/workflows/vibelint.yml` و `.githooks/pre-commit` یا `pre-push` را می‌سازد. `--dry-run` برنامه را بدون نوشتن نشان می‌دهد، بدون `--force` فایل موجود را بازنویسی نمی‌کند، هیچ درخواست شبکه‌ای ندارد و هوک‌ها را فقط پس از تأیید صریح (`--install-hooks` همراه با پرسش تعاملی یا `--yes`) در گیت نصب می‌کند.
+- **ابزارهای MCP برای آمادگی و مقایسه:** دو ابزار جدید فقط‌خواندنی `vibelint_readiness` و `vibelint_compare` به چهار ابزار قبلی اضافه شدند. ورودی‌ها نسبت به ریشهٔ ثابت محدود می‌مانند، محدودیت آرشیو، مهلت ۱۲۰ ثانیه و سقف دو کار هم‌زمان مشترک است و فضای موقت آرشیو پاک می‌شود. گزارش آمادگی کش جداگانه‌ای با همان سقف چهار گزارش و ۳۲ مگابایت دارد و گزارش مقایسه از کش گزارش استفاده می‌کند و با `vibelint_get_finding` کار می‌کند.
+- **اکشن گیت‌هاب در حالت compare و SARIF:** حالت `mode: compare` پوشه یا آرشیو قبلی `base-path` را با `path` مقایسه می‌کند، تعداد فایل‌های اضافه/حذف/تغییرکرده و یافته‌های رفع‌شده را گزارش می‌دهد و `fail-on` را فقط روی یافته‌های `introduced` اعمال می‌کند. `format: sarif` فایل `.vibelint-action/vibelint-report.sarif` را می‌نویسد که با یک مرحلهٔ اختیاری به GitHub code scanning فرستاده می‌شود.
+- **سازگاری:** `schema_version` همان `"1.0"` و `health.algorithm_version` همان `"1.0"` است؛ گزارش JSON آمادگی فیلدهای اختیاری `fingerprint`، `status`، `exception` و `exceptions` را اضافه کرده است. کارت‌ها، بج‌ها، رست، چت، درگاه و دسکتاپ بدون تغییر مانده‌اند؛ چهار ابزار موجود MCP قرارداد خود را حفظ کرده‌اند و دو ابزار فقط‌خواندنی اضافه شده است. آفلاین پیش‌فرض است و همچنان مهلت ثابت ارائه‌دهنده یا سقف ثابت توکن خروجی مدل وجود ندارد.
 
 ### تازه‌های نسخهٔ ۰.۴.۰
 
@@ -425,6 +552,69 @@ vibelint diff . --base HEAD --format prompt
 - **محدودهٔ اختیاری AI:** `--ai-project`، `--ai-language` و `--ai-module` فقط یافته‌های فعال در محدودهٔ انتخابی را برای پیش‌نمایش و payload در نظر می‌گیرند و `DUP001`های یکسان را خلاصه می‌کنند. محدوده فقط محلی است و به payload ارسالی اضافه نمی‌شود. پیش‌نمایش، رضایت صریح، پاک‌سازی، طرح‌واره‌های درگاه، تنظیمات سمت سرور و سهمیه‌ها حفظ شده‌اند. درگاه سطح سخت‌گیرانهٔ `chat` با جریان واقعی ارائه‌دهنده (SSE)، حذف برچسب‌های استدلال و جایگزین پیش از نخستین بایت اضافه شده است. مهلت ثابت ۴۵ ثانیه‌ای یا سقف ثابت توکن خروجی مدل دوباره اضافه نشده است.
 - **دسکتاپ:** سه گزینهٔ صریح انتخاب پوشه، انتخاب فایل فشرده و کشیدن و رها کردن؛ انتخابگر بومی با فیلترهای فشرده و گزینهٔ همهٔ فایل‌ها؛ پیش‌نمایش فراداده؛ کنترل حالت اسکن/حافظه/هسته‌ها؛ پیشرفت واقعی با سرعت و زمان باقی‌مانده؛ لغو؛ پاک‌سازی فضای موقت؛ خطاهای دوزبانه؛ هم‌ارزی گزارش؛ تحلیل‌های اخیر، روند سلامت، حالت تاریک و امتیاز سلامت در خلاصهٔ نتیجه.
 - **سازگاری:** `schema_version` همان `"1.0"` است و `projects` (با `frameworks`)، `generated_summary`، `scan_stats`، `scope`، `comparison`، `snippets` و نسبت‌های پوشش در `health.inputs` فیلدهای اختیاری افزایشی هستند؛ `mode` مقدار `"compare"` را می‌پذیرد. سرعت و زمان باقی‌ماندهٔ زنده از رویدادهای پیشرفت می‌آیند و در گزارش سریال‌شده قرار نمی‌گیرند تا خروجی بین اجراها و تعداد هسته‌ها بایت‌به‌بایت یکسان بماند. `health.algorithm_version` همان `"1.0"` است. نسخهٔ ابزار، دسکتاپ، اکشن، نصب‌کننده‌ها، مستندات و نمونه‌ها به ۰.۴.۰ به‌روز شده‌اند؛ دادهٔ دموی سایت عمداً گزارش‌های ضبط‌شدهٔ موتور ۰.۳.۰ را با همان برچسب نگه می‌دارد.
+
+### مقایسه، آمادگی انتشار و خروجی CI
+
+```sh
+vibelint compare before.zip after.zip --format markdown -o compare.md
+vibelint readiness . --format text
+vibelint readiness . --write-baseline readiness-baseline.json --expires 2027-03-31 --reason "Legacy release triage"
+vibelint readiness . --exceptions readiness-baseline.json --format json -o readiness.json
+vibelint scan . --format sarif -o vibelint.sarif
+vibelint readiness . --format sarif -o readiness.sarif
+```
+
+`compare` یافته‌ها را با همان هویت‌های مستقل از خط در `diff` تطبیق می‌دهد؛ در حالت مقایسه، `--fail-on` فقط یافته‌های `introduced` را بررسی می‌کند. `readiness` فایل‌های واقعی پروژه را بررسی می‌کند و ردیف‌های pass، warn، fail یا not_checked می‌سازد؛ بررسی آسیب‌پذیری فقط با پایگاه دادهٔ محلی JSON انجام می‌شود. هر یافته اثرانگشت پایدار `RF-...` دارد. استثناها در فایل JSON با فیلدهای `fingerprint`، `kind`، `path`، `reason` و `expires` نگهداری می‌شوند؛ یافتهٔ waiveشده با دلیل و تاریخ انقضا گزارش و از امتیاز خارج می‌شود و پس از تاریخ انقضا (به وقت UTC) خودکار به `expired` تبدیل شده و دوباره در امتیاز می‌آید. `--write-baseline` تاریخ انقضای آینده و دلیل غیرخالی می‌خواهد و توکن‌های حساس با اطمینان بالا را waive نمی‌کند. خطوط بلند در قطعه‌های هم‌پوشان بدون یافتهٔ تکراری اسکن می‌شوند و فایل‌های با پسوند ناشناخته بر پایهٔ محتوا رد یا بررسی می‌شوند.
+
+خروجی `sarif` برای `scan`، `diff`، `compare` و `readiness` قطعی است و به `--threads` وابسته نیست. مسیرها نسبی و کدگذاری‌شده‌اند، شدت‌ها به error/warning/note نگاشت می‌شوند، نتیجه‌های کد اثرانگشت ۳۲ رقمی `vibelint/v1` و نتیجه‌های آمادگی اثرانگشت کامل `RF-...` در `vibelint-readiness/v1` دارند و موارد waiveشده با suppression خارجی پذیرفته‌شده می‌آیند. پیام‌ها فقط نام الگو، مسیر و شمارش دارند: مقدار خام توکن و شواهد حذف می‌شود. در `diff` و `compare` مقدار `baselineState` برای یافته‌های جدید `new`، موجود `unchanged` و رفع‌شده `absent` است. وایب‌لینت خودش چیزی را به GitHub آپلود نمی‌کند.
+
+`vibelint init [PATH]` در یک پوشهٔ موجود پروژه (پیش‌فرض `.`) یک `vibelint.toml` شروع به‌صورت آفلاین می‌سازد. فایل‌های موجود بدون `--force` دست‌نخورده می‌مانند و `--dry-run` فقط برنامه را نشان می‌دهد. `--github-workflow` ورک‌فلوی `.github/workflows/vibelint.yml` و `--hook` (قابل تکرار) هوک‌های `.githooks/pre-commit` یا `pre-push` را می‌سازد. `--install-hooks` هوک‌ها را فقط پس از تأیید تعاملی یا با `--yes` در پوشهٔ هوک گیت کپی می‌کند؛ در غیر این صورت با `git config core.hooksPath .githooks` فعال می‌شوند. هوک‌های ساخته‌شده با `VIBELINT_SKIP_HOOKS=1` یا نبودن `vibelint` در `PATH` رد می‌شوند.
+
+### بررسی امنیتی پیش از اشتراک‌گذاری
+
+`vibelint share [PATH]` یک بررسی ساده و آفلاین برای پیش از فرستادن پوشه، بارگذاری ZIP یا تحویل پروژه به شخص دیگر است. سه پرسش را پاسخ می‌دهد: چه چیزی را باید حذف کنم، چه چیزی را باید پاک‌سازی کنم، و آیا اشتراک‌گذاری امن است؟ هیچ فایل ورودی را تغییر نمی‌دهد، حذف یا جابه‌جا نمی‌کند و هرگز مقدار کلید پیداشده را چاپ، ثبت یا ذخیره نمی‌کند. مسیرها و نام فایل‌ها در گزارش می‌آیند، پس خود گزارش را خصوصی بدانید.
+
+| نتیجه | معنا | کد خروج |
+| --- | --- | --- |
+| **قرمز** | دست‌کم یک یافتهٔ با شدت زیاد: کلید احتمالی، فایل `.env`، کلید خصوصی یا فایل اعتبارنامه. هنوز به اشتراک نگذارید. | ۱ |
+| **زرد** | یافتهٔ با شدت زیاد نیست، اما فایل یا پوشهٔ اضافه، هشدار یا مورد نیازمند بازبینی دستی وجود دارد. پیش از اشتراک‌گذاری بازبینی کنید. | ۰ |
+| **سبز** | در محدودهٔ اسکن‌شده چیزی پیدا نشد. با این حال یک بار خودتان فایل‌ها را پیش از ارسال مرور کنید. | ۰ |
+
+چه چیزی بررسی می‌شود:
+
+- **کلیدها در فایل‌های متنی:** توکن‌های سرویس‌دهنده‌ها و ابزارها (AWS، GitHub، GitLab، OpenAI/Anthropic و کلیدهای سازگار، Stripe، Slack، Discord، Google، SendGrid، Twilio، npm، PyPI، Hugging Face، DigitalOcean، Telegram، age، Azure و احراز هویت رجیستری)، بلوک‌های کلید خصوصی از جمله PuTTY، رمزها و توکن‌های hardcode عمومی، اعتبارنامه در نشانی اتصال، JWT و سرآیند Bearer. هر یافته قاعده، مسیر و شماره خط را گزارش می‌کند و قاعدهٔ اختصاصی توکن روی همان خط اولویت دارد.
+- **فایل‌های محیطی:** `.env`، `.env.local`، گونه‌های `.env.*` و `.envrc` حذف با شدت زیاد هستند؛ `.env.example`، `.env.sample`، `.env.template`، `.env.dist`، `.env.defaults` و گونه‌های دارای این واژه‌ها قالب محسوب می‌شوند. قالب‌ها و نمونه‌ها هم برای کلید واقعی‌نما اسکن می‌شوند.
+- **کلیدهای خصوصی و اعتبارنامه‌ها:** کلید خصوصی SSH، فایل‌های `.key`، `.p12`، `.pfx`، `.p8`، `.jks`، `.keystore`، `.ppk`، `.kdbx`، فایل‌های `.pem` دارای محتوای کلید خصوصی و فایل‌های اعتبارنامه مانند `.git-credentials`، `.netrc`، `.pypirc`، `.aws/credentials`، `.docker/config.json`، `.kube/config`، اعتبارنامه‌های gcloud و GitHub CLI، اعتبارنامه‌های Cargo و gem، `.pgpass`، `.vault-token` و `credentials.tfrc.json`.
+- **پوشه‌های اضافه:** پوشه‌های وابستگی (`node_modules`، `bower_components`، `.pnpm-store`، `Pods`)، خروجی ساخت (`target`، `dist`، `build`، `coverage`، `.next`، `.svelte-kit` و ...)، کش‌ها و محیط‌های مجازی (`.venv`، `venv`، `__pycache__`، `.gradle`، `.terraform` و ...)، کنترل نسخه (`.git`، `.svn`، `.hg`)، فرادادهٔ ویرایشگر (`.idea`، `.vscode`) و پوشه‌های فرادادهٔ سیستم‌عامل. هر پوشه یک بار گزارش می‌شود و داخل آن اسکن نمی‌شود؛ با حذف پوشه همهٔ محتوایش هم می‌رود.
+- **فایل‌های اضافه:** فرادادهٔ سیستم‌عامل (`.DS_Store`، `Thumbs.db`، `desktop.ini`)، فایل‌های موقت و پشتیبان (`.bak`، `.tmp`، `.swp`، `~` و ...)، لاگ‌ها، آرشیوهای تودرتو و پایگاه‌های دادهٔ محلی (`.sqlite`، `.db` و ...؛ فایل‌های پایگاه داده مورد بازبینی‌اند و خودکار در فهرست حذف نمی‌آیند).
+
+پاک‌سازی نمونه‌های ساختگی نتیجه را خوانا نگه می‌دارد: نمونه‌های واضح مانند `your_api_key_here`، `${VAR}`، `process.env.KEY`، `[REDACTED]`، توکن‌های تماماً `x`، مقدارهای `test`/`fake`/`example`، شمارنده‌های ساده، توکن نمونهٔ jwt.io و `postgres://user:password@localhost` رد می‌شوند. برای قاعده‌های با اطمینان بالا این روش محافظه‌کارانه است و برای مقداردهی‌های عمومی سخت‌گیرانه‌تر. ممکن است کلید واقعی‌ای که شبیه نمونه است از دست برود؛ و ممکن است کلید واقعی در فیکسچر تست هنوز قرمز شود.
+
+```text
+بررسی امنیتی پیش از اشتراک‌گذاری VibeLint
+مورد بررسی: my-project
+نتیجه: قرمز - هنوز به اشتراک نگذارید
+
+این فایل‌ها و پوشه‌ها را پیش از اشتراک‌گذاری حذف کنید (3):
+  - .env
+  - deploy/id_rsa
+  - node_modules/
+
+این فایل‌ها را پاک‌سازی کنید و اگر کلید واقعی بوده آن را باطل و از نو بسازید (2):
+  - .env
+  - src/config.js
+
+یافته‌ها (6):
+  [زیاد] .env (env_file, حذف): فایل محیطی؛ تنظیمات محلی و اغلب داده‌های حساس دارد
+  ...
+```
+
+محدوده و محدودیت‌ها:
+
+- **ورودی‌ها:** هر پوشه یا هر قالب آرشیو پشتیبانی‌شده توسط وایب‌لینت (ZIP/ZIP64، TAR، TAR.GZ، TAR.XZ، TAR.BZ2، TAR.ZST، GZIP، 7Z؛ RAR رد می‌شود). آرشیوها در همان فضای موقت خصوصی `scan` با همان محدودیت‌ها باز می‌شوند و ورودی‌های ردشده به‌صورت هشدار گزارش می‌شوند. symlink، junction و ورودی‌های ویژه هرگز دنبال نمی‌شوند؛ پیوندی که از هدف خارج شود یا حلقه بسازد هشدار می‌گیرد.
+- **قالب‌ها:** `--format text` (پیش‌فرض)، `json` (نام فیلدهای پایدار، نسخهٔ طرح‌واره `1.0`)، `markdown` و `html` (خودبسنده، آفلاین، بدون اسکریپت و با CSP سخت‌گیرانه). `--lang fa` متن، Markdown و HTML را فارسی و راست‌به‌چپ می‌کند؛ JSON برای ابزارها انگلیسی می‌ماند. خروجی برای ورودی یکسان قطعی است و رنگ فقط در متن تعاملی استفاده می‌شود و با `--no-color` یا `NO_COLOR` خاموش می‌شود.
+- **پوشش و سقف‌ها:** فایل‌های متنی تا ۶۴ مگابایت اسکن می‌شوند؛ فایل بزرگ‌تر یافتهٔ `warning.truncated` می‌دهد. خطوط در قطعه‌های ۱ مگابایتی با هم‌پوشانی ۴۰۹۶ بایت جریانی می‌شوند تا یک کلید دو بار گزارش نشود؛ خط خیلی بلند `warning.long_line` اضافه می‌کند. UTF-8، UTF-8 BOM و UTF-16 LE/BE رمزگشایی می‌شوند و محتوای دودویی (امضای شناخته‌شده، بایت صفر یا نسبت بالای بایت‌های کنترلی) رد می‌شود. فایل‌های خوانده‌نشده و ورودی‌های ردشدهٔ آرشیو هشدار می‌گیرند. حداکثر ۴۰۰ یافته فهرست می‌شود و آخری `warning.findings_limit` است.
+- **کد خروج:** ۰ برای سبز یا زرد، ۱ برای قرمز، ۲ برای استفادهٔ نامعتبر، مسیر خوانده‌نشده، آرشیو پشتیبانی‌نشده یا ناامن، یا مسیر خروجی ردشده. `-o` هرگز فایل موجود را بازنویسی نمی‌کند. یافته‌ها در هیچ قالبی مقدار کلید را در خود ندارند.
 
 ### امتیاز سلامت پروژه
 
@@ -483,13 +673,13 @@ vibelint diff . --base origin/main --fail-on medium --format json
 
 ### اکشن گیت‌هاب و MCP
 
-اکشن مرکب در ریشهٔ مخزن روی push و pull_request اجرا می‌شود، آرتیفکت گزارش HTML می‌سازد، خلاصهٔ جاب می‌نویسد و خروجی‌های `health-score`، `grade`، `total-findings`، `introduced-findings`، `dead-code-count`، `duplicate-count`، `complexity-count`، `analysis-status` و `report-path` را می‌دهد. حداقل دسترسی (`contents: read`) به‌صورت پیش‌فرض، بررسی هش SHA-256 فایل اجرایی، بدون `pull_request_target`، بدون تزریق شل، راهنمای صریح برای کلون‌های کم‌عمق و کامنت اختیاری پول‌ریکوئست بدون تکرار. برای آزمایش محلی می‌توانید با ورودی `vibelint-bin` یک باینری محلی بدهید. مرجع کامل و پنج نمونهٔ ورک‌فلو در [docs/github-action.md](docs/github-action.md).
+اکشن مرکب در ریشهٔ مخزن روی push و pull_request در حالت‌های `scan`، `diff` یا `compare` اجرا می‌شود، آرتیفکت گزارش می‌سازد، خلاصهٔ جاب می‌نویسد و خروجی‌های `health-score`، `grade`، `total-findings`، `introduced-findings`، `dead-code-count`، `duplicate-count`، `complexity-count`، `analysis-status` و `report-path` را می‌دهد. حالت `mode: compare` پوشه یا آرشیو قبلی `base-path` را با `path` بدون نیاز به تاریخچهٔ گیت مقایسه می‌کند و فقط یافته‌های `introduced` را در `fail-on` می‌سنجد. `format: sarif` فایل `.vibelint-action/vibelint-report.sarif` را برای بارگذاری اختیاری در GitHub code scanning می‌نویسد. حداقل دسترسی (`contents: read`) به‌صورت پیش‌فرض، بررسی هش SHA-256 فایل اجرایی، بدون `pull_request_target`، بدون تزریق شل، راهنمای صریح برای کلون‌های کم‌عمق و کامنت اختیاری پول‌ریکوئست بدون تکرار. برای آزمایش محلی می‌توانید با ورودی `vibelint-bin` یک باینری محلی بدهید. مرجع کامل و شش نمونهٔ ورک‌فلو در [docs/github-action.md](docs/github-action.md).
 
-`vibelint mcp --stdio --root /absolute/path/to/project` یک سرور محلی و فقط‌خواندنی MCP روی stdio با چهار ابزار `vibelint_scan`، `vibelint_diff`، `vibelint_explain_rule` و `vibelint_get_finding` راه می‌اندازد. نمونهٔ تنظیمات در [docs/mcp/README.md](docs/mcp/README.md).
+`vibelint mcp --stdio --root /absolute/path/to/project` یک سرور محلی و فقط‌خواندنی MCP روی stdio با شش ابزار `vibelint_scan`، `vibelint_diff`، `vibelint_compare`، `vibelint_readiness`، `vibelint_explain_rule` و `vibelint_get_finding` راه می‌اندازد. نمونهٔ تنظیمات در [docs/mcp/README.md](docs/mcp/README.md).
 
 ### نصب و سازگاری
 
-[نسخهٔ پایدار](https://github.com/zyron-orion/VibeLint/releases/latest) را برای سیستم‌عامل خود دانلود کنید و هش آن را با `SHA256SUMS` بسنجید. برای ساخت نسخهٔ ۰.۴.۰ از همین سورس، به Rust نسخهٔ ۱.۹۷ یا بالاتر و کامپایلر C نیاز دارید. در پوشهٔ اصلی سورس دستور `cargo install --path . --locked` را اجرا کنید.
+[نسخهٔ پایدار](https://github.com/zyron-orion/VibeLint/releases/latest) را برای سیستم‌عامل خود دانلود کنید و هش آن را با `SHA256SUMS` بسنجید. برای ساخت نسخهٔ ۰.۵.۰ از همین سورس، به Rust نسخهٔ ۱.۹۷ یا بالاتر و کامپایلر C نیاز دارید. در پوشهٔ اصلی سورس دستور `cargo install --path . --locked` را اجرا کنید.
 
 | سیستم‌عامل | x64 | ARM64 |
 | --- | --- | --- |
@@ -513,13 +703,16 @@ vibelint diff . --base origin/main --fail-on medium --format json
 
 - تحلیل کاملاً محلی است: پارس، قوانین، امتیاز، کارت‌ها و داشبوردها همه داخل پروسهٔ وایب‌لینت اجرا می‌شوند.
 - بدون تله‌متری و بدون فراخوانی مدل به‌صورت پیش‌فرض. بررسی اختیاری AI فقط پس از تأیید صریح از طریق کلادفلر و سرویس خارجی (و در صورت تنظیم، سرویس پشتیبان) انجام می‌شود. سطح ۱ فقط زبان، نوع تحلیل و شمارش‌ها؛ سطح ۲ خلاصه‌های پاک‌سازی‌شدهٔ یافته‌ها بدون مسیر؛ و سطح ۳ یک یافته به‌همراه قطعهٔ کدی که خودتان تأیید می‌کنید را می‌فرستد. پاسخ‌ها کلید API، خطای خام سرویس‌دهنده یا مشخصات مدل را برنمی‌گردانند؛ با این حال هویت مدل را نمی‌توان کاملاً پنهان کرد و خروجی مدل ممکن است نادرست باشد.
-- فقط‌خواندنی: فایل‌های مخزن داده هستند؛ کد پروژه هرگز اجرا و سورس هرگز ویرایش نمی‌شود.
+- فقط‌خواندنی: فایل‌های مخزن داده هستند؛ کد پروژه هرگز اجرا و سورس هرگز ویرایش نمی‌شود. `vibelint share` هیچ ورودی را تغییر نمی‌دهد، حذف یا جابه‌جا نمی‌کند و هرگز مقدار کلید پیداشده را چاپ، ثبت یا ذخیره نمی‌کند؛ گزارش آن مسیرها و نام فایل‌ها را دارد، پس آن را خصوصی بدانید.
 - تنها نوشتن‌های عادی محلی عبارت‌اند از خروجی‌هایی که خودتان با `-o`، `--card` و `--badge` درخواست می‌کنید، ورودی‌های کش ماندگار محتوامحور در پوشهٔ کش کاربر (`--no-cache` یا `VIBELINT_NO_CACHE=1` آن را غیرفعال می‌کند) و فضای موقت خصوصی فایل فشرده که پس از پایان، خطا یا لغو پاک می‌شود.
 - صفحهٔ معرفی در `site/` ایستا است، کوکی و ردیاب ندارد و فونت‌ها را از همان دامنه سرو می‌کند.
 - گزارش HTML مسیرها و شواهد پروژه را در خود دارد؛ قبل از اشتراک‌گذاری آن را بررسی کنید.
 
-### محدودیت‌های شناخته‌شده (۰.۴.۰)
+### محدودیت‌های شناخته‌شده (۰.۵.۰)
 
+- **آمادگی:** تشخیص الگومحور است و نبود اطلاعات حساس را اثبات نمی‌کند؛ اعتبار استثناها به همان اندازهٔ فایل استثناست. ساخت baseline تاریخ انقضای آینده و دلیل می‌خواهد، توکن‌های حساس با اطمینان بالا را waive نمی‌کند و استثنای منقضی خودکار فعال می‌شود. هوک‌های ساخته‌شده اگر `vibelint` در `PATH` نباشد خود را رد می‌کنند.
+- **بررسی پیش از اشتراک‌گذاری:** این بررسی یک اسکنر الگومحور است و اثبات امن بودن پوشه نیست. آرشیوهای رمزدار یا اسناد رمزدار را باز نمی‌کند، داخل پوشه‌های اضافه‌ای که گزارش می‌کند را اسکن نمی‌کند (کل پوشه برای حذف فهرست می‌شود)، محتوای دودویی را رد می‌کند، فایل‌های متنی را در ۶۴ مگابایت و فهرست را در ۴۰۰ یافته محدود می‌کند. ممکن است کلید واقعی‌ای که شبیه نمونه است از دست برود و فیکسچر تست هنوز قرمز شود. تاریخچهٔ گیت، پیام‌های کامیت و فرادادهٔ فایل بررسی نمی‌شوند.
+- **SARIF:** خروجی فقط محلی نوشته می‌شود و وایب‌لینت آن را آپلود نمی‌کند. GitHub code scanning به مرحلهٔ جداگانهٔ `upload-sarif` با دسترسی مناسب نیاز دارد و برای هر نوع مخزنی در دسترس نیست. SARIF شناسهٔ قاعده، مسیر نسبی، اثرانگشت و نام الگو را دارد و مقدار خام توکن یا شواهد را در خود ندارد.
 - **فایل‌های فشرده:** RAR شناسایی می‌شود اما استخراج نمی‌شود؛ جریان‌های مستقل `.bz2`/`.xz`/`.zst` (نه TAR) پشتیبانی نمی‌شوند؛ بازنویسی ZIP64 برای ورودی تکراری با حجم بیش از ۴ گیگابایت آزمایش نشده است؛ فایل رمزدار رد می‌شود و رمز پرسیده نمی‌شود.
 - **جریان و حافظه:** دسته‌بندی محدود برای `scan` (CLI، MCP، دسکتاپ و فشرده) اعمال می‌شود. `vibelint diff` هنوز snapshot پایهٔ گیت را یک‌جا می‌سازد؛ واقعیت‌های فشردهٔ پارس‌شده و متن Rust برای اسکن ماکروها پس از هر دسته نگه داشته می‌شوند.
 - **زبان‌ها:** تحلیل کامل شش‌قانونی همچنان محدود به Rust، JS/TS/JSX/TSX، Python، Go و Java است. اسکریپت‌های Vue/Svelte/HTML بدون قالب و استایل تحلیل می‌شوند؛ C، C++، C#، PHP، Ruby، Kotlin، Swift، Dart، Lua، Scala، Shell و PowerShell آداپتور AST برای پیچیدگی و تکرار بدنه دارند و ادعای شش‌قانونی یا کد مرده ندارند؛ فرمت‌های ساختاری فقط بررسی محدود یا فهرست‌برداری‌اند. Latin-1/Windows-1252 رمزگشایی نمی‌شود.
@@ -553,7 +746,7 @@ node --test gateway/test.mjs
 
 <div dir="rtl">
 
-مستندات: [فایل‌های فشرده](docs/archives.md) · [پشتیبانی زبان‌ها](LANGUAGE_SUPPORT.md) · [دسکتاپ](docs/desktop.md) · [امنیت](SECURITY_REVIEW.md) · [عملکرد](PERFORMANCE_REPORT.md) · [دقت](ACCURACY_REPORT.md) · [وضعیت پیاده‌سازی](IMPLEMENTATION_STATUS.md) · [یادداشت انتشار ۰٫۴٫۰](docs/release-v0.4.0.md) · [امتیاز سلامت](docs/health-score.md) · [کارت‌ها](docs/share-cards.md) · [رست](docs/roast-mode.md) · [بررسی اختیاری AI](docs/ai.md) · [اکشن گیت‌هاب](docs/github-action.md) · [نصب و پلتفرم‌ها](docs/installation.md) · [بج‌ها](docs/badges.md) · [وب‌سایت](docs/website.md) · [پوشش قوانین](docs/rules-coverage.md) · [دقت](docs/accuracy.md) · [MCP](docs/mcp/README.md) · [اسکیمای JSON](docs/schema/vibelint-report-v1.0.schema.json) · [تاریخچهٔ تغییرات](CHANGELOG.md) · [مشارکت](CONTRIBUTING.md) · [گزارش راستی‌آزمایی AI](AI_REVIEW.md) · [گزارش راستی‌آزمایی](REVIEW.md).
+مستندات: [فایل‌های فشرده](docs/archives.md) · [پشتیبانی زبان‌ها](LANGUAGE_SUPPORT.md) · [دسکتاپ](docs/desktop.md) · [امنیت](SECURITY_REVIEW.md) · [عملکرد](PERFORMANCE_REPORT.md) · [دقت](ACCURACY_REPORT.md) · [وضعیت پیاده‌سازی](IMPLEMENTATION_STATUS.md) · [یادداشت انتشار ۰٫۵٫۰](docs/release-v0.5.0.md) · [یادداشت انتشار ۰٫۴٫۰](docs/release-v0.4.0.md) · [امتیاز سلامت](docs/health-score.md) · [کارت‌ها](docs/share-cards.md) · [رست](docs/roast-mode.md) · [بررسی اختیاری AI](docs/ai.md) · [اکشن گیت‌هاب](docs/github-action.md) · [نصب و پلتفرم‌ها](docs/installation.md) · [بج‌ها](docs/badges.md) · [وب‌سایت](docs/website.md) · [پوشش قوانین](docs/rules-coverage.md) · [دقت](docs/accuracy.md) · [MCP](docs/mcp/README.md) · [اسکیمای JSON](docs/schema/vibelint-report-v1.0.schema.json) · [تاریخچهٔ تغییرات](CHANGELOG.md) · [مشارکت](CONTRIBUTING.md) · [گزارش راستی‌آزمایی AI](AI_REVIEW.md) · [گزارش راستی‌آزمایی](REVIEW.md).
 
 مشارکت شما خوش‌آمد است؛ اول [CONTRIBUTING.md](CONTRIBUTING.md) را بخوانید. مجوز پروژه MIT است ([LICENSE](LICENSE)) و فونت‌های همراه در `src/assets/fonts/` تحت مجوز SIL Open Font License 1.1 هستند.
 

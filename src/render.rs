@@ -830,6 +830,7 @@ pub fn render(report: &Report, format: &str, style: Style) -> String {
         "markdown" => render_markdown(report),
         "prompt" => render_prompt(report),
         "html" => crate::html::render_html(report),
+        "sarif" => crate::sarif::render(report),
         _ => render_text(report, style),
     }
 }

@@ -1,6 +1,6 @@
 # Archive inputs
 
-VibeLint 0.4.0 can analyze a supported archive directly without manual extraction. The same archive pipeline is used by the CLI (`vibelint scan ARCHIVE`), the MCP `vibelint_scan` tool, and the desktop **Open Archive** / drag-and-drop workflow. JSON, text, Markdown, HTML and the desktop dashboard all receive the same report, with paths relative to the project root inside the archive.
+VibeLint 0.5.0 can analyze a supported archive directly without manual extraction. The same archive pipeline is used by the CLI (`vibelint scan ARCHIVE`), the MCP tools `vibelint_scan`, `vibelint_compare` and `vibelint_readiness`, and the desktop **Open Archive** / drag-and-drop workflow. JSON, SARIF, text, Markdown, HTML and the desktop dashboard all receive the same report, with paths relative to the project root inside the archive.
 
 `vibelint compare BASE CURRENT` also accepts folders, archives or one of each. Both snapshots are extracted into separate private workspaces with the same signature checks, budgets and cleanup, and reports contain only snapshot-relative paths and comparison labels. `vibelint readiness ARCHIVE` uses the same safe workspace extraction before checking files and cleans up before exit.
 

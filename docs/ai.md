@@ -115,7 +115,7 @@ vibelint scan . --ai --ai-mode findings --ai-module src/features/billing
 
 Existing privacy and cost controls are unchanged: preview first, explicit consent, server-side
 provider configuration, opaque errors, quotas, origin allowlist and reasoning-trace stripping. The
-0.4.0 client and gateway do **not** reintroduce a fixed 45-second provider deadline or a fixed
+0.5.0 client and gateway do **not** reintroduce a fixed 45-second provider deadline or a fixed
 model output-token cap; output length follows provider defaults and operators control cost through
 the documented quotas.
 

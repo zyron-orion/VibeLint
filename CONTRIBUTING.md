@@ -77,6 +77,14 @@ cargo +stable-x86_64-pc-windows-gnu test --target x86_64-pc-windows-gnu --worksp
 5. **Run the full verification list above** and report failures honestly. For UI or script
    changes also run the relevant installer, action and Playwright checks.
 
+## Working on v0.5.0 features
+
+- **Readiness scanning and exceptions:** secret scanning splits long lines into overlapping chunks and must deduplicate matches across chunk boundaries; content-based binary detection must never replace literal UTF-16 or UTF-8 decoding. Findings carry `RF-...` fingerprints; exceptions require a reason and a `YYYY-MM-DD` expiry, expired entries reactivate, and baseline writing must never waive high-confidence secrets. Keep `tests/v050_features.rs` and the readiness unit tests passing.
+- **SARIF:** `src/sarif.rs` renders deterministic SARIF 2.1.0 for code and readiness reports. Rule IDs stay the existing VibeLint IDs, artifact URIs stay root-relative and percent-encoded, and raw secret values or finding evidence must never appear. Output must stay byte-identical across `--threads`.
+- **Project bootstrap:** `src/init.rs` is offline and deterministic. It never overwrites without `--force`, never installs hooks without explicit confirmation, respects symlinks and Git worktree `commondir`, and pins external actions by commit SHA. Keep coverage in `tests/v050_features.rs` for every safety rule.
+- **MCP:** `vibelint_readiness` and `vibelint_compare` are read-only and share the root confinement, archive limits, 120-second timeout, two-job concurrency bound and cleanup rules. Readiness uses its own four-report/32 MiB cache; compare reuses the code-report cache and `vibelint_get_finding`.
+- **GitHub Action compare mode:** `base-path` is required in `compare` mode, validated inside the repository workspace and ignored in `scan`/`diff`. Reports go to the workspace root `.vibelint-action/`. Only `introduced` findings are gated. Add cases to `tests/github_action.rs`.
+
 ## Working on v0.4.0 features
 
 - **Archives:** signature detection and extraction live in `src/archive.rs`. Archive limits are operator-only (CLI flags or environment); never read limits from project config or the archive itself. Extraction must stay inside `ArchiveWorkspace` so cleanup runs on every exit path. Keep CLI, MCP, desktop and AI tests in parity. See `docs/archives.md` and `SECURITY_REVIEW.md`.

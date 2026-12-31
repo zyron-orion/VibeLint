@@ -31,12 +31,13 @@ pub const EXIT_PARTIAL: i32 = 3;
     name = "vibelint",
     version,
     about = "Offline reviewer for codebases after a coding session: dead code candidates, structural duplicates, complexity, dependency cycles and unused packages, with Git comparison.",
-    after_help = "Examples:\n  vibelint scan .\n  vibelint scan project.zip --format html -o report.html\n  vibelint scan . --generated-mode separate --scan-mode smart --memory-mb 64\n  vibelint scan . --scan-mode custom --include 'src/**' --language rust --ignore CPLX001\n  vibelint compare old.zip new.zip --format markdown\n  vibelint readiness . --format text\n  vibelint scan . --format json --fail-on medium\n  vibelint scan . --format html -o report.html\n  vibelint scan . --roast --lang fa\n  vibelint scan . --ai --ai-mode findings --ai-project packages/web\n  vibelint scan . --card report.png --card-theme dark --card-size social\n  vibelint scan . --badge health.svg --badge grade=grade.svg\n  vibelint diff . --base HEAD --format markdown\n  vibelint diff . --format prompt -o review.txt\n  vibelint mcp --stdio --root /absolute/path/to/project\n\nMCP server:\n  --stdio                              serve MCP JSON-RPC over stdin/stdout (only transport)\n  --root DIR                           fixed trusted root; every tool call is confined to it\n\nShared options:\n  --format text|compact|json|markdown|prompt|html   report format (default text)\n  -o, --output FILE                    write the report to FILE\n  --no-color                           disable ANSI color (NO_COLOR is honored)\n  --threads N                          parsing worker threads (1-256)\n  --memory-mb N                        streaming batch memory budget (8-4096, default 64)\n  --no-cache, --cache-dir DIR          disable or relocate the persistent content-addressed scan cache\n  --generated-mode exclude|separate|include  generated/minified source handling\n  --scan-mode smart|full|custom     smart separates tests/fixtures/bench/samples from the main score; full analyzes everything; custom uses --include/--language\n  --include GLOB (repeatable)       custom scope allowlist or smart-mode override\n  --language LANG (repeatable)      custom scope language filter\n  --ignore SELECTOR (repeatable)    suppress a rule ID, finding ID or RULE:path prefix\n  --archive-max-depth|mb|file-mb|files|ratio  operator-only archive extraction limits\n  --config FILE                        configuration file instead of vibelint.toml\n  scan PATH may be a directory or supported archive: zip, 7z, tar, tar.gz/tgz, tar.xz, tar.bz2, tar.zst, gz; RAR is rejected\n  --only LIST                          comma-separated: dead,duplicates,complexity,deps\n  --fail-on LEVEL                      off|low|medium|high (default off)\n  --roast                              add an offline Roast My Code message\n  --ai                                 preview and confirm optional online review (aggregate counts by default)
+    after_help = "Examples:\n  vibelint scan .\n  vibelint scan project.zip --format html -o report.html\n  vibelint scan . --generated-mode separate --scan-mode smart --memory-mb 64\n  vibelint scan . --scan-mode custom --include 'src/**' --language rust --ignore CPLX001\n  vibelint compare old.zip new.zip --format markdown\n  vibelint readiness . --format text\n  vibelint share ./my-project\n  vibelint share ./my-project.zip --format html -o share-report.html\n  vibelint readiness . --format sarif -o readiness.sarif\n  vibelint readiness . --write-baseline readiness-baseline.json --expires 2027-03-31 --reason \"Legacy release triage\"\n  vibelint init . --github-workflow --hook pre-commit --dry-run\n  vibelint scan . --format sarif -o vibelint.sarif\n  vibelint scan . --format json --fail-on medium\n  vibelint scan . --format html -o report.html\n  vibelint scan . --roast --lang fa\n  vibelint scan . --ai --ai-mode findings --ai-project packages/web\n  vibelint scan . --card report.png --card-theme dark --card-size social\n  vibelint scan . --badge health.svg --badge grade=grade.svg\n  vibelint diff . --base HEAD --format markdown\n  vibelint diff . --format prompt -o review.txt\n  vibelint mcp --stdio --root /absolute/path/to/project\n\nMCP server:\n  --stdio                              serve MCP JSON-RPC over stdin/stdout (only transport)\n  --root DIR                           fixed trusted root; every tool call is confined to it\n\nShared options:\n  --format text|compact|json|markdown|prompt|html|sarif   report format (default text)\n  -o, --output FILE                    write the report to FILE\n  --no-color                           disable ANSI color (NO_COLOR is honored)\n  --threads N                          parsing worker threads (1-256)\n  --memory-mb N                        streaming batch memory budget (8-4096, default 64)\n  --no-cache, --cache-dir DIR          disable or relocate the persistent content-addressed scan cache\n  --generated-mode exclude|separate|include  generated/minified source handling\n  --scan-mode smart|full|custom     smart separates tests/fixtures/bench/samples from the main score; full analyzes everything; custom uses --include/--language\n  --include GLOB (repeatable)       custom scope allowlist or smart-mode override\n  --language LANG (repeatable)      custom scope language filter\n  --ignore SELECTOR (repeatable)    suppress a rule ID, finding ID or RULE:path prefix\n  --archive-max-depth|mb|file-mb|files|ratio  operator-only archive extraction limits\n  --config FILE                        configuration file instead of vibelint.toml\n  scan PATH may be a directory or supported archive: zip, 7z, tar, tar.gz/tgz, tar.xz, tar.bz2, tar.zst, gz; RAR is rejected\n  --only LIST                          comma-separated: dead,duplicates,complexity,deps\n  --fail-on LEVEL                      off|low|medium|high (default off; diff and compare gate introduced findings only)\n  --roast                              add an offline Roast My Code message\n  --ai                                 preview and confirm optional online review (aggregate counts by default)
   --ai-confirm                         consent to send without a prompt; requires --ai
   --ai-mode summary|findings|context   review level: counts only, sanitized findings, or one finding with snippet
   --ai-finding ID                      active finding ID for --ai-mode context
   --ai-goal explain|fix|prompt         context review goal (default explain)\n  --ai-project|--ai-module|--ai-language  local-only filters for which findings are reviewed
-  --lang en|fa                         language for --ai, --roast and --card (default en)\n  --roast-seed N                       seed for reproducible roast variation (default 0)\n  --card FILE                          also write a PNG or SVG share card (by extension)\n  --card-theme light|dark              card theme (default light)\n  --card-size social|square            card dimensions: 1200x630 or 1080x1080 (default social)\n  --project-name NAME                  optional project name on the card (omitted by default)\n  --badge [KIND=]FILE                  also write an SVG badge (health, grade, dead, duplicates, complexity, deps)\n  diff also accepts --base REV         base commit (default HEAD)\n\nExit codes: 0 completed, 1 threshold met, 2 invalid usage/config or missing base,\n3 partial analysis (report still written). Precedence: 2, then 3, then 1, then 0."
+  --lang en|fa                         language for --ai, --roast, --card and share (default en)\n  --roast-seed N                       seed for reproducible roast variation (default 0)\n  --card FILE                          also write a PNG or SVG share card (by extension)\n  --card-theme light|dark              card theme (default light)\n  --card-size social|square            card dimensions: 1200x630 or 1080x1080 (default social)\n  --project-name NAME                  optional project name on the card (omitted by default)\n  --badge [KIND=]FILE                  also write an SVG badge (health, grade, dead, duplicates, complexity, deps)\n  diff also accepts --base REV         base commit (default HEAD)\n  readiness options                    --advisory-db FILE, --exceptions FILE, --write-baseline FILE --expires YYYY-MM-DD --reason TEXT
+  share options                        --format text|json|markdown|html, --lang en|fa, --no-color (exit 1 when the result is red)\n  init options                         --github-workflow, --hook pre-commit|pre-push, --install-hooks (-y), --dry-run, --force\n\nExit codes: 0 completed, 1 threshold met, 2 invalid usage/config or missing base,\n3 partial analysis (report still written). Precedence: 2, then 3, then 1, then 0."
 )]
 pub struct Cli {
     #[command(subcommand)]
@@ -53,6 +54,10 @@ pub enum Command {
     Compare(CompareArgs),
     /// Run offline release-readiness checks and print a report.
     Readiness(ReadinessArgs),
+    /// Check a folder or archive for secrets and extra files before sharing it.
+    Share(ShareArgs),
+    /// Create a safe starter config and optional workflow or Git hooks offline.
+    Init(InitArgs),
     /// Run a local read-only Model Context Protocol server over stdio.
     Mcp(McpArgs),
 }
@@ -67,6 +72,8 @@ pub enum Format {
     Prompt,
     /// Self-contained offline HTML report (prefer `-o report.html`).
     Html,
+    /// SARIF 2.1.0 for code scanning and CI annotation (prefer `-o report.sarif`).
+    Sarif,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
@@ -174,7 +181,7 @@ impl GeneratedModeArg {
 
 #[derive(Debug, Args)]
 pub struct CommonArgs {
-    /// Output format: text, compact, json, markdown, prompt or html.
+    /// Output format: text, compact, json, markdown, prompt, html or sarif.
     #[arg(long, value_enum, default_value = "text")]
     pub format: Format,
     /// Write the report to FILE instead of stdout (must not overwrite an existing path or a scanned input).
@@ -201,7 +208,7 @@ pub struct CommonArgs {
     /// Comma-separated category filter: dead,duplicates,complexity,deps.
     #[arg(long, value_name = "LIST")]
     pub only: Option<String>,
-    /// Exit 1 when a visible finding meets this severity (diff mode: introduced findings only).
+    /// Exit 1 when a visible finding meets this severity (diff and compare modes: introduced findings only).
     #[arg(long, value_enum, default_value = "off")]
     pub fail_on: FailOn,
     /// Add an offline "Roast My Code" line (deterministic; never mocks incomplete or empty scans).
@@ -231,7 +238,7 @@ pub struct CommonArgs {
     /// Restrict AI review to one detected project by root, id or name. Local filter only.
     #[arg(long, value_name = "PROJECT", requires = "ai")]
     pub ai_project: Option<String>,
-    /// Language for --ai, --roast and --card: en or fa (default en).
+    /// Language for --ai, --roast, --card and share: en or fa (default en).
     #[arg(long, value_enum, default_value = "en")]
     pub lang: Lang,
     /// Seed for reproducible roast variation (default 0).
@@ -320,7 +327,7 @@ pub struct ReadinessArgs {
     /// Project folder or supported archive to inspect.
     #[arg(default_value = ".")]
     pub path: PathBuf,
-    /// Output format: text, json, markdown or html.
+    /// Output format: text, json, markdown, html or sarif.
     #[arg(long, value_enum, default_value = "text")]
     pub format: Format,
     /// Write the report to FILE instead of stdout.
@@ -329,12 +336,94 @@ pub struct ReadinessArgs {
     /// Optional local JSON advisory database for offline vulnerability matching.
     #[arg(long, value_name = "FILE")]
     pub advisory_db: Option<PathBuf>,
-    /// Archive extraction limits profile/resource flags are shared with scan via environment.
+    /// Apply time-boxed exceptions from FILE and report waived and expired items.
+    #[arg(long, value_name = "FILE")]
+    pub exceptions: Option<PathBuf>,
+    /// Write a time-boxed baseline exception file for current findings (never high-confidence secrets).
+    #[arg(long, value_name = "FILE")]
+    pub write_baseline: Option<PathBuf>,
+    /// Inclusive expiry date for --write-baseline (YYYY-MM-DD, after today).
+    #[arg(long, value_name = "YYYY-MM-DD", requires = "write_baseline")]
+    pub expires: Option<String>,
+    /// Reason recorded in every exception created by --write-baseline.
+    #[arg(long, value_name = "TEXT", requires = "write_baseline")]
+    pub reason: Option<String>,
+    /// Memory budget for the embedded code health scan, 8-4096 MiB (default 64).
     #[arg(long, value_name = "MB", value_parser = clap::value_parser!(u64).range(8..=4096))]
     pub memory_mb: Option<u64>,
     /// Use FILE as the configuration instead of <PATH>/vibelint.toml.
     #[arg(long, value_name = "FILE")]
     pub config: Option<PathBuf>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum ShareFormat {
+    /// Plain-language traffic light with files to remove and clean.
+    Text,
+    /// Machine-readable report with rule IDs and exact locations.
+    Json,
+    Markdown,
+    /// Self-contained offline HTML report (prefer `-o share-report.html`).
+    Html,
+}
+
+#[derive(Debug, Args)]
+pub struct ShareArgs {
+    /// Folder or supported archive to check before sharing.
+    #[arg(default_value = ".")]
+    pub path: PathBuf,
+    /// Output format: text, json, markdown or html.
+    #[arg(long, value_enum, default_value = "text")]
+    pub format: ShareFormat,
+    /// Write the report to FILE instead of stdout.
+    #[arg(short = 'o', long = "output", value_name = "FILE")]
+    pub output: Option<PathBuf>,
+    /// Language for the text, Markdown and HTML output: en or fa.
+    #[arg(long, value_enum, default_value = "en")]
+    pub lang: Lang,
+    /// Disable ANSI color in the text output (NO_COLOR is also honored).
+    #[arg(long)]
+    pub no_color: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum HookArg {
+    PreCommit,
+    PrePush,
+}
+
+impl HookArg {
+    fn kind(self) -> crate::init::HookKind {
+        match self {
+            HookArg::PreCommit => crate::init::HookKind::PreCommit,
+            HookArg::PrePush => crate::init::HookKind::PrePush,
+        }
+    }
+}
+
+#[derive(Debug, Args)]
+pub struct InitArgs {
+    /// Existing project directory to initialize.
+    #[arg(default_value = ".")]
+    pub path: PathBuf,
+    /// Replace generated target files that already exist.
+    #[arg(long)]
+    pub force: bool,
+    /// Print planned actions without writing or installing anything.
+    #[arg(long)]
+    pub dry_run: bool,
+    /// Also generate .github/workflows/vibelint.yml.
+    #[arg(long)]
+    pub github_workflow: bool,
+    /// Generate a .githooks hook (repeatable: pre-commit, pre-push).
+    #[arg(long = "hook", value_enum, action = clap::ArgAction::Append)]
+    pub hooks: Vec<HookArg>,
+    /// Install generated hooks into .git/hooks after confirmation.
+    #[arg(long)]
+    pub install_hooks: bool,
+    /// Confirm hook installation without an interactive prompt.
+    #[arg(long, short = 'y')]
+    pub yes: bool,
 }
 
 #[derive(Debug, Args)]
@@ -390,11 +479,179 @@ pub fn run(cli: Cli) -> i32 {
         Command::Diff(args) => run_diff(args),
         Command::Compare(args) => run_compare(args),
         Command::Readiness(args) => run_readiness(args),
+        Command::Share(args) => run_share(args),
+        Command::Init(args) => run_init(args),
         Command::Mcp(args) => run_mcp(args),
     }
 }
 
+fn run_init(args: InitArgs) -> i32 {
+    let canonical = match std::fs::canonicalize(&args.path) {
+        Ok(p) => p,
+        Err(e) => {
+            return usage_error(
+                &format!("path `{}` cannot be read: {e}", args.path.display()),
+                "pass an existing project directory",
+            )
+        }
+    };
+    let is_dir = std::fs::metadata(&canonical)
+        .map(|m| m.is_dir())
+        .unwrap_or(false);
+    if !is_dir {
+        return usage_error(
+            &format!("path `{}` is not a directory", args.path.display()),
+            "vibelint init creates files inside an existing project directory",
+        );
+    }
+    let mut install_hooks = args.install_hooks;
+    if install_hooks && args.hooks.is_empty() {
+        return usage_error(
+            "--install-hooks needs at least one --hook pre-commit or --hook pre-push",
+            "select hooks to generate and install",
+        );
+    }
+    let hooks_dir =
+        if install_hooks {
+            match crate::init::hooks_dir_for(&canonical) {
+                Ok(dir) => Some(dir),
+                Err(e) => return usage_error(
+                    &format!("hook installation is not available: {e}"),
+                    "run init inside a Git repository, or generate hooks without --install-hooks",
+                ),
+            }
+        } else {
+            None
+        };
+    if install_hooks && !args.dry_run && !args.yes {
+        if !std::io::stdin().is_terminal() {
+            return usage_error(
+                "hook installation needs explicit confirmation",
+                "re-run interactively and answer yes, or pass --yes with --install-hooks",
+            );
+        }
+        print!(
+            "Install generated hook(s) into {}? Type yes to continue: ",
+            hooks_dir
+                .as_deref()
+                .map(|d| d.display().to_string())
+                .unwrap_or_else(|| ".git/hooks".to_string())
+        );
+        let _ = std::io::stdout().flush();
+        let mut answer = String::new();
+        if std::io::stdin().read_line(&mut answer).is_err() {
+            answer.clear();
+        }
+        let accepted = matches!(answer.trim().to_ascii_lowercase().as_str(), "y" | "yes");
+        if !accepted {
+            install_hooks = false;
+            eprintln!(
+                "Hook installation declined; hook files will still be generated in .githooks/."
+            );
+        }
+    }
+    let options = crate::init::InitOptions {
+        force: args.force,
+        dry_run: args.dry_run,
+        github_workflow: args.github_workflow,
+        hooks: args.hooks.iter().map(|h| h.kind()).collect(),
+        install_hooks,
+    };
+    let result = match crate::init::initialize(&canonical, &options) {
+        Ok(r) => r,
+        Err(e) => {
+            return usage_error(
+                &format!("initialization failed: {e}"),
+                "fix the conflicting path and try again; existing files require --force",
+            )
+        }
+    };
+    for line in &result.plan {
+        println!("{line}");
+    }
+    if args.dry_run {
+        println!("Dry run: no files were written and no hooks were installed.");
+    } else {
+        for rel in &result.written {
+            println!("wrote {rel}");
+        }
+        for rel in &result.skipped {
+            println!("kept existing {rel} (use --force to replace)");
+        }
+        for rel in &result.hooks_installed {
+            println!("installed hook {rel}");
+        }
+        for rel in &result.hooks_skipped {
+            println!("skipped hook {rel} (existing or source hook was kept)");
+        }
+        println!(
+            "Done: {} file(s) written, {} existing file(s) kept, {} hook(s) installed.",
+            result.written.len(),
+            result.skipped.len(),
+            result.hooks_installed.len()
+        );
+    }
+    if !args.hooks.is_empty() && !options.install_hooks {
+        println!(
+            "Hint: enable generated hooks with `git config core.hooksPath .githooks`, or re-run with --install-hooks --yes."
+        );
+    }
+    EXIT_OK
+}
+
 fn run_readiness(args: ReadinessArgs) -> i32 {
+    // Argument-only validation runs before the target is opened so invalid
+    // exception or baseline options never extract an archive or start a scan.
+    let exceptions =
+        match args.exceptions.as_deref() {
+            Some(path) => match crate::readiness::load_exceptions(path) {
+                Ok(list) => list,
+                Err(e) => return usage_error(
+                    &format!("exceptions could not be loaded: {e}"),
+                    "pass a valid JSON exception file created manually or with --write-baseline",
+                ),
+            },
+            None => Vec::new(),
+        };
+    if args.write_baseline.is_some() {
+        let expires = match args.expires.as_deref() {
+            Some(v) => v,
+            None => {
+                return usage_error(
+                    "--write-baseline needs --expires YYYY-MM-DD",
+                    "baselines are time-boxed; set an expiry date after today",
+                )
+            }
+        };
+        let reason = match args.reason.as_deref() {
+            Some(v) => v,
+            None => {
+                return usage_error(
+                    "--write-baseline needs --reason TEXT",
+                    "record why the baseline exists",
+                )
+            }
+        };
+        if reason.trim().is_empty() {
+            return usage_error(
+                "--reason must not be empty when writing a baseline",
+                "record why the baseline exists",
+            );
+        }
+        if !crate::readiness::valid_date(expires) {
+            return usage_error(
+                &format!("invalid --expires `{expires}`; use YYYY-MM-DD"),
+                "choose a future YYYY-MM-DD expiry",
+            );
+        }
+        let today = crate::readiness::today_utc();
+        if expires <= today.as_str() {
+            return usage_error(
+                &format!("--expires {expires} must be after today ({today} UTC); baselines are time-boxed"),
+                "choose a future YYYY-MM-DD expiry",
+            );
+        }
+    }
     let canonical = match std::fs::canonicalize(&args.path) {
         Ok(p) => p,
         Err(e) => {
@@ -446,6 +703,27 @@ fn run_readiness(args: ReadinessArgs) -> i32 {
         }
         return code;
     }
+    if let Some(baseline) = args.write_baseline.as_deref() {
+        if let Err(code) = check_output(None, &Some(baseline.to_path_buf()), &BTreeSet::new()) {
+            if let Some(ws) = workspace.take() {
+                let _ = ws.cleanup();
+            }
+            return code;
+        }
+        if args
+            .output
+            .as_deref()
+            .is_some_and(|out| normalized_output_path(out) == normalized_output_path(baseline))
+        {
+            if let Some(ws) = workspace.take() {
+                let _ = ws.cleanup();
+            }
+            return usage_error(
+                "--write-baseline and --output must use different files",
+                "choose a separate file for the baseline or omit -o to print the report",
+            );
+        }
+    }
     let memory = crate::api::memory_budget_bytes(args.memory_mb);
     let report = crate::readiness::inspect(
         &root,
@@ -459,7 +737,7 @@ fn run_readiness(args: ReadinessArgs) -> i32 {
             eprintln!("warning: {e}");
         }
     }
-    let report = match report {
+    let mut report = match report {
         Ok(r) => r,
         Err(e) => {
             return usage_error(
@@ -468,10 +746,59 @@ fn run_readiness(args: ReadinessArgs) -> i32 {
             )
         }
     };
+    if !exceptions.is_empty() || args.exceptions.is_some() {
+        let today = crate::readiness::today_utc();
+        if let Err(e) = crate::readiness::apply_exceptions(&mut report, &exceptions, &today) {
+            return usage_error(
+                &format!("exceptions could not be applied: {e}"),
+                "fix the exception file; each entry needs fingerprint, reason and YYYY-MM-DD expiry",
+            );
+        }
+    }
+    if let Some(baseline_path) = args.write_baseline.as_deref() {
+        let expires = match args.expires.as_deref() {
+            Some(v) => v,
+            None => {
+                return usage_error(
+                    "--write-baseline needs --expires YYYY-MM-DD",
+                    "baselines are time-boxed; set an expiry date after today",
+                )
+            }
+        };
+        let reason = match args.reason.as_deref() {
+            Some(v) => v,
+            None => {
+                return usage_error(
+                    "--write-baseline needs --reason TEXT",
+                    "record why the baseline exists",
+                )
+            }
+        };
+        let (file, skipped_high_secrets) =
+            match crate::readiness::build_baseline(&report, expires, reason) {
+                Ok(v) => v,
+                Err(e) => return usage_error(&e, "choose a future YYYY-MM-DD expiry and a reason"),
+            };
+        let body = crate::readiness::render_exception_file(&file);
+        if let Err(code) = write_bytes(&root, &Some(baseline_path.to_path_buf()), body.as_bytes()) {
+            return code;
+        }
+        if skipped_high_secrets > 0 {
+            eprintln!(
+                "warning: {skipped_high_secrets} high-confidence secret finding(s) were not added to the baseline; remove or rotate them instead"
+            );
+        }
+        eprintln!(
+            "wrote baseline with {} exception(s) to {}",
+            file.exceptions.len(),
+            baseline_path.display()
+        );
+    }
     let fmt = match args.format {
         Format::Json => "json",
         Format::Markdown => "markdown",
         Format::Html => "html",
+        Format::Sarif => "sarif",
         _ => "text",
     };
     let rendered = crate::readiness::render(&report, fmt);
@@ -479,6 +806,94 @@ fn run_readiness(args: ReadinessArgs) -> i32 {
         return code;
     }
     if report.status == "blocked" {
+        EXIT_FINDINGS
+    } else {
+        EXIT_OK
+    }
+}
+
+fn share_color_enabled(args: &ShareArgs) -> bool {
+    matches!(args.format, ShareFormat::Text)
+        && args.output.is_none()
+        && !args.no_color
+        && std::env::var_os("NO_COLOR").is_none()
+        && std::io::stdout().is_terminal()
+}
+
+fn run_share(args: ShareArgs) -> i32 {
+    let canonical = match std::fs::canonicalize(&args.path) {
+        Ok(p) => p,
+        Err(e) => {
+            return usage_error(
+                &format!("path `{}` cannot be read: {e}", args.path.display()),
+                "pass an existing folder or supported archive",
+            )
+        }
+    };
+    let meta = match std::fs::metadata(&canonical) {
+        Ok(m) => m,
+        Err(e) => {
+            return usage_error(
+                &format!("path `{}` cannot be read: {e}", args.path.display()),
+                "pass an existing folder or supported archive",
+            )
+        }
+    };
+    let mut workspace: Option<ArchiveWorkspace> = None;
+    let (root, label, skipped) = if meta.is_dir() {
+        let label = canonical
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "project".into());
+        (canonical, label, Vec::new())
+    } else if meta.is_file() && archive::is_archive_path(&canonical) {
+        let limits = ArchiveLimits::default();
+        match archive::open_workspace(&canonical, &limits) {
+            Ok(ws) => {
+                let label = ws.info().archive_name.clone();
+                let root = ws.root().to_path_buf();
+                let skipped = ws.skipped().to_vec();
+                workspace = Some(ws);
+                (root, label, skipped)
+            }
+            Err(e) => return archive_error_message(&canonical, e),
+        }
+    } else {
+        return usage_error(
+            &format!(
+                "path `{}` is not a folder or supported archive",
+                args.path.display()
+            ),
+            "pass a project folder or a supported archive file",
+        );
+    };
+    if let Err(code) = check_output(None, &args.output, &BTreeSet::new()) {
+        if let Some(ws) = workspace.take() {
+            let _ = ws.cleanup();
+        }
+        return code;
+    }
+    let report = crate::share::inspect(&root, &label, &skipped, env!("CARGO_PKG_VERSION"));
+    if let Some(ws) = workspace.take() {
+        if let Err(e) = ws.cleanup() {
+            eprintln!("warning: {e}");
+        }
+    }
+    let fmt = match args.format {
+        ShareFormat::Text => "text",
+        ShareFormat::Json => "json",
+        ShareFormat::Markdown => "markdown",
+        ShareFormat::Html => "html",
+    };
+    let lang = match args.lang {
+        Lang::En => "en",
+        Lang::Fa => "fa",
+    };
+    let rendered = crate::share::render(&report, fmt, lang, share_color_enabled(&args));
+    if let Err(code) = write_bytes(&root, &args.output, rendered.as_bytes()) {
+        return code;
+    }
+    if report.light == "red" {
         EXIT_FINDINGS
     } else {
         EXIT_OK
@@ -533,6 +948,18 @@ fn run_compare(args: CompareArgs) -> i32 {
         Ok(l) => l,
         Err(code) => return code,
     };
+    let badges = match parse_common_extras(&args.common) {
+        Ok(b) => b,
+        Err(code) => return code,
+    };
+    // Validate output destinations before extracting archives so an invalid
+    // output path cannot leave temporary workspaces behind.
+    if let Err(code) = check_output(None, &args.common.output, &BTreeSet::new()) {
+        return code;
+    }
+    if let Err(code) = check_extras(None, &args.common, &badges, &BTreeSet::new()) {
+        return code;
+    }
     let (base_root, mut base_ws, base_label) = match open_snapshot(&args.base, &limits) {
         Ok(v) => v,
         Err(code) => return code,
@@ -558,24 +985,6 @@ fn run_compare(args: CompareArgs) -> i32 {
             return code;
         }
     };
-    let badges = match parse_common_extras(&args.common) {
-        Ok(b) => b,
-        Err(code) => {
-            if let Some(ws) = base_ws.take() {
-                let _ = ws.cleanup();
-            }
-            if let Some(ws) = cur_ws.take() {
-                let _ = ws.cleanup();
-            }
-            return code;
-        }
-    };
-    if let Err(code) = check_output(None, &args.common.output, &BTreeSet::new()) {
-        return code;
-    }
-    if let Err(code) = check_extras(None, &args.common, &badges, &BTreeSet::new()) {
-        return code;
-    }
     let memory = crate::api::memory_budget_bytes(args.common.memory_mb);
     let threads = args.common.threads.map(|t| t as usize);
     let report = crate::compare::compare_paths(
@@ -904,6 +1313,23 @@ fn scan_setup(path: &Path, common: &CommonArgs) -> Result<ScanSetup, i32> {
         .map_err(|e| archive_error_message(&canonical, e))?;
     let root = workspace.root().to_path_buf();
     Ok((only, root, Some(workspace)))
+}
+
+/// Lexically normalized destination used to detect two output flags that point
+/// at the same file before either is created.
+fn normalized_output_path(out: &Path) -> PathBuf {
+    let abs = if out.is_absolute() {
+        out.to_path_buf()
+    } else {
+        std::env::current_dir()
+            .unwrap_or_else(|_| PathBuf::from("."))
+            .join(out)
+    };
+    let parent = abs.parent().unwrap_or_else(|| Path::new("."));
+    match (std::fs::canonicalize(parent), abs.file_name()) {
+        (Ok(parent), Some(name)) => parent.join(name),
+        _ => abs,
+    }
 }
 
 fn check_output(
@@ -1286,8 +1712,9 @@ fn exit_code(report: &Report, fail_on: FailOn) -> i32 {
         false
     } else {
         let threshold = fail_on.level();
+        let introduced_only = matches!(report.mode, Mode::Diff | Mode::Compare);
         let eligible = report.findings.iter().filter(|f| {
-            if report.mode == Mode::Diff {
+            if introduced_only {
                 f.status == Status::Introduced
             } else {
                 f.status != Status::Resolved
@@ -1515,6 +1942,7 @@ fn format_name(f: Format) -> &'static str {
         Format::Markdown => "markdown",
         Format::Prompt => "prompt",
         Format::Html => "html",
+        Format::Sarif => "sarif",
     }
 }
 

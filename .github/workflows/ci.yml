@@ -320,7 +320,7 @@ jobs:
           python3 - <<'PY'
           import plistlib
           with open('VibeLint.app/Contents/Info.plist','wb') as f:
-              plistlib.dump(dict(CFBundleName='VibeLint',CFBundleIdentifier='ir.zyrondev.vibelint',CFBundleExecutable='VibeLint',CFBundleVersion='0.4.0',CFBundleShortVersionString='0.4.0',CFBundlePackageType='APPL',NSHighResolutionCapable=True),f)
+              plistlib.dump(dict(CFBundleName='VibeLint',CFBundleIdentifier='ir.zyrondev.vibelint',CFBundleExecutable='VibeLint',CFBundleVersion='0.5.0',CFBundleShortVersionString='0.5.0',CFBundlePackageType='APPL',NSHighResolutionCapable=True),f)
           PY
           codesign --force --sign - VibeLint.app
           codesign --verify --strict --verbose VibeLint.app

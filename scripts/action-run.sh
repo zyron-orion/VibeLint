@@ -44,6 +44,7 @@ lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
 INPUT_PATH="${INPUT_PATH:-.}"
 INPUT_MODE="$(lower "${INPUT_MODE:-scan}")"
 INPUT_BASE="${INPUT_BASE:-}"
+INPUT_BASE_PATH="${INPUT_BASE_PATH:-}"
 INPUT_FAIL_ON="$(lower "${INPUT_FAIL_ON:-off}")"
 INPUT_MIN_HEALTH_SCORE="${INPUT_MIN_HEALTH_SCORE:-}"
 INPUT_ROAST="$(lower "${INPUT_ROAST:-false}")"
@@ -52,7 +53,7 @@ INPUT_FORMAT="$(lower "${INPUT_FORMAT:-html}")"
 INPUT_UPLOAD_ARTIFACT="$(lower "${INPUT_UPLOAD_ARTIFACT:-true}")"
 INPUT_PR_COMMENT="$(lower "${INPUT_PR_COMMENT:-false}")"
 INPUT_VIBELINT_BIN="${INPUT_VIBELINT_BIN:-}"
-INPUT_VERSION="${INPUT_VERSION:-${INPUT_VIBELINT_VERSION:-v0.4.0}}"
+INPUT_VERSION="${INPUT_VERSION:-${INPUT_VIBELINT_VERSION:-v0.5.0}}"
 
 [ -n "${GITHUB_WORKSPACE:-}" ] || die "GITHUB_WORKSPACE is not set; this script is meant to run inside GitHub Actions."
 WORKSPACE="$GITHUB_WORKSPACE"
@@ -77,10 +78,10 @@ case "$ARCH_RAW" in
   *) die "unsupported runner architecture '${ARCH_RAW}'. This action supports Linux x86_64 runners only." ;;
 esac
 
-case "$INPUT_MODE" in scan | diff) ;; *) die "invalid mode '${INPUT_MODE}'. Use scan or diff." ;; esac
+case "$INPUT_MODE" in scan | diff | compare) ;; *) die "invalid mode '${INPUT_MODE}'. Use scan, diff or compare." ;; esac
 case "$INPUT_FAIL_ON" in off | low | medium | high) ;; *) die "invalid fail-on '${INPUT_FAIL_ON}'. Use off, low, medium or high." ;; esac
 case "$INPUT_LANG" in en | fa) ;; *) die "invalid lang '${INPUT_LANG}'. Use en or fa." ;; esac
-case "$INPUT_FORMAT" in html | markdown | json | text | compact | prompt) ;; *) die "invalid format '${INPUT_FORMAT}'. Use html, markdown, json, text, compact or prompt." ;; esac
+case "$INPUT_FORMAT" in html | markdown | json | sarif | text | compact | prompt) ;; *) die "invalid format '${INPUT_FORMAT}'. Use html, markdown, json, sarif, text, compact or prompt." ;; esac
 case "$INPUT_ROAST" in true | false) ;; *) die "invalid roast '${INPUT_ROAST}'. Use true or false." ;; esac
 case "$INPUT_PR_COMMENT" in true | false) ;; *) die "invalid pr-comment '${INPUT_PR_COMMENT}'. Use true or false." ;; esac
 case "$INPUT_UPLOAD_ARTIFACT" in true | false) ;; *) die "invalid upload-artifact '${INPUT_UPLOAD_ARTIFACT}'. Use true or false." ;; esac
@@ -95,24 +96,67 @@ if [ -n "$INPUT_BASE" ]; then
 fi
 
 # ---------- Analysis path ----------
-case "$INPUT_PATH" in
-  *$'\n'* | *$'\r'*) die "invalid path: control characters are not allowed." ;;
-  "") die "invalid path: it must not be empty." ;;
-  /* | [A-Za-z]:*) die "invalid path '${INPUT_PATH}'. Pass a path relative to the repository root, for example '.' or 'packages/app'." ;;
-esac
-OLD_IFS="$IFS"
-IFS='/'
-for part in $INPUT_PATH; do
-  [ "$part" = ".." ] && die "invalid path '${INPUT_PATH}'. '..' is not allowed; pass a path inside the repository."
-done
-IFS="$OLD_IFS"
 [ -d "$WORKSPACE" ] || die "workspace directory does not exist."
-WORKSPACE_REAL="$(cd -- "$WORKSPACE" && pwd -P)"
-ANALYSIS_DIR="$(cd -- "$WORKSPACE" && cd -- "$INPUT_PATH" 2>/dev/null && pwd -P)" || die "path '${INPUT_PATH}' does not exist in the repository or is not a directory."
-case "$ANALYSIS_DIR/" in
-  "$WORKSPACE_REAL"/*) ;;
-  *) die "path '${INPUT_PATH}' resolves outside the repository workspace." ;;
-esac
+# Resolve through Python so the workspace and every input share one native path
+# format on both Linux runners and Git Bash test hosts.
+WORKSPACE_REAL="$("$PY" -c 'import os,sys; print(os.path.realpath(sys.argv[1]).replace(os.sep, "/"))' "$WORKSPACE")" ||
+  die "workspace directory could not be resolved."
+
+validate_relative_input() {
+  local raw="$1" label="$2"
+  case "$raw" in
+    *$'\n'* | *$'\r'*) die "invalid ${label}: control characters are not allowed." ;;
+    "") die "invalid ${label}: it must not be empty." ;;
+    /* | [A-Za-z]:* | \\*) die "invalid ${label} '${raw}'. Pass a path relative to the repository root, for example '.' or 'packages/app'." ;;
+  esac
+  local old_ifs="$IFS"
+  IFS='/'
+  for part in $raw; do
+    if [ "$part" = ".." ]; then
+      IFS="$old_ifs"
+      die "invalid ${label} '${raw}'. '..' is not allowed; pass a path inside the repository."
+    fi
+  done
+  IFS="$old_ifs"
+}
+
+resolve_repo_path() {
+  local raw="$1" label="$2" verdict
+  validate_relative_input "$raw" "$label"
+  verdict="$("$PY" - "$WORKSPACE_REAL" "$raw" <<'PY'
+import os, sys
+root = os.path.realpath(sys.argv[1])
+target = os.path.realpath(os.path.join(root, sys.argv[2]))
+try:
+    inside = os.path.commonpath([root, target]) == root
+except ValueError:
+    inside = False
+if not os.path.exists(target):
+    print("missing")
+elif not inside:
+    print("outside")
+else:
+    print("ok\t" + target.replace(os.sep, "/"))
+PY
+)" || die "could not resolve ${label} '${raw}'."
+  case "$verdict" in
+    ok$'\t'*) printf '%s' "${verdict#ok$'\t'}" ;;
+    missing) die "${label} '${raw}' does not exist in the repository." ;;
+    *) die "${label} '${raw}' resolves outside the repository workspace." ;;
+  esac
+}
+
+ANALYSIS_DIR="$(resolve_repo_path "$INPUT_PATH" "path")" || exit 2
+BASE_PATH=""
+if [ "$INPUT_MODE" = "compare" ]; then
+  [ -n "$INPUT_BASE_PATH" ] || die "base-path is required in compare mode. Set it to an earlier folder or supported archive inside the repository."
+  BASE_PATH="$(resolve_repo_path "$INPUT_BASE_PATH" "base-path")" || exit 2
+  if [ "$BASE_PATH" = "$WORKSPACE_REAL" ] && [ "$ANALYSIS_DIR" = "$WORKSPACE_REAL" ]; then
+    note "compare mode is comparing the repository with itself; no changes are expected."
+  fi
+else
+  [ -d "$ANALYSIS_DIR" ] || die "path '${INPUT_PATH}' is not a directory. Scan and diff modes analyze directories; use compare mode for archives."
+fi
 
 # ---------- Resolve the VibeLint binary ----------
 BIN_DIR="${RUNNER_TEMP:-/tmp}/vibelint-action-bin"
@@ -124,7 +168,7 @@ if [ -n "$INPUT_VIBELINT_BIN" ]; then
 else
   VERSION="$INPUT_VERSION"
   case "$VERSION" in v*) ;; *) VERSION="v$VERSION" ;; esac
-  [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]] || die "invalid version '${INPUT_VERSION}'. Use a release tag such as v0.4.0."
+  [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]] || die "invalid version '${INPUT_VERSION}'. Use a release tag such as v0.5.0."
   ASSET="vibelint-Linux-X64"
   BASE_URL="https://github.com/zyron-orion/VibeLint/releases/download/${VERSION}"
   mkdir -p "$BIN_DIR" || die "could not create $BIN_DIR"
@@ -186,7 +230,11 @@ if [ "$INPUT_MODE" = "diff" ]; then
 fi
 
 # ---------- Reports ----------
-REPORT_DIR="${ANALYSIS_DIR}/.vibelint-action"
+if [ "$INPUT_MODE" = "compare" ]; then
+  REPORT_DIR="${WORKSPACE_REAL}/.vibelint-action"
+else
+  REPORT_DIR="${ANALYSIS_DIR}/.vibelint-action"
+fi
 rm -rf -- "$REPORT_DIR"
 mkdir -p -- "$REPORT_DIR"
 JSON_REPORT="${REPORT_DIR}/vibelint-result.json"
@@ -194,6 +242,7 @@ case "$INPUT_FORMAT" in
   html) EXT="html" ;;
   markdown) EXT="md" ;;
   json) EXT="json" ;;
+  sarif) EXT="sarif" ;;
   *) EXT="txt" ;;
 esac
 REPORT_FILE="${REPORT_DIR}/vibelint-report.${EXT}"
@@ -202,9 +251,13 @@ run_vibelint() {
   # run_vibelint FORMAT OUTPUT EXTRA_ARGS...
   local format="$1" out="$2"
   shift 2
-  local args=("$INPUT_MODE" "$ANALYSIS_DIR")
-  if [ "$INPUT_MODE" = "diff" ]; then
-    args+=(--base "$BASE")
+  local args=()
+  if [ "$INPUT_MODE" = "compare" ]; then
+    args=(compare "$BASE_PATH" "$ANALYSIS_DIR")
+  elif [ "$INPUT_MODE" = "diff" ]; then
+    args=(diff "$ANALYSIS_DIR" --base "$BASE")
+  else
+    args=(scan "$ANALYSIS_DIR")
   fi
   args+=(--format "$format" -o "$out" --lang "$INPUT_LANG" "$@")
   [ "$INPUT_ROAST" = "true" ] && args+=(--roast)
@@ -332,6 +385,8 @@ lines.append("## VibeLint")
 lines.append("")
 if mode == "diff":
     lines.append(f"Mode: `diff` against `{base}`")
+elif mode == "compare":
+    lines.append("Mode: `compare` (earlier folder or archive against the current snapshot)")
 else:
     lines.append("Mode: `scan`")
 lines.append("")
@@ -341,8 +396,14 @@ lines.append(f"| Health score | {'n/a (insufficient data)' if score is None else
 lines.append(f"| Grade | {grade} |")
 lines.append(f"| Analysis status | {status} |")
 lines.append(f"| Total findings | {total} |")
-if mode == "diff":
+if mode in ("diff", "compare"):
     lines.append(f"| Introduced findings | {introduced} |")
+if mode == "compare":
+    comparison = report.get("comparison") or {}
+    lines.append(f"| Added files | {int(comparison.get('added_files', 0))} |")
+    lines.append(f"| Removed files | {int(comparison.get('removed_files', 0))} |")
+    lines.append(f"| Changed files | {int(comparison.get('changed_files', 0))} |")
+    lines.append(f"| Fixed findings | {int(comparison.get('fixed_findings', 0))} |")
 lines.append(f"| Dead code findings | {dead} |")
 lines.append(f"| Duplicate groups | {dups} |")
 lines.append(f"| Complex functions | {cplx} |")

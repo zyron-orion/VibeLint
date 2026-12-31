@@ -1,5 +1,5 @@
 name: VibeLint
-description: Run VibeLint offline static analysis (scan or Git diff), write a job summary, enforce findings and health-score gates, and optionally upload a report artifact or comment on pull requests.
+description: Run VibeLint offline static analysis (scan, Git diff or snapshot compare), write a job summary, enforce findings and health-score gates, and optionally upload a report artifact or comment on pull requests.
 author: zyron-orion
 branding:
   icon: shield
@@ -7,19 +7,23 @@ branding:
 
 inputs:
   path:
-    description: Directory to analyze, relative to the repository root.
+    description: Folder or, in compare mode, supported archive to analyze, relative to the repository root.
     required: false
     default: "."
   mode:
-    description: "'scan' analyzes the working tree; 'diff' compares it with a base Git revision."
+    description: "'scan' analyzes path; 'diff' compares path with a base Git revision; 'compare' compares path with base-path without requiring Git."
     required: false
     default: "scan"
   base:
     description: "Base revision for diff mode. Leave empty to auto-detect origin/<base_ref> on pull_request events or the previous commit on push events."
     required: false
     default: ""
+  base-path:
+    description: "Earlier folder or supported archive for compare mode, relative to the repository root. The current snapshot is path. Ignored in scan and diff modes."
+    required: false
+    default: ""
   fail-on:
-    description: "Exit 1 when a visible finding meets this severity: off, low, medium or high. In diff mode only introduced findings are gated."
+    description: "Exit 1 when a visible finding meets this severity: off, low, medium or high. In diff and compare modes only introduced findings are gated."
     required: false
     default: "off"
   min-health-score:
@@ -35,7 +39,7 @@ inputs:
     required: false
     default: "en"
   format:
-    description: "Report format: html, markdown, json, text, compact or prompt."
+    description: "Report format: html, markdown, json, sarif, text, compact or prompt."
     required: false
     default: "html"
   upload-artifact:
@@ -49,7 +53,7 @@ inputs:
   version:
     description: "VibeLint release tag to download (ignored when vibelint-bin is set)."
     required: false
-    default: "v0.4.0"
+    default: "v0.5.0"
   vibelint-bin:
     description: "Path to an existing VibeLint executable. Intended for local development and testing before release assets exist; skips the download and checksum step."
     required: false
@@ -63,10 +67,10 @@ outputs:
     description: "Letter grade (A+ to F), or n/a when insufficient."
     value: ${{ steps.run.outputs.grade }}
   total-findings:
-    description: "Total findings in the report (including resolved findings in diff mode)."
+    description: "Total findings in the report (including resolved findings in diff and compare modes)."
     value: ${{ steps.run.outputs.total-findings }}
   introduced-findings:
-    description: "Findings introduced relative to the base revision (diff mode)."
+    description: "Findings introduced relative to the base revision (diff mode) or base-path (compare mode)."
     value: ${{ steps.run.outputs.introduced-findings }}
   dead-code-count:
     description: "DEAD001 + DEAD002 findings."
@@ -94,6 +98,7 @@ runs:
         INPUT_PATH: ${{ inputs.path }}
         INPUT_MODE: ${{ inputs.mode }}
         INPUT_BASE: ${{ inputs.base }}
+        INPUT_BASE_PATH: ${{ inputs.base-path }}
         INPUT_FAIL_ON: ${{ inputs.fail-on }}
         INPUT_MIN_HEALTH_SCORE: ${{ inputs.min-health-score }}
         INPUT_ROAST: ${{ inputs.roast }}

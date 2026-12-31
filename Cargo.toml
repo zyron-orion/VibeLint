@@ -1,7 +1,7 @@
 [package]
 exclude = ["tests/fixtures/rust-acceptance", "tests/fixtures/demo"]
 name = "vibelint"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
 rust-version = "1.97"
 description = "Local, offline reviewer for codebases after a coding session: dead code, structural duplicates, complexity, dependency cycles, unused packages, project health score, share cards, offline HTML dashboard and a local MCP server."
