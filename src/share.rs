@@ -1317,7 +1317,7 @@ fn scan_reader<R: BufRead>(
     let mut pem_flagged = false;
     let mut read_failed = false;
     loop {
-        if c.capped {
+        if c.capped || crate::cancel::requested() {
             break;
         }
         let mut part = reader.by_ref().take(MAX_LINE_BYTES as u64);
@@ -1549,7 +1549,7 @@ pub fn inspect(
 ) -> ShareReport {
     let mut c = Collector::new();
     for skip in archive_skipped.iter().take(MAX_ARCHIVE_SKIP_FINDINGS) {
-        if c.capped {
+        if c.capped || crate::cancel::requested() {
             break;
         }
         let rel = if skip.path.trim().is_empty() {
@@ -1564,7 +1564,7 @@ pub fn inspect(
     visited.insert(root_canon.clone());
     let mut stack: Vec<(std::path::PathBuf, String)> = vec![(root.to_path_buf(), String::new())];
     while let Some((dir, prefix)) = stack.pop() {
-        if c.capped {
+        if c.capped || crate::cancel::requested() {
             break;
         }
         let rd = match std::fs::read_dir(&dir) {
@@ -1581,6 +1581,9 @@ pub fn inspect(
         };
         let mut entries: Vec<(String, std::path::PathBuf)> = Vec::new();
         for entry in rd {
+            if crate::cancel::requested() {
+                break;
+            }
             match entry {
                 Ok(e) => {
                     entries.push((clean_component(&e.file_name().to_string_lossy()), e.path()))
@@ -1597,7 +1600,7 @@ pub fn inspect(
         }
         entries.sort_by(|a, b| a.0.cmp(&b.0));
         for (name, path) in entries {
-            if c.capped {
+            if c.capped || crate::cancel::requested() {
                 break;
             }
             let rel = if prefix.is_empty() {
@@ -1645,6 +1648,9 @@ pub fn inspect(
                 continue;
             }
             c.files_checked += 1;
+            if c.files_checked == 1 || c.files_checked.is_multiple_of(100) {
+                crate::progress::emit("share", c.files_checked as u64, None, None);
+            }
             let rel_lower = rel.to_ascii_lowercase();
             let mut suppress_key_content = false;
             for rule in file_path_rules(&rel_lower, &name_lower) {
@@ -1785,6 +1791,11 @@ impl Lang {
     fn is_fa(self) -> bool {
         self == Lang::Fa
     }
+}
+
+/// Localized display text without source content, including for future rules.
+pub fn persian_description(rule: &str) -> Option<&'static str> {
+    METAS.iter().find(|m| m.id == rule).map(|m| m.fa)
 }
 
 fn text_for(rule: &str, lang: Lang) -> String {

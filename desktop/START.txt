@@ -1,6 +1,7 @@
 VibeLint Desktop 0.5.0 - Windows x64
 
 فارسی
+برای بررسی قبل از ارسال، این گزینه را بالای پنجره انتخاب کنید، پوشه یا آرشیو را روی برنامه بکشید و شروع بررسی را بزنید. نتیجه در برنامه نمایش داده می‌شود. این بررسی فایل‌ها را تغییر نمی‌دهد و چیزی در سابقه ذخیره یا به اینترنت ارسال نمی‌کند. وضعیت سبز یعنی در محدودهٔ بررسی مورد مشکوکی پیدا نشده و تضمین امنیت نیست.
 ۱. تمام فایل‌های زیپ را در یک پوشه استخراج کنید.
 ۲. فایل VibeLint.exe را با دوبار کلیک اجرا کنید و زبان فارسی را انتخاب کنید.
 ۳. «انتخاب پوشه» را برای یک پوشهٔ پروژه، «انتخاب فایل فشرده» را برای آرشیو ZIP/TAR/7z و غیره، یا کشیدن و رها کردن پوشه/آرشیو روی برنامه را انتخاب کنید.
@@ -10,6 +11,7 @@ VibeLint Desktop 0.5.0 - Windows x64
 فایل‌های فشرده در فضای موقت خصوصی استخراج و پس از پایان پاک می‌شوند. RAR پشتیبانی نمی‌شود.
 
 English
+Choose Pre-share check, select a folder or drop a supported archive, then click Check before sharing. The local check groups findings by what to clean, exclude from the shared copy or review. It changes no files, uploads nothing and adds no history entry. Green means nothing suspicious was found within the scan limits. It is not a security guarantee.
 Extract the whole ZIP. Keep any included DLLs beside VibeLint.exe.
 Open VibeLint.exe, then choose Open Folder, Open Archive, or drag and drop a folder or archive onto the window.
 Click Scan to generate the report, which opens in your default browser. A new scan replaces the latest

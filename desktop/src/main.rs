@@ -246,6 +246,40 @@ async fn analyze_target(
 }
 
 #[tauri::command]
+async fn check_share(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, ScanState>,
+    path: String,
+    profile: Option<String>,
+) -> Result<scan::ShareOutcome, String> {
+    let token = CancellationToken::new();
+    {
+        let mut active = state.active.lock().map_err(|_| "busy".to_string())?;
+        if active.is_some() {
+            return Err("busy".into());
+        }
+        *active = Some(token.clone());
+    }
+    let reporter: Reporter = Arc::new(move |event| {
+        let _ = app.emit("scan-progress", event);
+    });
+    let job = tauri::async_runtime::spawn_blocking(move || {
+        scan::check_share(
+            Path::new(&path),
+            &limits_for(profile.as_deref()),
+            Some(reporter),
+            token,
+        )
+    })
+    .await;
+    let active = state.active.lock().map_err(|_| "busy".to_string())?.take();
+    if active.is_some_and(|t| t.is_cancelled()) {
+        return Err("cancelled".into());
+    }
+    job.map_err(|_| "scan".to_string())?.map_err(str::to_string)
+}
+
+#[tauri::command]
 fn clear_history(app: tauri::AppHandle) -> Result<(), String> {
     let path = history_path(&app).map_err(str::to_string)?;
     match std::fs::remove_file(path) {
@@ -294,6 +328,7 @@ fn main() {
             choose_archive,
             inspect_target,
             analyze_target,
+            check_share,
             cancel_scan,
             reopen,
             scan_history,

@@ -297,3 +297,37 @@ fn compare_archive_to_folder_keeps_embedded_double_dots() {
         assert_eq!(report["comparison"]["unchanged_files"], 2 - changed);
     }
 }
+
+#[test]
+fn pre_share_checks_raw_folder_and_zip_without_leaking_contents() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("app");
+    std::fs::create_dir(&dir).unwrap();
+    let contents = "INTERNAL_NOTE=private-fixture-only";
+    std::fs::write(dir.join(".env"), contents).unwrap();
+    std::fs::write(dir.join("vibelint.toml"), "invalid = [").unwrap();
+    let zip = tmp.path().join("app.zip");
+    let mut z = zip::ZipWriter::new(std::fs::File::create(&zip).unwrap());
+    z.start_file(".env", zip::write::SimpleFileOptions::default())
+        .unwrap();
+    z.write_all(contents.as_bytes()).unwrap();
+    z.finish().unwrap();
+    for path in [&dir, &zip] {
+        let result =
+            scan::check_share(path, &ArchiveLimits::default(), None, Default::default()).unwrap();
+        assert_ne!(result.report.light, "green");
+        assert!(result.report.files_to_remove.iter().any(|f| f == ".env"));
+        assert!(!result.descriptions.is_empty());
+        assert!(!serde_json::to_string(&result)
+            .unwrap()
+            .contains("private-fixture-only"));
+    }
+    assert_eq!(std::fs::read_to_string(dir.join(".env")).unwrap(), contents);
+    let token = tokio_util::sync::CancellationToken::new();
+    let other = token.clone();
+    let reporter = Arc::new(move |_: ProgressEvent| other.cancel());
+    assert_eq!(
+        scan::check_share(&dir, &ArchiveLimits::default(), Some(reporter), token).unwrap_err(),
+        "cancelled"
+    );
+}

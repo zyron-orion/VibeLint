@@ -57,6 +57,17 @@ try {
             if (args.path === "C:/secret.7z") throw "archive-encrypted";
             throw "path";
           }
+          if (cmd === "check_share") {
+            const light = window.shareLight || "red";
+            if (light === "cancel") return new Promise((_,reject)=>{window.cancelJob=()=>reject("cancelled")});
+            const findings = light==="green" ? [] : light==="yellow" ?
+              [{path:"logs/", rule:"warning", message:"Check skipped file",action:"review"}] : [
+              {path:".env",rule:"env",message:"Environment file",action:"remove"},
+              {path:"src/config.ts",line:18,rule:"token",message:"Possible access token",action:"clean"},
+              {path:window.innerWidth<=480?"<img src=x>"+"z".repeat(220):"node_modules/",rule:"deps",message:"Dependencies",action:"remove"}];
+            return {report:{light,summary:{files_checked:68,files_content_scanned:64,findings:findings.length,coverage_gaps:light==="yellow"?1:0},findings},
+              descriptions:{env:"فایل محیطی",token:"توکن دسترسی احتمالی",deps:"پوشهٔ وابستگی‌ها"}};
+          }
           if (cmd === "analyze_target") {
             if (args.path === "C:/empty") throw "empty";
             return await new Promise((resolve, reject) => {
@@ -289,6 +300,44 @@ try {
   page.once("dialog",d=>d.accept());
   await page.click("#erasePaths");
   await page.waitForFunction(()=>!document.querySelector(".recentItem"));
+  // Switching tasks keeps the selected input but ignores code-only options.
+  await page.click("#shareMode");
+  assert.equal(await page.isVisible("#scan-mode"),false);
+  assert.equal(await page.isVisible("#pair"),false);
+  await page.click("#go");
+  await page.waitForSelector("#shareResult:not([hidden])");
+  assert.equal(await page.textContent("#verdict"),"Do not share yet");
+  assert.deepEqual(Object.keys((await calls()).filter(([c])=>c==="check_share").at(-1)[1]).sort(),["path","profile"]);
+  assert.equal(await page.locator("#shareGroups img").count(),0);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await page.click("#fa");
+  assert.equal(await page.textContent("#verdict"),"فعلاً ارسال نکنید");
+  assert((await page.textContent("#shareGroups")).includes("فایل محیطی"));
+  await page.setViewportSize({width:880,height:680});
+  await page.click("#go");
+  await page.waitForSelector("#shareResult:not([hidden])");
+  await capture("share-fa");
+  await page.click("#theme");
+  await capture("share-dark");
+  await page.evaluate(()=>window.shareLight="yellow");
+  await page.click("#choose-folder");
+  assert(await page.isHidden("#shareResult"));
+  await page.click("#go");
+  await page.waitForSelector("#shareWarning:not([hidden])");
+  assert.equal(await page.getAttribute("#shareResult","data-light"),"yellow");
+  await page.evaluate(()=>window.shareLight="green");
+  await page.click("#go");
+  await page.waitForSelector("#shareResult[data-light=green]");
+  assert.equal(await page.locator("#shareGroups details").count(),0);
+  await page.evaluate(()=>window.shareLight="cancel");
+  await page.click("#go");
+  assert(await page.isDisabled("#codeMode"));
+  await page.click("#cancel");
+  await page.waitForSelector("#cancel",{state:"hidden"});
+  assert(await page.isHidden("#shareResult"));
+  await page.click("#codeMode");
+  await page.waitForSelector("#preview:not([hidden])");
+  assert(await page.isVisible("#scan-mode"));
   assert.deepEqual(errors, []);
   console.log("Desktop UI checks passed");
 } finally {

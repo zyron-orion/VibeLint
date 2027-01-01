@@ -883,3 +883,47 @@ html[data-theme="dark"] .recentScore {
 #prevPath {flex:1 1 180px;overflow-wrap:anywhere}
 .reviewOptions button,#erasePaths {font-size:13px;min-height:34px;padding:5px 11px}
 .recentHead {flex-wrap:wrap}
+
+/* Pick the task before selecting a project. */
+.taskSwitch {
+  display:flex; width:fit-content; max-width:100%; margin:0 auto 18px;
+  padding:4px; gap:3px; border-radius:15px;
+  background:#81746212; border:1px solid #96796233;
+}
+.taskSwitch button {
+  justify-content:center; gap:7px; padding:8px 18px; border-radius:11px;
+  font-size:14px; font-weight:600;
+}
+.taskSwitch button[aria-pressed=true] {
+  background:white; color:#9a3905; box-shadow:0 2px 6px #5e330e15;
+}
+html[data-theme=dark] .taskSwitch button[aria-pressed=true] {
+  background:#463226; color:#ffbf8b;
+}
+.taskSwitch button:hover:enabled {text-decoration:underline;text-underline-offset:4px}
+.sharing .scanOptions > :not(:last-child), .sharing #mode-hint,
+.sharing .reviewOptions, .sharing #recent {display:none}
+.sharing .scanOptions {justify-content:center}
+#sharePath {overflow-wrap:anywhere;text-align:center;font-size:14px;margin-top:14px}
+#shareResult {
+  --tone:#04795c; border:1px solid #96796244; border-radius:18px;
+  padding:20px; text-align:start; background:#ffffffa8; scroll-margin:20px;
+}
+#shareResult[data-light=red] {--tone:#b02538}
+#shareResult[data-light=yellow] {--tone:#915500}
+html[data-theme=dark] #shareResult {background:#ffffff06;--tone:#60d9ae}
+html[data-theme=dark] #shareResult[data-light=red] {--tone:#ff919b}
+html[data-theme=dark] #shareResult[data-light=yellow] {--tone:#ffd080}
+#verdict {display:flex;align-items:center;gap:12px;color:var(--tone);font-size:20px;margin:0}
+#verdict::before {content:"";width:12px;height:12px;border-radius:50%;background:currentColor;box-shadow:0 0 0 5px color-mix(in srgb,currentColor 12%,transparent)}
+#shareResult p {margin:8px 0;font-size:14px}
+#shareWarning {font-weight:bold;color:var(--tone)}
+#shareGroups details {border-block-start:1px solid #99857140;padding:10px 0}
+#shareGroups summary {cursor:pointer;font-weight:600}
+#shareGroups details > div {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin-top:8px;padding:9px 12px;background:#90857710;border-radius:9px;font-size:14px}
+#shareGroups code {align-self:center;overflow-wrap:anywhere;unicode-bidi:isolate}
+#shareNote {opacity:.85}
+@media(max-width:520px){.taskSwitch button {padding:8px 10px}}
+.sharing .actions {position:static;box-shadow:none}
+.sharing #shareResult:focus:not(:focus-visible) {outline:none}
+html[data-theme=dark] #sharePath {color:#e2d3c6}

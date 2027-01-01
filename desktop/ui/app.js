@@ -205,6 +205,7 @@ const ERRORS = {
 };
 
 const PHASES = {
+  share: ["Checking files", "در حال بررسی فایل‌ها"],
   validating: ["Validating", "اعتبارسنجی"],
   reading: ["Reading archive", "خواندن فایل فشرده"],
   discovering: ["Discovering files", "کشف فایل‌ها"],
@@ -218,6 +219,8 @@ const PHASES = {
 };
 
 const state = {
+  sharing: false,
+  shareResult: null,
   fa: false,
   targetPath: "",
   preview: null,
@@ -387,6 +390,78 @@ function durationLabel(seconds) {
   return state.fa ? `${n(min)} دقیقه ${n(sec)} ثانیه` : `${min}m ${sec}s`;
 }
 
+function changeTask(sharing) {
+  if (state.busy || state.inspecting || state.sharing === sharing) return;
+  state.sharing = sharing;
+  clearResult();
+  if (state.targetPath) selectPath(state.targetPath);
+  else render();
+}
+$("codeMode").onclick = () => changeTask(false);
+$("shareMode").onclick = () => changeTask(true);
+
+function renderShare(locked) {
+  const fa = state.fa;
+  const active = state.sharing;
+  $("codeMode").textContent = fa ? "تحلیل کد" : "Code review";
+  $("shareLabel").textContent = fa ? "بررسی قبل از ارسال" : "Pre-share check";
+  for (const id of ["codeMode", "shareMode"]) {
+    $(id).disabled = locked;
+    $(id).setAttribute("aria-pressed", String((id === "shareMode") === active));
+  }
+  $("main").classList.toggle("sharing", active);
+  $("sharePath").hidden = !active || !state.targetPath;
+  $("sharePath").textContent = active ? state.targetPath : "";
+  $("shareResult").hidden = !active || !state.shareResult;
+  const groups = $("shareGroups");
+  groups.replaceChildren();
+  if (!active) return;
+  $("eyebrow").textContent = fa ? "بررسی آفلاین" : "Offline check";
+  $("title").textContent = fa ? "پروژه آمادهٔ ارسال است؟" : "Ready to share your project?";
+  $("intro").textContent = fa ? "پوشه یا آرشیو را برای پیدا کردن کلیدهای محرمانه و فایل‌های اضافی بررسی کنید." : "Check a folder or archive for exposed credentials and unnecessary files.";
+  $("action").textContent = state.busy ? phaseLabel("share") : fa ? "شروع بررسی" : "Check before sharing";
+  $("privacy").textContent = fa ? "هیچ فایلی تغییر نمی‌کند یا ارسال نمی‌شود. نتیجه در سابقه ذخیره نمی‌شود." : "No files are changed or uploaded. Results stay out of history.";
+  if (!state.shareResult) return;
+  const {report, descriptions} = state.shareResult;
+  const {light, summary:s, findings} = report;
+  $("shareResult").dataset.light = light;
+  $("verdict").textContent = {
+    red: fa ? "فعلاً ارسال نکنید" : "Do not share yet",
+    yellow: fa ? "قبل از ارسال بازبینی کنید" : "Review before sharing",
+    green: fa ? "مورد مشکوکی پیدا نشد" : "No suspicious items found",
+  }[light];
+  $("shareCounts").textContent = fa
+    ? `${n(s.files_checked)} فایل بررسی شد  ·  محتوای ${n(s.files_content_scanned)} فایل خوانده شد  ·  ${n(s.findings)} یافته`
+    : `${n(s.files_checked)} files checked  ·  ${n(s.files_content_scanned)} content scans  ·  ${n(s.findings)} findings`;
+  $("shareWarning").hidden = !s.truncated && !s.coverage_gaps;
+  $("shareWarning").textContent = fa ? "پوشش بررسی یا فهرست نتایج کامل نیست. هشدارها را بخوانید." : "Coverage or results are incomplete. Check the warnings.";
+  $("shareNote").textContent = fa ? "این بررسی تضمین امنیت نیست. بعد از اصلاح، همان فایل یا پوشه‌ای را که می‌فرستید دوباره بررسی کنید." : "This check cannot guarantee safety. After any changes, recheck the exact folder or archive you plan to send.";
+  for (const [action,label] of [
+    ["clean",fa ? "اطلاعات حساس را پاک کنید و کلیدهای افشاشده را عوض کنید" : "Remove sensitive values and rotate exposed keys"],
+    ["remove",fa ? "از نسخهٔ ارسالی کنار بگذارید" : "Exclude from the shared copy"],
+    ["review",fa ? "نیاز به بازبینی" : "Review manually"],
+  ]) {
+    const items = findings.filter(f => f.action === action);
+    if (!items.length) continue;
+    const section = document.createElement("details");
+    section.open = true;
+    const heading = document.createElement("summary");
+    heading.textContent = label + " (" + n(items.length) + ")";
+    section.append(heading);
+    for (const f of items) {
+      const row = document.createElement("div");
+      const path = document.createElement("code");
+      path.dir = "ltr";
+      path.textContent = f.path + (f.line ? "#" + f.line : "");
+      const message = document.createElement("span");
+      message.textContent = (fa && descriptions[f.rule]) || f.message;
+      row.append(path, message);
+      section.append(row);
+    }
+    groups.append(section);
+  }
+}
+
 function render() {
   const lang = state.fa ? "fa" : "en";
   document.documentElement.lang = lang;
@@ -437,7 +512,7 @@ function render() {
   $("dropzone").setAttribute("aria-label", `${t("dropTitle")}: ${t("dropHint")}`);
   $("choose-folder").disabled = !native || locked;
   $("choose-archive").disabled = !native || locked;
-  const paired = $("pair").checked;
+  const paired = !state.sharing && $("pair").checked;
   $("pairLabel").textContent = state.fa ? "مقایسه با نسخهٔ قبلی" : "Compare with a previous version";
   $("rememberLabel").textContent = state.fa ? "ذخیرهٔ مسیر و نتیجه در این دستگاه" : "Save path and result on this device";
   $("erasePaths").textContent = state.fa ? "پاک کردن سابقه" : "Clear history";
@@ -491,6 +566,7 @@ function render() {
   }
   $("privacy").textContent = t("privacy");
   renderRecent();
+  renderShare(locked);
 }
 
 function includePatterns() {
@@ -632,6 +708,7 @@ async function refreshHistory() {
 }
 
 function clearResult() {
+  state.shareResult = null;
   state.result = null;
   state.error = "";
   state.notice = "";
@@ -663,6 +740,10 @@ async function selectPath(path) {
     return;
   }
   state.targetPath = value;
+  if (state.sharing) {
+    render();
+    return;
+  }
   state.inspecting = true;
   render();
   try {
@@ -766,6 +847,12 @@ $("go").onclick = async () => {
   render();
   try {
     const extra = scanArgs();
+    if (state.sharing) {
+      const data = await api.core.invoke("check_share", {path:state.targetPath, profile:$("profile").value});
+      if (!["green","yellow","red"].includes(data?.report?.light)) throw "scan";
+      state.shareResult = data;
+      return;
+    }
     const result = await api.core.invoke("analyze_target", {
       baseline: $("pair").checked ? state.baseline : null,
       remember: $("savePaths").checked,
@@ -787,6 +874,7 @@ $("go").onclick = async () => {
     state.busy = false;
     state.canceling = false;
     render();
+    if (state.shareResult) $("shareResult").focus();
   }
 };
 

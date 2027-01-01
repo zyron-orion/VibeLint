@@ -305,6 +305,53 @@ fn validated_input(path: &Path) -> Result<PathBuf, &'static str> {
     Ok(canonical)
 }
 
+#[derive(Debug, Serialize)]
+pub struct ShareOutcome {
+    pub report: vibelint::share::ShareReport,
+    pub descriptions: BTreeMap<String, &'static str>,
+}
+
+/// No project config, scan filters, history or persistent report for this check.
+pub fn check_share(
+    target: &Path,
+    limits: &ArchiveLimits,
+    reporter: Option<Reporter>,
+    cancel: tokio_util::sync::CancellationToken,
+) -> Result<ShareOutcome, &'static str> {
+    let _progress = reporter.map(progress::enter);
+    let _scope = vibelint::cancel::enter(cancel.clone());
+    if cancel.is_cancelled() {
+        return Err("cancelled");
+    }
+    let canonical = validated_input(target)?;
+    let (root, workspace) = open_input(&canonical, limits)?;
+    let skipped = workspace.as_ref().map_or(&[][..], |w| w.skipped());
+    progress::emit("share", 0, None, None);
+    let report = vibelint::share::inspect(
+        &root,
+        &source_name(target),
+        skipped,
+        env!("CARGO_PKG_VERSION"),
+    );
+    if cancel.is_cancelled() {
+        return Err("cancelled");
+    }
+    if let Some(ws) = workspace {
+        ws.cleanup().map_err(|e| archive_error_code(&e))?;
+    }
+    let descriptions = report
+        .findings
+        .iter()
+        .filter_map(|f| {
+            vibelint::share::persian_description(&f.rule).map(|text| (f.rule.clone(), text))
+        })
+        .collect();
+    Ok(ShareOutcome {
+        report,
+        descriptions,
+    })
+}
+
 /// Full desktop analysis with scan-mode, language, memory and thread options.
 #[allow(clippy::too_many_arguments)]
 pub fn analyze_with_overrides(

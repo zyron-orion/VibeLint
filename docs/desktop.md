@@ -4,7 +4,11 @@ The desktop launcher runs the same Rust engine and streaming pipeline as `vibeli
 
 ## What is new in 0.5.0
 
-Version 0.5.0 keeps the desktop launcher, its CSP, archive handling and scan flow unchanged from 0.4.0. The bundled engine includes the readiness scanner fix (no duplicate secret findings on very long lines and content-based binary detection), so CLI and desktop scans use the same corrected code. SARIF output, time-boxed readiness exceptions and `vibelint init` are CLI and MCP features; see the [0.5.0 release notes](release-v0.5.0.md).
+Choose **Pre-share check**, select a folder or drop a supported archive, then click **Check before sharing**. The local check groups findings by what to clean, exclude from the shared copy or review. It changes no files, uploads nothing and adds no history entry. Green means nothing suspicious was found within the scan limits. It is not a security guarantee.
+
+برای **بررسی قبل از ارسال**، این گزینه را بالای پنجره انتخاب کنید، پوشه یا آرشیو را روی برنامه بکشید و **شروع بررسی** را بزنید. نتیجه در برنامه نمایش داده می‌شود. این بررسی فایل‌ها را تغییر نمی‌دهد و چیزی در سابقه ذخیره یا به اینترنت ارسال نمی‌کند. وضعیت سبز یعنی در محدودهٔ بررسی مورد مشکوکی پیدا نشده و تضمین امنیت نیست.
+
+The existing code review flow and CSP are preserved. The bundled engine includes the readiness scanner fix (no duplicate secret findings on very long lines and content-based binary detection), so CLI and desktop scans use the same corrected code. SARIF output, time-boxed readiness exceptions and `vibelint init` are CLI and MCP features; see the [0.5.0 release notes](release-v0.5.0.md).
 
 ## Desktop features introduced in 0.4.0
 
