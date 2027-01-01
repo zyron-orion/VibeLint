@@ -258,7 +258,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+          sudo apt-get install -y xvfb xauth xdotool dbus-x11 libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
       - run: rustup update stable --no-self-update
       - run: cargo +stable build --release --locked --manifest-path desktop/Cargo.toml
       - name: Package desktop and verify archive
@@ -287,6 +287,43 @@ jobs:
                   for p,n in files: z.add(p,"VibeLint/"+n)
               with tarfile.open(archive) as z: assert z.extractfile("VibeLint/VibeLint").read() == binary.read_bytes()
           (dist/"checksum.txt").write_text(hashlib.sha256(archive.read_bytes()).hexdigest()+"  "+name+"\n")
+      - name: Launch the packaged Windows app and verify its window
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Expand-Archive packages/vibelint-desktop-Windows-X64.zip -DestinationPath launch
+          $app = Start-Process -FilePath (Resolve-Path launch/VibeLint.exe).Path -PassThru
+          try {
+            for ($i=0; $i -lt 45; $i++) {
+              Start-Sleep 1
+              $app.Refresh()
+              if ($app.HasExited) { throw 'App exited during startup' }
+              if ($app.MainWindowHandle -ne 0 -and $app.MainWindowTitle -eq 'VibeLint') { break }
+            }
+            Start-Sleep 5
+            $app.Refresh()
+            if ($app.HasExited -or $app.MainWindowHandle -eq 0 -or !$app.Responding -or $app.MainWindowTitle -ne 'VibeLint') { throw 'No responsive VibeLint window' }
+            Write-Host 'VibeLint window is responsive'
+          } finally {
+            if (!$app.HasExited) { Stop-Process -Id $app.Id }
+          }
+      - name: Launch the packaged Linux app and verify its window
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          WEBKIT_DISABLE_DMABUF_RENDERER: '1'
+        run: |
+          tar -xzf packages/vibelint-desktop-Linux-X64.tar.gz
+          xvfb-run -a dbus-run-session -- bash -eu <<'CHECK'
+          ./VibeLint/VibeLint &
+          app=$!
+          trap 'kill "$app" 2>/dev/null || true' EXIT
+          timeout 45 xdotool search --sync --onlyvisible --name '^VibeLint$'
+          sleep 5
+          kill -0 "$app"
+          xdotool search --onlyvisible --name '^VibeLint$'
+          CHECK
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: desktop-${{ runner.os }}
