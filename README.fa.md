@@ -5,7 +5,7 @@
 
 ## وایب‌لینت | راهنمای فارسی
 
-**بدون ترمینال** از [فایل‌های انتشار](https://github.com/zyron-orion/VibeLint/releases/tag/v0.5.0) بستهٔ `vibelint-desktop` مناسب ویندوز، لینوکس یا مک را بگیرید و از حالت فشرده خارج کنید. در برنامه، پوشه یا آرشیو پروژه را انتخاب کنید و روی «تحلیل و ساخت گزارش» بزنید. [راهنمای دسکتاپ](docs/desktop.md)
+**بدون ترمینال** از [فایل‌های انتشار](https://github.com/zyron-orion/VibeLint/releases/tag/v0.5.0) بستهٔ `vibelint-desktop` مناسب ویندوز یا لینوکس را بگیرید و از حالت فشرده خارج کنید. در برنامه، پوشه یا آرشیو پروژه را انتخاب کنید و روی «تحلیل و ساخت گزارش» بزنید. [راهنمای دسکتاپ](docs/desktop.md)
 
 [وب‌سایت فارسی](https://zyron-orion.github.io/VibeLint/?lang=fa) · [دموی تعاملی](https://zyron-orion.github.io/VibeLint/?lang=fa#demo) · [دانلود نسخهٔ پایدار](https://github.com/zyron-orion/VibeLint/releases/latest)
 
@@ -216,7 +216,6 @@ vibelint diff . --base origin/main --fail-on medium --format json
 | سیستم‌عامل | x64 | ARM64 |
 | --- | --- | --- |
 | لینوکس | glibc و musl | musl |
-| مک | اینتل | اپل سیلیکون |
 | ویندوز | x64 | آزمایشی |
 
 هر هفت خروجی نسخهٔ ۰.۳.۰ یک پروژهٔ نمونه را اسکن کردند. [نتایج اصلی](https://github.com/zyron-orion/VibeLint/actions/runs/50488462488) · [آزمایش معماری‌های دیگر](https://github.com/zyron-orion/VibeLint/actions/runs/50488935854) · [راهنمای نصب](docs/installation.md)

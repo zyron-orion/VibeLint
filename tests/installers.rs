@@ -193,8 +193,6 @@ fn install_sh_selects_the_right_asset_for_each_supported_platform() {
         "vibelint-Linux-X64",
         "vibelint-Linux-X64-MUSL",
         "vibelint-Linux-ARM64-MUSL",
-        "vibelint-macOS-ARM64",
-        "vibelint-macOS-X64",
     ]
     .iter()
     .map(|name| (*name, sh_asset(&format!("{v}-{name}"))))
@@ -204,8 +202,6 @@ fn install_sh_selects_the_right_asset_for_each_supported_platform() {
     let cases = [
         ("Linux", "x86_64", "vibelint-Linux-X64"),
         ("Linux", "aarch64", "vibelint-Linux-ARM64-MUSL"),
-        ("Darwin", "arm64", "vibelint-macOS-ARM64"),
-        ("Darwin", "x86_64", "vibelint-macOS-X64"),
     ];
     for (i, (os, arch, expected)) in cases.iter().enumerate() {
         let dir = t.join(&format!("install dir {i}"));
@@ -304,12 +300,12 @@ fn install_sh_rejects_invalid_checksums_and_keeps_existing_installation() {
 fn install_sh_fails_safely_on_missing_asset_or_missing_checksum() {
     let t = TempDir::new("inst-sh-missing");
     let rel = t.join("rel");
-    // SHA256SUMS lists only Linux ARM64; macOS x64 is missing.
+    // SHA256SUMS lists only Linux ARM64; Linux x64 is missing.
     fake_release(&rel, &[("vibelint-Linux-ARM64-MUSL", &sh_asset("arm"))]);
     let dir = t.join("bin");
     let tmp = t.join("tmp");
     std::fs::create_dir_all(&tmp).unwrap();
-    let o = run_install_sh(&rel, "Darwin", "x86_64", &dir, &[], &tmp);
+    let o = run_install_sh(&rel, "Linux", "x86_64", &dir, &[], &tmp);
     assert!(!o.status.success());
     assert!(
         combined(&o).contains("no official binary"),

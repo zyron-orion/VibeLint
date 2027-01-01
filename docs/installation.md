@@ -2,11 +2,11 @@
 
 VibeLint ships as a single executable per platform. This document covers the installers, the release assets, platform support status, checksum verification and uninstall steps.
 
-> [Download v0.5.0](https://github.com/zyron-orion/VibeLint/releases/tag/v0.5.0) and compare the SHA-256 digest with `SHA256SUMS`. For the desktop app, choose the Windows x64, Linux x64 or macOS Universal archive. See [desktop setup](desktop.md).
+> [Download v0.5.0](https://github.com/zyron-orion/VibeLint/releases/tag/v0.5.0) and compare the SHA-256 digest with `SHA256SUMS`. For the desktop app, choose the Windows x64 or Linux x64 archive. See [desktop setup](desktop.md).
 
 ## One-line install
 
-### Linux and macOS
+### Linux
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.5.0/install.sh | sh
@@ -34,7 +34,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Version v0.5.0
 
 ## Installer options
 
-### `install.sh` (Linux, macOS)
+### `install.sh` (Linux)
 
 | Option / variable | Meaning |
 | --- | --- |
@@ -69,8 +69,6 @@ Uninstall: `Remove-Item -LiteralPath "$env:LOCALAPPDATA\Programs\VibeLint\vibeli
 | --- | --- | --- | --- |
 | `vibelint-Linux-X64` | Linux x86_64 (glibc) | `x86_64-unknown-linux-gnu` | **Existing target.** CI verify job tests and builds it natively on `ubuntu-latest`. Not built or executed in this Windows environment. |
 | `vibelint-Windows-X64.exe` | Windows x86_64 | `x86_64-pc-windows-gnu` locally, `x86_64-pc-windows-msvc` on CI | **Existing target. Built and tested locally for 0.5.0:** compiled and executed with Rust 1.100.1 GNU toolchain in this environment. The `windows-latest` CI leg was run for earlier releases only; 0.5.0 CI has not run yet. |
-| `vibelint-macOS-ARM64` | macOS Apple Silicon | `aarch64-apple-darwin` | Existing release target; CI verify job runs on `macos-latest`. Not built or executed locally in this environment. |
-| `vibelint-macOS-X64` | macOS Intel | `x86_64-apple-darwin` | **New.** Cross-compiled on `macos-latest` in CI; built, not executed here. |
 | `vibelint-Linux-X64-MUSL` | Linux x86_64 (static musl) | `x86_64-unknown-linux-musl` | **New.** Built with `cross` in CI; CI runs a native smoke test on the Ubuntu runner. Not built here. |
 | `vibelint-Linux-ARM64-MUSL` | Linux ARM64 (static musl) | `aarch64-unknown-linux-musl` | **New, experimental.** Built with `cross` in CI; not executed on ARM64 here. |
 | `vibelint-Windows-ARM64.exe` | Windows ARM64 | `aarch64-pc-windows-msvc` | **New, experimental.** CI job is `continue-on-error`; the asset is optional in the release script. Not built or tested here. |
@@ -84,14 +82,14 @@ Status meanings:
 
 Dependency compatibility for the new targets was inspected at the source level: the Rust crates added in v0.3.0 (`resvg`, `usvg`, `tiny-skia`, `png`, `harfrust`) are pure Rust; native C code comes only from the existing Tree-sitter grammars and the archive codecs added in v0.4.0 (`bzip2`, `xz2`, `zstd`, handled through `cc`). `gix` and Oxc remain pure Rust with `gix` SHA-1. Version 0.5.0 adds no new dependencies. The new targets have **not** been compiled in this environment; their CI job is configured but unexecuted here.
 
-The CI `targets` job uploads `vibelint-target-<name>` artifacts. The `release-assets.yml` workflow downloads them, verifies each checksum file, builds the final `SHA256SUMS` and uploads the binaries to an existing draft release. Required new artifacts: `Linux-X64-MUSL`, `Linux-ARM64-MUSL`, `macOS-X64`. Optional/experimental: `Windows-ARM64`.
+The CI `targets` job uploads `vibelint-target-<name>` artifacts. The `release-assets.yml` workflow downloads them, verifies each checksum file, builds the final `SHA256SUMS` and uploads the binaries to an existing draft release. Required new artifacts: `Linux-X64-MUSL`, `Linux-ARM64-MUSL`. Optional/experimental: `Windows-ARM64`.
 
 ## Build from source (Cargo)
 
 Requirements:
 
 - Stable Rust 1.97 or newer (local verification used Rust 1.100.1).
-- A C compiler for the bundled Tree-sitter grammars and SHA-1 code in `gix`. On Windows GNU toolchain: `gcc` (MinGW). On Windows MSVC, macOS and Linux: the usual platform toolchain.
+- A C compiler for the bundled Tree-sitter grammars and SHA-1 code in `gix`. On Windows GNU toolchain: `gcc` (MinGW). On Windows MSVC and Linux: the usual platform toolchain.
 - Git is only needed for `vibelint diff`.
 
 From a checkout of the `v0.5.0` tag:
@@ -119,13 +117,13 @@ chmod +x vibelint-Linux-X64
 ./vibelint-Linux-X64 --version
 ```
 
-On macOS use `shasum -a 256 -c --ignore-missing SHA256SUMS`, on Windows `Get-FileHash <file> -Algorithm SHA256`.
+On Windows use `Get-FileHash <file> -Algorithm SHA256`.
 
 ## Verify the installers
 
 `tests/installers.rs` exercises both installers against a local fake release mirror (`file://` URLs, no network):
 
-- platform selection for Linux x86_64, Linux arm64, macOS arm64 and macOS x64, and the musl preference;
+- platform selection for Linux x86_64, Linux arm64, and the musl preference;
 - valid checksum and wrong checksum;
 - missing asset and missing checksum entry;
 - unreachable release base (network failure equivalent);

@@ -95,8 +95,7 @@ jobs:
           }
           collect vibelint-ubuntu-latest ubuntu dist vibelint-Linux-X64 checksums-Linux.txt
           collect vibelint-windows-latest windows dist vibelint-Windows-X64.exe checksums-Windows.txt
-          collect vibelint-macos-15-intel macos dist vibelint-macOS-X64 checksums-macOS.txt
-          for name in Linux-X64-MUSL Linux-ARM64-MUSL macOS-ARM64; do
+          for name in Linux-X64-MUSL Linux-ARM64-MUSL; do
             collect "vibelint-target-$name" "target-$name" . "vibelint-$name" "checksums-$name.txt"
           done
           optional=vibelint-target-Windows-ARM64
@@ -108,7 +107,6 @@ jobs:
           fi
           collect desktop-Windows desktopwin . vibelint-desktop-Windows-X64.zip checksum.txt
           collect desktop-Linux desktoplinux . vibelint-desktop-Linux-X64.tar.gz checksum.txt
-          collect desktop-macOS desktopmac . vibelint-desktop-macOS-Universal.zip checksum.txt
           test -s ubuntu/polyglot.html
           cp ubuntu/polyglot.html assets/vibelint-demo.html
           cd assets

@@ -1,5 +1,5 @@
 #!/bin/sh
-# VibeLint installer for Linux and macOS.
+# VibeLint installer for Linux.
 #
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.5.0/install.sh | sh
@@ -30,7 +30,7 @@ fail() {
 
 usage() {
   cat <<EOF
-VibeLint installer for Linux and macOS
+VibeLint installer for Linux
 
 Usage: install.sh [options]
 
@@ -103,13 +103,12 @@ ARCH_RAW_LOWER=$(printf '%s' "$ARCH_RAW" | tr '[:upper:]' '[:lower:]')
 
 case "$OS_RAW_LOWER" in
   linux) OS="linux" ;;
-  darwin) OS="macos" ;;
   mingw* | msys* | cygwin* | windows* | windows_nt)
-    fail "this installer is for Linux and macOS. On Windows run install.ps1 in PowerShell:
+    fail "this installer is for Linux. On Windows run install.ps1 in PowerShell:
   irm https://raw.githubusercontent.com/${REPO}/v0.5.0/install.ps1 | iex"
     ;;
   *)
-    fail "unsupported operating system '$OS_RAW'. Supported: Linux (x86_64, arm64) and macOS (arm64, x86_64). On Windows use install.ps1, on other systems build from source with: cargo install --git https://github.com/${REPO} --tag v0.5.0 --locked"
+    fail "unsupported operating system '$OS_RAW'. Supported: Linux (x86_64, arm64). On Windows use install.ps1, on other systems build from source with: cargo install --git https://github.com/${REPO} --tag v0.5.0 --locked"
     ;;
 esac
 
@@ -122,22 +121,14 @@ case "$ARCH_RAW_LOWER" in
 esac
 
 # Candidate assets in preference order.
-if [ "$OS" = "linux" ]; then
-  if [ "$ARCH" = "x64" ]; then
-    if [ "$LIBC_PREF" = "musl" ] || [ -f /etc/alpine-release ]; then
-      CANDIDATES="vibelint-Linux-X64-MUSL vibelint-Linux-X64"
-    else
-      CANDIDATES="vibelint-Linux-X64 vibelint-Linux-X64-MUSL"
-    fi
+if [ "$ARCH" = "x64" ]; then
+  if [ "$LIBC_PREF" = "musl" ] || [ -f /etc/alpine-release ]; then
+    CANDIDATES="vibelint-Linux-X64-MUSL vibelint-Linux-X64"
   else
-    CANDIDATES="vibelint-Linux-ARM64-MUSL"
+    CANDIDATES="vibelint-Linux-X64 vibelint-Linux-X64-MUSL"
   fi
 else
-  if [ "$ARCH" = "arm64" ]; then
-    CANDIDATES="vibelint-macOS-ARM64"
-  else
-    CANDIDATES="vibelint-macOS-X64"
-  fi
+  CANDIDATES="vibelint-Linux-ARM64-MUSL"
 fi
 if [ "$LIBC_PREF" = "gnu" ] && [ "$OS" = "linux" ] && [ "$ARCH" = "x64" ]; then
   CANDIDATES="vibelint-Linux-X64 vibelint-Linux-X64-MUSL"

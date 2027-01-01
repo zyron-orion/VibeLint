@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15-intel, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - name: Check out source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -76,11 +76,7 @@ jobs:
           name="vibelint-${RUNNER_OS}-${RUNNER_ARCH}"
           cp target/release/vibelint "dist/${name}"
           cd dist
-          if [ "$RUNNER_OS" = "macOS" ]; then
-            shasum -a 256 "$name" > "checksums-${RUNNER_OS}.txt"
-          else
-            sha256sum "$name" > "checksums-${RUNNER_OS}.txt"
-          fi
+          sha256sum "$name" > "checksums-${RUNNER_OS}.txt"
 
       - name: Package native binary and SHA-256 checksum (Windows)
         if: runner.os == 'Windows'
@@ -147,13 +143,6 @@ jobs:
             ext: ""
             installer: cross
             experimental: false
-          - name: macOS-ARM64
-            os: macos-15-intel
-            target: aarch64-apple-darwin
-            asset: vibelint-macOS-ARM64
-            ext: ""
-            installer: rustup
-            experimental: false
           - name: Windows-ARM64
             os: windows-latest
             target: aarch64-pc-windows-msvc
@@ -204,11 +193,7 @@ jobs:
           mkdir -p dist
           cp "target/${{ matrix.target }}/release/vibelint${{ matrix.ext }}" "dist/${{ matrix.asset }}"
           cd dist
-          if [ "$RUNNER_OS" = macOS ]; then
-            shasum -a 256 "${{ matrix.asset }}" > "checksums-${{ matrix.name }}.txt"
-          else
-            sha256sum "${{ matrix.asset }}" > "checksums-${{ matrix.name }}.txt"
-          fi
+          sha256sum "${{ matrix.asset }}" > "checksums-${{ matrix.name }}.txt"
 
       - name: Upload target binary and checksum
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -329,49 +314,3 @@ jobs:
           name: desktop-${{ runner.os }}
           path: packages/*
           if-no-files-found: error
-
-
-  desktop_mac:
-    name: Desktop (macOS Universal)
-    runs-on: macos-15-intel
-    timeout-minutes: 55
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - shell: bash
-        run: |
-          rustup update stable --no-self-update
-          rustup target add aarch64-apple-darwin x86_64-apple-darwin --toolchain stable
-          for arch in x86_64 aarch64; do
-            cargo +stable build --target "$arch-apple-darwin" --release --locked --manifest-path desktop/Cargo.toml
-          done
-      - name: Verify both architectures and launch the macOS app
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          mkdir -p VibeLint.app/Contents/{MacOS,Resources} bundle
-          lipo -create desktop/target/{x86_64,aarch64}-apple-darwin/release/vibelint-desktop -output VibeLint.app/Contents/MacOS/VibeLint
-          cp LICENSE src/assets/fonts/OFL* VibeLint.app/Contents/Resources/
-          lipo VibeLint.app/Contents/MacOS/VibeLint -verify_arch x86_64 arm64
-          python3 - <<'PY'
-          import plistlib
-          with open('VibeLint.app/Contents/Info.plist','wb') as f:
-              plistlib.dump(dict(CFBundleName='VibeLint',CFBundleIdentifier='ir.zyrondev.vibelint',CFBundleExecutable='VibeLint',CFBundleVersion='0.5.0',CFBundleShortVersionString='0.5.0',CFBundlePackageType='APPL',NSHighResolutionCapable=True),f)
-          PY
-          codesign --force --sign - VibeLint.app
-          codesign --verify --strict --verbose VibeLint.app
-          ditto -c -k --keepParent VibeLint.app bundle/vibelint-desktop-macOS-Universal.zip
-          unzip -t bundle/vibelint-desktop-macOS-Universal.zip
-          (cd bundle && shasum -a 256 *.zip > checksum.txt)
-          VibeLint.app/Contents/MacOS/VibeLint &
-          pid=$!
-          sleep 10
-          kill -0 "$pid"
-          kill "$pid"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: desktop-macOS
-          path: bundle/*
-          if-no-files-found: error
-          retention-days: 7

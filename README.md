@@ -9,7 +9,7 @@
   <a href="https://github.com/zyron-orion/VibeLint/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/zyron-orion/VibeLint?color=FF7A21&label=release"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-241B16"></a>
   <a href="https://github.com/zyron-orion/VibeLint/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/zyron-orion/VibeLint/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <img alt="Platforms: Linux, macOS, Windows" src="https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-241B16">
+  <img alt="Platforms: Linux, Windows" src="https://img.shields.io/badge/platforms-Linux%20%7C%20Windows-241B16">
   <img alt="Rust 1.97 or newer" src="https://img.shields.io/badge/Rust-1.97%2B-FF7A21?logo=rust&logoColor=white">
   <img alt="Offline by default" src="https://img.shields.io/badge/default-offline-241B16">
 </p>
@@ -23,7 +23,7 @@ vibelint diff . --base HEAD --format prompt
 
 Open `changes.html` locally. Use a fresh filename inside the project. Outside a Git repository, start with `vibelint scan .`.
 
-> [Download VibeLint 0.5.0](https://github.com/zyron-orion/VibeLint/releases/tag/v0.5.0). Choose a `vibelint-desktop` archive for Windows, Linux or macOS to scan a folder or archive without a terminal. [Release notes](docs/release-v0.5.0.md)
+> [Download VibeLint 0.5.0](https://github.com/zyron-orion/VibeLint/releases/tag/v0.5.0). Choose a `vibelint-desktop` archive for Windows or Linux to scan a folder or archive without a terminal. [Release notes](docs/release-v0.5.0.md)
 
 [![English dashboard showing the health score and category breakdown](docs/dashboard.png)](https://zyron-orion.github.io/VibeLint/?lang=en#demo)
 
@@ -364,12 +364,11 @@ Least privilege by default (`contents: read`), checksum-verified release binarie
 
 ### CLI targets
 
-Check the release assets for available builds. The macOS desktop package contains both Intel and Apple Silicon binaries.
+Check the release assets for available builds.
 
 | Platform | x64 | ARM64 |
 | --- | --- | --- |
 | Linux | glibc and musl | musl |
-| macOS | Intel | Apple Silicon |
 | Windows | x64 | ARM64 (experimental) |
 
 Previous 0.3.0 sample scan results for all seven targets. [Main checks](https://github.com/zyron-orion/VibeLint/actions/runs/50488462488) · [Additional hardware tests](https://github.com/zyron-orion/VibeLint/actions/runs/50488935854)
@@ -476,7 +475,7 @@ MIT licensed. See [LICENSE](LICENSE). Third-party fonts in `src/assets/fonts/` a
 
 ## وایب‌لینت | راهنمای فارسی
 
-**بدون ترمینال** از [فایل‌های انتشار](https://github.com/zyron-orion/VibeLint/releases/tag/v0.5.0) بستهٔ `vibelint-desktop` مناسب ویندوز، لینوکس یا مک را بگیرید و از حالت فشرده خارج کنید. در برنامه، پوشه یا آرشیو پروژه را انتخاب کنید و روی «تحلیل و ساخت گزارش» بزنید. [راهنمای دسکتاپ](docs/desktop.md)
+**بدون ترمینال** از [فایل‌های انتشار](https://github.com/zyron-orion/VibeLint/releases/tag/v0.5.0) بستهٔ `vibelint-desktop` مناسب ویندوز یا لینوکس را بگیرید و از حالت فشرده خارج کنید. در برنامه، پوشه یا آرشیو پروژه را انتخاب کنید و روی «تحلیل و ساخت گزارش» بزنید. [راهنمای دسکتاپ](docs/desktop.md)
 
 [وب‌سایت فارسی](https://zyron-orion.github.io/VibeLint/?lang=fa) · [دموی تعاملی](https://zyron-orion.github.io/VibeLint/?lang=fa#demo) · [دانلود نسخهٔ پایدار](https://github.com/zyron-orion/VibeLint/releases/latest)
 
@@ -685,7 +684,6 @@ vibelint diff . --base origin/main --fail-on medium --format json
 | سیستم‌عامل | x64 | ARM64 |
 | --- | --- | --- |
 | لینوکس | glibc و musl | musl |
-| مک | اینتل | اپل سیلیکون |
 | ویندوز | x64 | آزمایشی |
 
 هر هفت خروجی نسخهٔ ۰.۳.۰ یک پروژهٔ نمونه را اسکن کردند. [نتایج اصلی](https://github.com/zyron-orion/VibeLint/actions/runs/50488462488) · [آزمایش معماری‌های دیگر](https://github.com/zyron-orion/VibeLint/actions/runs/50488935854) · [راهنمای نصب](docs/installation.md)

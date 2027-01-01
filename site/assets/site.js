@@ -127,7 +127,6 @@
       "install.lede": "Installers detect your OS and CPU, download the official binary, verify its SHA-256 checksum and never ask for administrator rights. They do not edit your shell files; they print the PATH line if you need it.",
       "install.tabWindows": "Windows",
       "install.tabLinux": "Linux",
-      "install.tabMacos": "macOS",
       "install.tabCargo": "Cargo",
       "install.tabManual": "Manual download",
       "install.pending": "The installers check the downloaded CLI against SHA256SUMS. Desktop packages are available on GitHub Releases.",
@@ -273,7 +272,6 @@
       "install.lede": "نصب‌کننده سیستم‌عامل و پردازنده را تشخیص می‌دهد، فایل اجرایی رسمی را می‌گیرد، هش SHA-256 را بررسی می‌کند و هیچ‌وقت درخواست دسترسی مدیر نمی‌کند. فایل‌های شل شما را تغییر نمی‌دهد و اگر لازم باشد خط PATH را چاپ می‌کند.",
       "install.tabWindows": "ویندوز",
       "install.tabLinux": "لینوکس",
-      "install.tabMacos": "مک",
       "install.tabCargo": "Cargo",
       "install.tabManual": "دانلود دستی",
       "install.pending": "نصب‌کننده‌ها هش ابزار خط فرمان را با SHA256SUMS تطبیق می‌دهند. بسته‌های دسکتاپ در GitHub Releases قرار دارند.",
@@ -315,17 +313,13 @@
         command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.5.0/install.sh | sh",
         note: "Detects Linux x86_64 and arm64, verifies SHA-256, installs to ~/.local/bin and never uses sudo. Choose another directory with sh -s -- --dir DIR, or inspect the script before running it.",
       },
-      macos: {
-        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.5.0/install.sh | sh",
-        note: "Detects Apple Silicon (ARM64) and Intel (x86_64), verifies SHA-256 and installs to ~/.local/bin without touching your shell configuration.",
-      },
       cargo: {
         command: "cargo install --git https://github.com/zyron-orion/VibeLint --tag v0.5.0 --locked",
         note: "Needs stable Rust 1.97 or newer and a C compiler for the bundled grammars. Building a local checkout instead: cargo install --path . --locked",
       },
       manual: {
         command: "# Pick the asset for your platform from the release page, then verify it\ncurl -fLO https://github.com/zyron-orion/VibeLint/releases/latest/download/vibelint-Linux-X64\ncurl -fLO https://github.com/zyron-orion/VibeLint/releases/latest/download/SHA256SUMS\nsha256sum -c --ignore-missing SHA256SUMS\nchmod +x vibelint-Linux-X64 && mv vibelint-Linux-X64 vibelint\n./vibelint --version",
-        note: "Assets: vibelint-Windows-X64.exe, vibelint-Windows-ARM64.exe (experimental), vibelint-Linux-X64, vibelint-Linux-X64-MUSL, vibelint-Linux-ARM64-MUSL, vibelint-macOS-ARM64, vibelint-macOS-X64. Every release ships SHA256SUMS; verify before running.",
+        note: "Assets: vibelint-Windows-X64.exe, vibelint-Windows-ARM64.exe (experimental), vibelint-Linux-X64, vibelint-Linux-X64-MUSL, vibelint-Linux-ARM64-MUSL. Every release ships SHA256SUMS; verify before running.",
       },
     },
     fa: {
@@ -337,17 +331,13 @@
         command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.5.0/install.sh | sh",
         note: "لینوکس x86_64 و arm64 را تشخیص می‌دهد، هش SHA-256 را بررسی می‌کند، در ~/.local/bin نصب می‌کند و هیچ‌وقت sudo نمی‌خواهد. با sh -s -- --dir DIR پوشهٔ دیگری بدهید یا اول اسکریپت را بررسی کنید.",
       },
-      macos: {
-        command: "curl -fsSL https://raw.githubusercontent.com/zyron-orion/VibeLint/v0.5.0/install.sh | sh",
-        note: "اپل سیلیکون (ARM64) و اینتل (x86_64) را تشخیص می‌دهد، هش SHA-256 را بررسی می‌کند و بدون دست زدن به تنظیمات شل در ~/.local/bin نصب می‌کند.",
-      },
       cargo: {
         command: "cargo install --git https://github.com/zyron-orion/VibeLint --tag v0.5.0 --locked",
         note: "به Rust پایدار ۱٫۹۷ یا جدیدتر و یک کامپایلر C برای گرامرهای همراه نیاز دارد. برای ساخت از کپی محلی: cargo install --path . --locked",
       },
       manual: {
         command: "# فایل مناسب پلتفرم خود را از صفحهٔ انتشار بردارید و بررسی کنید\ncurl -fLO https://github.com/zyron-orion/VibeLint/releases/latest/download/vibelint-Linux-X64\ncurl -fLO https://github.com/zyron-orion/VibeLint/releases/latest/download/SHA256SUMS\nsha256sum -c --ignore-missing SHA256SUMS\nchmod +x vibelint-Linux-X64 && mv vibelint-Linux-X64 vibelint\n./vibelint --version",
-        note: "فایل‌ها: vibelint-Windows-X64.exe، vibelint-Windows-ARM64.exe (آزمایشی)، vibelint-Linux-X64، vibelint-Linux-X64-MUSL، vibelint-Linux-ARM64-MUSL، vibelint-macOS-ARM64، vibelint-macOS-X64. هر انتشار SHA256SUMS دارد؛ قبل از اجرا بررسی کنید.",
+        note: "فایل‌ها: vibelint-Windows-X64.exe، vibelint-Windows-ARM64.exe (آزمایشی)، vibelint-Linux-X64، vibelint-Linux-X64-MUSL، vibelint-Linux-ARM64-MUSL. هر انتشار SHA256SUMS دارد؛ قبل از اجرا بررسی کنید.",
       },
     },
   };
@@ -455,7 +445,7 @@
   }
 
   // ---------- Install tabs ----------
-  const installOrder = ["windows", "linux", "macos", "cargo", "manual"];
+  const installOrder = ["windows", "linux", "cargo", "manual"];
   let installTab = "windows";
   function renderInstall() {
     const data = installData[lang][installTab] || installData.en[installTab];

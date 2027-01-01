@@ -96,7 +96,6 @@ async function overflow(page) {
   for (const [tab, needle] of [
     ["windows", "install.ps1"],
     ["linux", "install.sh"],
-    ["macos", "install.sh"],
     ["cargo", "cargo install --git"],
     ["manual", "SHA256SUMS"],
   ]) {
